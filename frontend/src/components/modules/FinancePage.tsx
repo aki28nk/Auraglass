@@ -24,7 +24,7 @@ export function FinancePage({ state, onAdd, onDelete }: { state: AppState; onAdd
 
   return (
     <div className="page-stack">
-      <div className="page-header"><div><h1 className="page-title">Money & Accounting</h1><p className="page-sub">Track in {currency === "INR" ? "rupees" : "dollars"}. Your data stays on this device.</p></div></div>
+      <div className="page-header"><div><p className="eyebrow">Money & plan</p><h1 className="page-title">Money & Accounting</h1><p className="page-sub">Track in {currency === "INR" ? "rupees" : "dollars"}. Your data stays on this device.</p></div></div>
       <div className="grid-cards">
         <GlassCard title="Add transaction" subtitle="Income or expense" className="span-4">
           <form onSubmit={submit} className="form-stack">

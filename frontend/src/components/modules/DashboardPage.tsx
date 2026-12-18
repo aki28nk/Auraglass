@@ -14,17 +14,42 @@ export function DashboardPage({ state, onNavigate }: { state: AppState; onNaviga
 
   return (
     <div className="page-stack">
-      <div className="page-header">
+      <div className="page-header hero-header">
         <div>
+          <p className="eyebrow">Future roadmap</p>
           <h1 className="page-title">Hello, {state.profile?.name || "there"}</h1>
-          <p className="page-sub">{state.profile?.focus || "Your calm command center."} Everything is in one place.</p>
+          <p className="page-sub">{state.profile?.focus || "Plan your next move."} Build skills, track momentum, stay calm.</p>
+          <div className="date-strip">
+            {["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map((d,i)=> (
+              <div key={d} className={`date-pill ${i===2?"active":""}`}><span>{d}</span><strong>{12+i}</strong></div>
+            ))}
+          </div>
         </div>
-        <button className="pill primary" onClick={() => onNavigate("tasks")}>Quick Add</button>
+        <button className="pill primary" onClick={() => onNavigate("tasks")}>+ Quick Add</button>
       </div>
 
       <div className="grid-cards">
+        <GlassCard title="Roadmap Momentum" subtitle="Skill / milestone progress" className="span-8" action={<span className="badge">Planner</span>}>
+          <div className="momentum-chart">
+            {[38,62,45,78,56,84,66].map((h,i)=>(
+              <div key={i} className="momentum-col"><div className="momentum-bar" style={{height:`${h}%`}} /><span>{["S","D","A","I","O","C","G"][i]}</span></div>
+            ))}
+          </div>
+          <div className="roadmap-cards">
+            {[{name:"System Design", pct: openTasks.length? Math.max(10, 100-openTasks.length*12): 12, note:"Architecture fundamentals"},
+              {name:"AI Engineering", pct: 34, note:"Models, tools, agents"},
+              {name:"Open Source", pct: 18, note:"Ship in public"}].map((r)=>(
+              <div key={r.name} className="roadmap-card">
+                <div className="roadmap-card-top"><strong>{r.name}</strong><span className="mono">{r.pct}%</span></div>
+                <div className="muted" style={{fontSize:12, marginTop:4}}>{r.note}</div>
+                <div className="progress-track" style={{marginTop:10}}><div className="progress-fill" style={{width:`${r.pct}%`}} /></div>
+              </div>
+            ))}
+          </div>
+        </GlassCard>
+
         <GlassCard title="Today's Focus" subtitle={`${openTasks.length} open · ${doneTasks.length} done`} className="span-4" action={<span className="badge">Tasks</span>}>
-          {openTasks.length === 0 ? <p className="muted">No tasks yet. Add your first task.</p> : (
+          {openTasks.length === 0 ? <p className="muted">No tasks yet. Add your first milestone.</p> : (
             <ul className="list-clean">
               {openTasks.slice(0,4).map(t => (
                 <li key={t.id} className="list-row"><span>{t.title}</span><span className={`badge ${t.priority==="High"?"warn":t.done?"success":""}`}>{t.priority}</span></li>

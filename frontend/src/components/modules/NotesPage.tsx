@@ -16,7 +16,10 @@ export function NotesPage({ state, onAdd, onDelete, onTogglePin }: { state: AppS
 
   return (
     <div className="page-stack">
-      <div className="page-header"><div><h1 className="page-title">Notes</h1><p className="page-sub">Quick notes, saved on this device.</p></div></div>
+      <div className="page-header"><div><p className="eyebrow">Notes & Specs</p><h1 className="page-title">Notes & Milestones</h1><p className="page-sub">Capture specs, ideas, and milestones. Saved on this device.</p></div></div>
+      <div className="filter-row">
+        {["All","Pinned","Specs","To-Do"].map((f,i)=>(<span key={f} className={`chip ${i===0?"active":""}`}>{f}</span>))}
+      </div>
       <div className="grid-cards">
         <GlassCard title="New note" subtitle="Write something" className="span-5">
           <form onSubmit={submit} className="form-stack">

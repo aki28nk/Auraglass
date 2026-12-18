@@ -18,7 +18,7 @@ export function TimePage({ state, onStart, onPause, onReset, onSetSeconds }: {
   ];
   return (
     <div className="page-stack">
-      <div className="page-header"><div><h1 className="page-title">Time Suite</h1><p className="page-sub">Simple focus timer that actually works.</p></div></div>
+      <div className="page-header"><div><p className="eyebrow">Focus & momentum</p><h1 className="page-title">Time Suite</h1><p className="page-sub">Simple focus timer that actually works.</p></div></div>
       <div className="grid-cards">
         <GlassCard title="Focus Timer" subtitle={state.timer.running ? "Running..." : "Paused"} className="span-6">
           <div className="kpi mono" style={{fontSize:56}}>{fmtTime(state.timer.secondsLeft)}</div>

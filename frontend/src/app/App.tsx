@@ -77,6 +77,7 @@ export function App() {
     <div className={`theme-root theme-${state.theme}`}>
       <div className="ambient ambient-a" />
       <div className="ambient ambient-b" />
+      <div className="ambient ambient-c" />
       <AppShell active={active} onNavigate={setActive} profileName={state.profile.name}>
         <AnimatePresence mode="wait">
           <motion.div
