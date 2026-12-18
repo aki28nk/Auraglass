@@ -1,8 +1,7 @@
 import type { PropsWithChildren } from "react";
 import { LayoutDashboard, CheckSquare, Timer, NotebookPen, Table2, Wallet, Settings, Search, Sparkles } from "lucide-react";
+import type { NavKey } from "../../lib/store";
 import "./shell.css";
-
-export type NavKey = "dashboard" | "tasks" | "time" | "notes" | "sheets" | "finance" | "settings";
 
 const NAV: Array<{ key: NavKey; label: string; icon: typeof LayoutDashboard }> = [
   { key: "dashboard", label: "Home", icon: LayoutDashboard },
@@ -14,7 +13,7 @@ const NAV: Array<{ key: NavKey; label: string; icon: typeof LayoutDashboard }> =
   { key: "settings", label: "Settings", icon: Settings },
 ];
 
-export function AppShell({ active, onNavigate, children }: PropsWithChildren<{ active: NavKey; onNavigate: (k: NavKey) => void }>) {
+export function AppShell({ active, onNavigate, children, profileName }: PropsWithChildren<{ active: NavKey; onNavigate: (k: NavKey) => void; profileName: string }>) {
   return (
     <div className="app-shell">
       <aside className="rail glass-panel">
@@ -23,13 +22,7 @@ export function AppShell({ active, onNavigate, children }: PropsWithChildren<{ a
           {NAV.map((item) => {
             const Icon = item.icon;
             return (
-              <button
-                key={item.key}
-                className={`rail-item ${active === item.key ? "active" : ""}`}
-                onClick={() => onNavigate(item.key)}
-                title={item.label}
-                aria-label={item.label}
-              >
+              <button key={item.key} className={`rail-item ${active === item.key ? "active" : ""}`} onClick={() => onNavigate(item.key)} title={item.label} aria-label={item.label}>
                 <Icon size={20} />
                 <span className="rail-label">{item.label}</span>
               </button>
@@ -45,18 +38,17 @@ export function AppShell({ active, onNavigate, children }: PropsWithChildren<{ a
             <div className="topbar-sub">Calm workspace for tasks, time, notes, sheets, and money</div>
           </div>
           <div className="topbar-actions">
-            <button className="pill ghost command-pill" aria-label="Command palette">
+            <div className="pill ghost command-pill" aria-label="Workspace owner">
               <Search size={16} />
-              <span>Search / Cmd+K</span>
-            </button>
-            <div className="avatar-pill">D</div>
+              <span>{profileName}'s workspace</span>
+            </div>
+            <div className="avatar-pill">{profileName.slice(0,1).toUpperCase()}</div>
           </div>
         </header>
-
         <main className="content-area">{children}</main>
       </div>
 
-      <button className="ai-orb glass-panel" aria-label="Open Aura AI">
+      <button className="ai-orb glass-panel" aria-label="Aura AI (coming soon)" title="Aura AI coming soon">
         <Sparkles size={20} />
       </button>
 

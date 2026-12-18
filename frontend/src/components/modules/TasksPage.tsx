@@ -1,19 +1,62 @@
+import { useState } from "react";
 import { GlassCard } from "../ui/GlassCard";
-const tasks = [
-  { title: "Pay electricity bill", meta: "Today 9:00 AM · #finance", badge: "High" },
-  { title: "Deep work: AuraGlass planning", meta: "Linked to Pomodoro · 50m", badge: "In progress" },
-  { title: "Buy groceries", meta: "Inbox · #errands", badge: "Low" },
-];
-export function TasksPage() {
+import type { AppState, Task } from "../../lib/store";
+
+export function TasksPage({ state, onAdd, onToggle, onDelete }: { state: AppState; onAdd: (title:string, priority:Task["priority"], due:string, tag:string)=>void; onToggle:(id:string)=>void; onDelete:(id:string)=>void; }) {
+  const [title, setTitle] = useState("");
+  const [priority, setPriority] = useState<Task["priority"]>("Medium");
+  const [due, setDue] = useState("");
+  const [tag, setTag] = useState("personal");
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!title.trim()) return;
+    onAdd(title.trim(), priority, due || "Today", tag.trim() || "general");
+    setTitle(""); setDue("");
+  };
+
+  const open = state.tasks.filter(t=>!t.done);
+  const done = state.tasks.filter(t=>t.done);
+
   return (
     <div className="page-stack">
-      <div className="page-header"><div><h1 className="page-title">Tasks & Reminders</h1><p className="page-sub">Capture, schedule, and complete with calm clarity.</p></div><button className="pill primary">New Task</button></div>
+      <div className="page-header"><div><h1 className="page-title">Tasks & Reminders</h1><p className="page-sub">Capture, schedule, and complete with calm clarity.</p></div></div>
       <div className="grid-cards">
-        <GlassCard title="Today" subtitle="Smart list" className="span-8">
-          <ul className="list-clean">{tasks.map(t => <li key={t.title} className="list-row"><div><div>{t.title}</div><div className="muted" style={{fontSize:12, marginTop:4}}>{t.meta}</div></div><span className="badge">{t.badge}</span></li>)}</ul>
+        <GlassCard title="Add a task" subtitle="It saves on this device" className="span-4">
+          <form onSubmit={submit} className="form-stack">
+            <input className="input-glass" placeholder="Task title" value={title} onChange={e=>setTitle(e.target.value)} />
+            <div className="row-2">
+              <select className="input-glass" value={priority} onChange={e=>setPriority(e.target.value as Task["priority"])}>
+                <option>Low</option><option>Medium</option><option>High</option>
+              </select>
+              <input className="input-glass" placeholder="Due (e.g. Today 6pm)" value={due} onChange={e=>setDue(e.target.value)} />
+            </div>
+            <input className="input-glass" placeholder="Tag (e.g. study)" value={tag} onChange={e=>setTag(e.target.value)} />
+            <button className="pill primary" type="submit">Add task</button>
+          </form>
         </GlassCard>
-        <GlassCard title="Views" subtitle="Scaffolded" className="span-4">
-          <div className="chip-wrap">{["Inbox","Today","Upcoming","Priority Matrix","Calendar","Habits"].map(v => <span key={v} className="chip">{v}</span>)}</div>
+
+        <GlassCard title="Your tasks" subtitle={`${open.length} open`} className="span-8">
+          {state.tasks.length === 0 ? <p className="muted">No tasks yet. Your list is clean.</p> : (
+            <ul className="list-clean">
+              {state.tasks.map(t => (
+                <li key={t.id} className="list-row task-row">
+                  <label className="task-check">
+                    <input type="checkbox" checked={t.done} onChange={()=>onToggle(t.id)} />
+                    <span className={t.done ? "task-done" : ""}>
+                      <div>{t.title}</div>
+                      <div className="muted" style={{fontSize:12, marginTop:4}}>{t.due} · #{t.tag}</div>
+                    </span>
+                  </label>
+                  <div style={{display:"flex", gap:8, alignItems:"center"}}>
+                    <span className={`badge ${t.priority==="High"?"warn":""}`}>{t.priority}</span>
+                    <button className="pill ghost small" onClick={()=>onDelete(t.id)}>Delete</button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+          {done.length>0 && <p className="muted" style={{marginTop:12}}>{done.length} completed — nice work.</p>}
         </GlassCard>
       </div>
     </div>

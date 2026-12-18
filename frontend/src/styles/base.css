@@ -100,3 +100,34 @@ button { cursor: pointer; }
 .kpi-label { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
 .progress-track { height: 12px; border-radius: 999px; background: rgba(120,130,160,0.15); overflow: hidden; margin: 10px 0; }
 .progress-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
+
+/* onboarding + forms */
+.onboard-wrap { min-height: 100vh; display: grid; place-items: center; padding: 24px; position: relative; z-index: 1; }
+.onboard-card { width: min(680px, 100%); border-radius: 36px; padding: 32px; }
+.eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin: 0; }
+.field { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+.field span { font-size: 13px; color: var(--text-muted); font-weight: 600; }
+.input-glass {
+  width: 100%; padding: 14px 16px; border-radius: 16px; border: 1px solid var(--glass-border);
+  background: color-mix(in oklab, var(--glass-fill-strong) 72%, transparent); color: var(--text); outline: none;
+  transition: box-shadow var(--dur-fast), border-color var(--dur-fast);
+}
+.input-glass:focus { border-color: color-mix(in oklab, var(--accent) 45%, var(--glass-border)); box-shadow: 0 0 0 4px color-mix(in oklab, var(--accent) 12%, transparent); }
+.form-stack { display: flex; flex-direction: column; gap: 12px; }
+.row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.textarea { min-height: 160px; resize: vertical; }
+.task-check { display: flex; gap: 12px; align-items: flex-start; }
+.task-check input { margin-top: 4px; width: 18px; height: 18px; accent-color: var(--accent); }
+.task-done { opacity: .6; text-decoration: line-through; }
+.pill.small { padding: 7px 12px; font-size: 12px; }
+.mini-stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; }
+.mini-stat { padding: 14px; border-radius: 18px; background: color-mix(in oklab, var(--glass-fill-strong) 60%, transparent); border: 1px solid color-mix(in oklab, var(--glass-border) 60%, transparent); }
+.totals-row { display:flex; gap:16px; flex-wrap:wrap; margin-top:14px; color: var(--text-muted); font-size: 14px; }
+.sheet-row-contents { display: contents; }
+
+/* smoother feel */
+.page-stack { animation: pageFade .35s cubic-bezier(0.22,1,0.36,1); }
+@keyframes pageFade { from { opacity: .01; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+.glass-panel, .pill, .chip, .input-glass, .list-row { transition: all .22s cubic-bezier(0.22,1,0.36,1); }
+.list-row:hover { transform: translateY(-1px); }
+@media (max-width: 700px) { .row-2 { grid-template-columns: 1fr; } .onboard-card{ padding: 22px; } .mini-stats{ grid-template-columns:1fr; } }

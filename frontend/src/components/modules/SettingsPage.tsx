@@ -1,11 +1,30 @@
 import { GlassCard } from "../ui/GlassCard";
+import type { AppState } from "../../lib/store";
 
-export function SettingsPage({ theme, onThemeChange }: { theme: string; onThemeChange: (t: any) => void }) {
+export function SettingsPage({ state, onThemeChange, onUpdateProfile }: { state: AppState; onThemeChange: (t: AppState["theme"]) => void; onUpdateProfile: (p: {name?: string; focus?: string; currency?: "INR"|"USD"}) => void; }) {
+  const p = state.profile!;
   return (
     <div className="page-stack">
-      <div className="page-header"><div><h1 className="page-title">Customization</h1><p className="page-sub">Theme, glass, layout, and AI controls (scaffold).</p></div></div>
+      <div className="page-header"><div><h1 className="page-title">Settings</h1><p className="page-sub">Make AuraGlass yours.</p></div></div>
       <div className="grid-cards">
-        <GlassCard title="Theme Preset" subtitle="Live preview" className="span-6">
+        <GlassCard title="Profile" subtitle="Used across the app" className="span-6">
+          <div className="form-stack">
+            <label className="field"><span>Name</span>
+              <input className="input-glass" value={p.name} onChange={e=>onUpdateProfile({name:e.target.value})} />
+            </label>
+            <label className="field"><span>Focus</span>
+              <input className="input-glass" value={p.focus} onChange={e=>onUpdateProfile({focus:e.target.value})} />
+            </label>
+            <label className="field"><span>Currency</span>
+              <div className="chip-wrap">
+                {(["INR","USD"] as const).map(c => (
+                  <button key={c} className={`chip chip-btn ${p.currency===c?"active":""}`} onClick={()=>onUpdateProfile({currency:c})}>{c==="INR"?"₹ INR (Rupees)":"$ USD"}</button>
+                ))}
+              </div>
+            </label>
+          </div>
+        </GlassCard>
+        <GlassCard title="Theme" subtitle="Live preview" className="span-6">
           <div className="chip-wrap">
             {[
               ["frosted-light","Frosted Light"],
@@ -13,15 +32,10 @@ export function SettingsPage({ theme, onThemeChange }: { theme: string; onThemeC
               ["amoled-glass","AMOLED Glass"],
               ["coloros-pastel","ColorOS Pastel"]
             ].map(([value,label]) => (
-              <button key={value} className={`chip chip-btn ${theme===value?"active":""}`} onClick={() => onThemeChange(value)}>{label}</button>
+              <button key={value} className={`chip chip-btn ${state.theme===value?"active":""}`} onClick={() => onThemeChange(value as AppState["theme"])}>{label}</button>
             ))}
           </div>
-        </GlassCard>
-        <GlassCard title="Glass & Layout Controls" subtitle="Persisted via /api/customization (planned)" className="span-6">
-          <div className="setting-row"><span>Blur intensity</span><span className="mono">24px</span></div>
-          <div className="setting-row"><span>Card opacity</span><span className="mono">72%</span></div>
-          <div className="setting-row"><span>Curvature</span><span className="mono">Extra Curvy</span></div>
-          <div className="setting-row"><span>Density</span><span className="mono">Balanced</span></div>
+          <p className="muted" style={{marginTop:16}}>Theme and your data are saved on this device.</p>
         </GlassCard>
       </div>
     </div>
