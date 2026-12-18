@@ -5,7 +5,7 @@ export function SettingsPage({ state, onThemeChange, onUpdateProfile }: { state:
   const p = state.profile!;
   return (
     <div className="page-stack">
-      <div className="page-header"><div><h1 className="page-title">Settings</h1><p className="page-sub">Make AuraGlass yours.</p></div></div>
+      <div className="page-header"><div><h1 className="page-title">Settings</h1><p className="page-sub">Make AkiToolkit yours.</p></div></div>
       <div className="grid-cards">
         <GlassCard title="Profile" subtitle="Used across the app" className="span-6">
           <div className="form-stack">
@@ -36,6 +36,8 @@ export function SettingsPage({ state, onThemeChange, onUpdateProfile }: { state:
             ))}
           </div>
           <p className="muted" style={{marginTop:16}}>Theme and your data are saved on this device.</p>
+          <div className="setting-row" style={{marginTop:10}}><span>App</span><span className="mono">AkiToolkit</span></div>
+          <div className="setting-row"><span>Version</span><span className="mono">v1.1.0</span></div>
         </GlassCard>
       </div>
     </div>

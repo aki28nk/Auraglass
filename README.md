@@ -1,8 +1,8 @@
-# AuraGlass (Foundation Scaffold)
+# AkiToolkit (Foundation Scaffold)
 
 Adaptive all-in-one productivity, sheets, accounting, and AI workspace.
 
-This repository is a **production-oriented foundation scaffold** for the AuraGlass master spec. It includes:
+This repository is a **production-oriented foundation scaffold** for the AkiToolkit master spec. It includes:
 - Monorepo structure (`frontend`, `backend`, `shared`)
 - Full Prisma schema covering core modules, customization, sync metadata, and AI logs
 - REST/WebSocket/AI tool-call contract specs
@@ -21,7 +21,7 @@ This repository is a **production-oriented foundation scaffold** for the AuraGla
 
 ## Monorepo Structure
 ```text
-auraglass/
+akitoolkit/
   frontend/   # Vite React app (design system + adaptive shell + module placeholders)
   backend/    # Fastify API + WS sync + Prisma schema + seed
   shared/     # Shared types/contracts
@@ -37,18 +37,18 @@ auraglass/
    ```bash
    cp backend/.env.example backend/.env
    ```
-2. Install dependencies (from `auraglass/`):
+2. Install dependencies (from `akitoolkit/`):
    ```bash
    pnpm install
    ```
 3. Generate Prisma client and run migrations:
    ```bash
-   pnpm --filter @auraglass/backend prisma:generate
-   pnpm --filter @auraglass/backend prisma:migrate
+   pnpm --filter @akitoolkit/backend prisma:generate
+   pnpm --filter @akitoolkit/backend prisma:migrate
    ```
 4. Seed sample data:
    ```bash
-   pnpm --filter @auraglass/backend prisma:seed
+   pnpm --filter @akitoolkit/backend prisma:seed
    ```
 5. Start dev servers:
    ```bash
@@ -59,7 +59,7 @@ auraglass/
    - WS sync: ws://localhost:4000/ws
 
 ## Scripts
-From `auraglass/`:
+From `akitoolkit/`:
 - `pnpm dev` – run frontend + backend in parallel
 - `pnpm build` – build all packages
 - `pnpm typecheck` – typecheck all packages
@@ -85,7 +85,7 @@ From `auraglass/`:
 ## Troubleshooting
 - **Prisma cannot connect**: verify `DATABASE_URL` in `backend/.env` and that PostgreSQL is running.
 - **Port in use**: change `PORT` (backend) or Vite port in `frontend/vite.config.ts`.
-- **pnpm workspace issues**: run `pnpm install` from `auraglass/` root (not package subfolders).
+- **pnpm workspace issues**: run `pnpm install` from `akitoolkit/` root (not package subfolders).
 - **CORS errors**: ensure `FRONTEND_ORIGIN` matches the frontend dev URL.
 - **WS not connecting**: confirm backend is running and use `ws://localhost:4000/ws`.
 

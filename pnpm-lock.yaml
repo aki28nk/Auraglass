@@ -44,7 +44,7 @@ importers:
 
   frontend:
     dependencies:
-      '@auraglass/shared':
+      '@akitoolkit/shared':
         specifier: workspace:*
         version: link:../shared
       '@capacitor/android':

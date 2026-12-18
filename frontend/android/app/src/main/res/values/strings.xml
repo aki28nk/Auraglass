@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">AuraGlass</string>
-    <string name="title_activity_main">AuraGlass</string>
-    <string name="package_name">com.auraglass.app</string>
-    <string name="custom_url_scheme">com.auraglass.app</string>
+    <string name="app_name">AkiToolkit</string>
+    <string name="title_activity_main">AkiToolkit</string>
+    <string name="package_name">com.akitoolkit.app</string>
+    <string name="custom_url_scheme">com.akitoolkit.app</string>
 </resources>

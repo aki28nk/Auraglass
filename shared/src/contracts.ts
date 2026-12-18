@@ -1,4 +1,4 @@
-// Shared domain contracts for AuraGlass (frontend/backend).
+// Shared domain contracts for AkiToolkit (frontend/backend).
 // Money is always represented as integer minor units (cents/paise).
 
 export type ID = string;

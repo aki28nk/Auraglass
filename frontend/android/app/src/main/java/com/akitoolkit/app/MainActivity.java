@@ -1,4 +1,4 @@
-package com.auraglass.app;
+package com.akitoolkit.app;
 
 import com.getcapacitor.BridgeActivity;
 

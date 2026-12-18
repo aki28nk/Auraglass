@@ -1,11 +1,11 @@
 {
-  "name": "@auraglass/frontend",
+  "name": "@akitoolkit/frontend",
   "version": "0.1.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "pnpm --filter @auraglass/shared build && tsc -p tsconfig.json && vite build",
+    "build": "pnpm --filter @akitoolkit/shared build && tsc -p tsconfig.json && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "echo \"No frontend tests yet\"",
@@ -14,7 +14,7 @@
     "apk:debug": "cd android && ./gradlew assembleDebug"
   },
   "dependencies": {
-    "@auraglass/shared": "workspace:*",
+    "@akitoolkit/shared": "workspace:*",
     "framer-motion": "^11.11.11",
     "lucide-react": "^0.460.0",
     "react": "^18.3.1",

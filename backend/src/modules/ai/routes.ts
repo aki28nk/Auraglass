@@ -1,5 +1,5 @@
 import type { FastifyPluginAsync } from "fastify";
-import { AI_TOOL_DEFINITIONS } from "@auraglass/shared";
+import { AI_TOOL_DEFINITIONS } from "@akitoolkit/shared";
 
 export const registerAiRoutes: FastifyPluginAsync = async (app) => {
   app.get("/tools", async () => ({ ok: true, data: { items: AI_TOOL_DEFINITIONS } }));

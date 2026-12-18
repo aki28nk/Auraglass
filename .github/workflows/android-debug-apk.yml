@@ -50,7 +50,7 @@ jobs:
         working-directory: .
 
       - name: Build shared package
-        run: pnpm --filter @auraglass/shared build
+        run: pnpm --filter @akitoolkit/shared build
         working-directory: .
 
       - name: Build web app
@@ -70,5 +70,5 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: auraglass-debug-apk
+          name: akitoolkit-debug-apk
           path: frontend/android/app/build/outputs/apk/debug/*.apk

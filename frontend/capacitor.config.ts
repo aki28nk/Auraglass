@@ -1,8 +1,8 @@
 import type { CapacitorConfig } from "@capacitor/cli";
 
 const config: CapacitorConfig = {
-  appId: "com.auraglass.app",
-  appName: "AuraGlass",
+  appId: "com.akitoolkit.app",
+  appName: "AkiToolkit",
   webDir: "dist",
   bundledWebRuntime: false,
   server: {

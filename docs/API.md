@@ -1,4 +1,4 @@
-# AuraGlass API (Scaffold)
+# AkiToolkit API (Scaffold)
 
 Base URL: `http://localhost:4000/api`
 Response envelope:

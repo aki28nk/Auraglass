@@ -17,7 +17,7 @@ export function AppShell({ active, onNavigate, children, profileName }: PropsWit
   return (
     <div className="app-shell">
       <aside className="rail glass-panel">
-        <div className="brand-mark">AG</div>
+        <div className="brand-mark">AK</div>
         <nav className="rail-nav">
           {NAV.map((item) => {
             const Icon = item.icon;
@@ -34,7 +34,7 @@ export function AppShell({ active, onNavigate, children, profileName }: PropsWit
       <div className="shell-main">
         <header className="topbar glass-panel">
           <div>
-            <div className="topbar-title">AuraGlass</div>
+            <div className="topbar-title">AkiToolkit</div>
             <div className="topbar-sub">Calm workspace for tasks, time, notes, sheets, and money</div>
           </div>
           <div className="topbar-actions">

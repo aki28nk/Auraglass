@@ -17,7 +17,8 @@ export type AppState = {
   timer: { running: boolean; secondsLeft: number; label: string; };
 };
 
-const KEY = "auraglass_state_v1";
+const KEY = "akitoolkit_state_v1";
+const LEGACY_KEY = "auraglass_state_v1";
 const uid = () => Math.random().toString(36).slice(2,10);
 
 export const defaultState = (): AppState => ({
@@ -32,7 +33,7 @@ export const defaultState = (): AppState => ({
 
 export function loadState(): AppState {
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = localStorage.getItem(KEY) ?? localStorage.getItem(LEGACY_KEY);
     if (!raw) return defaultState();
     const parsed = JSON.parse(raw) as AppState;
     return { ...defaultState(), ...parsed, timer: { ...defaultState().timer, ...parsed.timer, running: false } };

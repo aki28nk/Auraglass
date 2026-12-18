@@ -13,7 +13,7 @@ export const registerSyncRoutes: FastifyPluginAsync = async (app) => {
 
 export async function registerSyncSocket(app: FastifyInstance) {
   app.get("/ws", { websocket: true }, (socket) => {
-    socket.send(JSON.stringify({ type: "sync.hello", data: { message: "AuraGlass sync socket connected" } }));
+    socket.send(JSON.stringify({ type: "sync.hello", data: { message: "AkiToolkit sync socket connected" } }));
     socket.on("message", (raw) => {
       // Echo scaffold; real impl should authenticate and fan out per-user events.
       socket.send(JSON.stringify({ type: "sync.echo", data: { received: raw.toString() } }));

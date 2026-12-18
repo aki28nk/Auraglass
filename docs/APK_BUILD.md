@@ -1,4 +1,4 @@
-# Building an APK (AuraGlass)
+# Building an APK (AkiToolkit)
 
 This environment can build the **web app**, but it does **not** have Android build tools installed (`java/gradle/android sdk` missing), so a local APK build cannot be completed here directly.
 
@@ -9,15 +9,15 @@ A workflow is included:
 Steps:
 1. Push this repo to GitHub (branch `main` or run manually via Actions).
 2. Open **Actions → Android Debug APK → Run workflow**.
-3. Download the `auraglass-debug-apk` artifact (`app-debug.apk`).
+3. Download the `akitoolkit-debug-apk` artifact (`app-debug.apk`).
 
 ## Option B: Build locally on a machine with Android Studio/SDK
 Prereqs: Node 20+, pnpm, JDK 17, Android SDK + platform tools.
 
-From `auraglass/`:
+From `akitoolkit/`:
 ```bash
 pnpm install
-pnpm --filter @auraglass/frontend build
+pnpm --filter @akitoolkit/frontend build
 cd frontend
 npx cap add android   # first time only
 npx cap sync android

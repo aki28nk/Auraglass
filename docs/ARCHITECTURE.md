@@ -1,4 +1,4 @@
-# AuraGlass Architecture Notes (Scaffold)
+# AkiToolkit Architecture Notes (Scaffold)
 
 ## Frontend
 - **Shell**: `AppShell` provides adaptive nav (desktop rail, tablet rail, mobile bottom pill nav + AI orb).

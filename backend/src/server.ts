@@ -21,7 +21,7 @@ await app.register(cors, {
 
 await app.register(websocket);
 
-app.get("/health", async () => ({ ok: true, service: "auraglass-backend" }));
+app.get("/health", async () => ({ ok: true, service: "akitoolkit-backend" }));
 
 await app.register(registerAuthRoutes, { prefix: "/api/auth" });
 await app.register(registerTaskRoutes, { prefix: "/api/tasks" });
