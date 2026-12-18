@@ -1,21 +1,19 @@
 import { useMemo, useState } from "react";
 import { GlassCard } from "../ui/GlassCard";
-import { fmtMoney, id, type AppState } from "../../lib/store";
+import { fmtMoney, haptic, type AppState } from "../../lib/store";
 
-type Row = { id:string; category:string; planned:number; actual:number; };
-
-export function SheetsPage({ state }: { state: AppState }) {
+export function SheetsPage({ state, onAddRow, onDeleteRow }: { state: AppState; onAddRow:(category:string,planned:number,actual:number)=>void; onDeleteRow:(id:string)=>void; }) {
   const currency = state.profile?.currency ?? "INR";
-  const [rows, setRows] = useState<Row[]>([]);
   const [category, setCategory] = useState("");
   const [planned, setPlanned] = useState("");
   const [actual, setActual] = useState("");
+  const rows = state.sheetRows;
 
   const add = (e: React.FormEvent) => {
     e.preventDefault();
     if (!category.trim()) return;
-    setRows(r => [...r, { id: id(), category: category.trim(), planned: Number(planned)||0, actual: Number(actual)||0 }]);
-    setCategory(""); setPlanned(""); setActual("");
+    onAddRow(category.trim(), Number(planned)||0, Number(actual)||0);
+    haptic(10); setCategory(""); setPlanned(""); setActual("");
   };
   const totals = useMemo(() => ({
     planned: rows.reduce((a,b)=>a+b.planned,0),
@@ -24,7 +22,7 @@ export function SheetsPage({ state }: { state: AppState }) {
 
   return (
     <div className="page-stack">
-      <div className="page-header"><div><h1 className="page-title">Budget Sheet</h1><p className="page-sub">Simple budget table (saves for this session). For full saved sheets, we can wire the backend next.</p></div></div>
+      <div className="page-header"><div><h1 className="page-title">Budget Sheet</h1><p className="page-sub">Simple budget table saved on this device.</p></div></div>
       <div className="grid-cards">
         <GlassCard title="Add row" subtitle="Category + amounts" className="span-4">
           <form onSubmit={add} className="form-stack">
@@ -41,7 +39,7 @@ export function SheetsPage({ state }: { state: AppState }) {
               <div className="sheet-cell muted" style={{gridColumn:"1 / -1"}}>No rows yet. Add your first budget row.</div>
             ) : rows.map(r => (
               <div className="sheet-row-contents" key={r.id}>
-                <div className="sheet-cell">{r.category}</div>
+                <div className="sheet-cell">{r.category} <button className="link-btn" onClick={()=>{haptic(6); onDeleteRow(r.id);}}>remove</button></div>
                 <div className="sheet-cell mono">{fmtMoney(r.planned, currency)}</div>
                 <div className="sheet-cell mono">{fmtMoney(r.actual, currency)}</div>
                 <div className="sheet-cell mono" style={{color: (r.planned-r.actual)>=0 ? "var(--success)":"var(--danger)"}}>{fmtMoney(r.planned-r.actual, currency)}</div>

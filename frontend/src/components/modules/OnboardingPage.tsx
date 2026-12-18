@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
+import { APP_VERSION, haptic } from "../../lib/store";
 
 export function OnboardingPage({ onComplete }: { onComplete: (name: string, currency: "INR"|"USD", focus: string) => void }) {
   const [name, setName] = useState("");
@@ -26,17 +27,17 @@ export function OnboardingPage({ onComplete }: { onComplete: (name: string, curr
           <span>Currency</span>
           <div className="chip-wrap">
             {(["INR","USD"] as const).map(c => (
-              <button key={c} type="button" className={`chip chip-btn ${currency===c?"active":""}`} onClick={()=>setCurrency(c)}>
+              <button key={c} type="button" className={`chip chip-btn ${currency===c?"active":""}`} onClick={()=>{haptic(6); setCurrency(c);}}>
                 {c === "INR" ? "₹ INR (Rupees)" : "$ USD (Dollars)"}
               </button>
             ))}
           </div>
         </label>
 
-        <button className="pill primary" style={{marginTop:10, width:"100%", padding:"14px 18px", fontSize:15}} onClick={() => onComplete(name, currency, focus)}>
+        <button className="pill primary" style={{marginTop:10, width:"100%", padding:"14px 18px", fontSize:15}} onClick={() => {haptic(12); onComplete(name, currency, focus);}}>
           Enter my workspace
         </button>
-        <p className="muted" style={{fontSize:12, marginTop:14, textAlign:"center"}}>No fake demo records — you’ll start fresh.</p>
+        <p className="muted" style={{fontSize:12, marginTop:14, textAlign:"center"}}>No fake demo records — you’ll start fresh. • v1.3.0</p>
       </motion.div>
     </div>
   );

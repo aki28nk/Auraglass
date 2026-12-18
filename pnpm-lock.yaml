@@ -10,7 +10,7 @@ importers:
 
   backend:
     dependencies:
-      '@auraglass/shared':
+      '@akitoolkit/shared':
         specifier: workspace:*
         version: link:../shared
       '@fastify/cors':
@@ -50,9 +50,15 @@ importers:
       '@capacitor/android':
         specifier: ^6.2.0
         version: 6.2.4(@capacitor/core@6.2.4)
+      '@capacitor/app':
+        specifier: ^6.0.2
+        version: 6.0.3(@capacitor/core@6.2.4)
       '@capacitor/core':
         specifier: ^6.2.0
         version: 6.2.4
+      '@capacitor/haptics':
+        specifier: ^6.0.2
+        version: 6.0.3(@capacitor/core@6.2.4)
       framer-motion:
         specifier: ^11.11.11
         version: 11.18.2(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
@@ -184,6 +190,11 @@ packages:
     peerDependencies:
       '@capacitor/core': ^6.2.0
 
+  '@capacitor/app@6.0.3':
+    resolution: {integrity: sha512-4gFUCbcVz0N/YYN32OBFerocWXslIv3Nc90gDiRsBkJc0plwK6kIUT6PKa5WtW2kfhteUeCVXQbvArH2fH+0Ug==}
+    peerDependencies:
+      '@capacitor/core': ^6.0.0
+
   '@capacitor/cli@6.2.4':
     resolution: {integrity: sha512-FdGiOT2h1TaxEzJuFy3lBNv2yz13AXoSvnapVyLoJq//gQSS3oCC1VCxTiprcNuXhLyqVRW4CNbH5ejZAqESew==}
     engines: {node: '>=18.0.0'}
@@ -191,6 +202,11 @@ packages:
 
   '@capacitor/core@6.2.4':
     resolution: {integrity: sha512-9AvlC4PE4KErHfVsYNTTQT71gVfKZVk3N4SDYme0fyFbmgL3enjzwJYZxabMuVAcXbGTCzo48SjEcRYg1ByQbw==}
+
+  '@capacitor/haptics@6.0.3':
+    resolution: {integrity: sha512-6yKF0+lRUZEEx1GDFWgnKHia974np7o1OgmRl/btL9cSMZh0TSDZTyDMH/qcy4AM39CfuIeLs4N4h5lwixXLuQ==}
+    peerDependencies:
+      '@capacitor/core': ^6.0.0
 
   '@esbuild/aix-ppc64@0.21.5':
     resolution: {integrity: sha512-1SDgH6ZSPTlggy1yI6+Dbkiz8xzpHJEVAlF/AM1tHPLsf5STom9rwtjE4hKAF20FfXXNTFqEYXyJNWh1GiZedQ==}
@@ -1603,6 +1619,10 @@ snapshots:
     dependencies:
       '@capacitor/core': 6.2.4
 
+  '@capacitor/app@6.0.3(@capacitor/core@6.2.4)':
+    dependencies:
+      '@capacitor/core': 6.2.4
+
   '@capacitor/cli@6.2.4':
     dependencies:
       '@ionic/cli-framework-output': 2.2.8
@@ -1628,6 +1648,10 @@ snapshots:
   '@capacitor/core@6.2.4':
     dependencies:
       tslib: 2.9.1
+
+  '@capacitor/haptics@6.0.3(@capacitor/core@6.2.4)':
+    dependencies:
+      '@capacitor/core': 6.2.4
 
   '@esbuild/aix-ppc64@0.21.5':
     optional: true

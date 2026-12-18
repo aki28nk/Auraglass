@@ -1,8 +1,8 @@
 import { GlassCard } from "../ui/GlassCard";
 import type { AppState, NavKey } from "../../lib/store";
-import { fmtMoney } from "../../lib/store";
+import { fmtMoney, haptic } from "../../lib/store";
 
-export function DashboardPage({ state, onNavigate }: { state: AppState; onNavigate: (k: NavKey) => void }) {
+export function DashboardPage({ state, onNavigate, onSelectDay }: { state: AppState; onNavigate: (k: NavKey) => void; onSelectDay:(d:number)=>void }) {
   const currency = state.profile?.currency ?? "INR";
   const openTasks = state.tasks.filter(t => !t.done);
   const doneTasks = state.tasks.filter(t => t.done);
@@ -20,12 +20,20 @@ export function DashboardPage({ state, onNavigate }: { state: AppState; onNaviga
           <h1 className="page-title">Hello, {state.profile?.name || "there"}</h1>
           <p className="page-sub">{state.profile?.focus || "Plan your next move."} Build skills, track momentum, stay calm.</p>
           <div className="date-strip">
-            {["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map((d,i)=> (
-              <div key={d} className={`date-pill ${i===2?"active":""}`}><span>{d}</span><strong>{12+i}</strong></div>
-            ))}
+            {Array.from({length:7}).map((_,i)=>{
+              const day = new Date().getDate()- (new Date().getDay()===0?6:new Date().getDay()-1) + i;
+              const d = day > 0 ? day : day + 30;
+              const labels=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+              const active = state.selectedDay === d;
+              return (
+                <button key={i} className={`date-pill ${active?"active":""}`} onClick={()=>onSelectDay(d)} aria-pressed={active}>
+                  <span>{labels[i]}</span><strong>{d}</strong>
+                </button>
+              );
+            })}
           </div>
         </div>
-        <button className="pill primary" onClick={() => onNavigate("tasks")}>+ Quick Add</button>
+        <button className="pill primary" onClick={() => {haptic(10); onNavigate("tasks");}}>+ Quick Add</button>
       </div>
 
       <div className="grid-cards">
@@ -56,13 +64,13 @@ export function DashboardPage({ state, onNavigate }: { state: AppState; onNaviga
               ))}
             </ul>
           )}
-          <button className="pill ghost" style={{marginTop:12}} onClick={()=>onNavigate("tasks")}>Open tasks</button>
+          <button className="pill ghost" style={{marginTop:12}} onClick={()=>{haptic(6); onNavigate("tasks");}}>Open tasks</button>
         </GlassCard>
 
         <GlassCard title="Focus Timer" subtitle={state.timer.label} className="span-4" action={<span className="badge">{state.timer.running?"Running":"Paused"}</span>}>
           <div className="kpi mono" style={{fontSize:42}}>{mins}:{secs}</div>
           <p className="muted">{state.timer.running ? "Stay with it — you're doing great." : "Ready when you are."}</p>
-          <button className="pill ghost" style={{marginTop:12}} onClick={()=>onNavigate("time")}>Open timer</button>
+          <button className="pill ghost" style={{marginTop:12}} onClick={()=>{haptic(6); onNavigate("time");}}>Open timer</button>
         </GlassCard>
 
         <GlassCard title="Money Snapshot" subtitle="Your records" className="span-4" action={<span className="badge">Finance</span>}>
@@ -74,7 +82,7 @@ export function DashboardPage({ state, onNavigate }: { state: AppState; onNaviga
           <p className="muted">Balance: <span className="mono">{fmtMoney(income-expense, currency)}</span></p>
         </GlassCard>
 
-        <GlassCard title="Recent Note" subtitle={recentNote ? "Your note" : "No notes yet"} className="span-6" action={<button className="pill ghost" onClick={() => onNavigate("notes")}>Open</button>}>
+        <GlassCard title="Recent Note" subtitle={recentNote ? "Your note" : "No notes yet"} className="span-6" action={<button className="pill ghost" onClick={() => {haptic(6); onNavigate("notes");}}>Open</button>}>
           {recentNote ? (
             <p style={{ margin: 0, lineHeight: 1.7 }}><strong>{recentNote.title}</strong><br /><span className="muted">{recentNote.body.slice(0,140) || "Empty note"}</span></p>
           ) : <p className="muted">Create a note to see it here.</p>}

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { GlassCard } from "../ui/GlassCard";
 import type { AppState, Task } from "../../lib/store";
+import { haptic } from "../../lib/store";
 
 export function TasksPage({ state, onAdd, onToggle, onDelete }: { state: AppState; onAdd: (title:string, priority:Task["priority"], due:string, tag:string)=>void; onToggle:(id:string)=>void; onDelete:(id:string)=>void; }) {
   const [title, setTitle] = useState("");
@@ -12,7 +13,7 @@ export function TasksPage({ state, onAdd, onToggle, onDelete }: { state: AppStat
     e.preventDefault();
     if (!title.trim()) return;
     onAdd(title.trim(), priority, due || "Today", tag.trim() || "general");
-    setTitle(""); setDue("");
+    haptic(10); setTitle(""); setDue("");
   };
 
   const open = state.tasks.filter(t=>!t.done);
@@ -32,7 +33,7 @@ export function TasksPage({ state, onAdd, onToggle, onDelete }: { state: AppStat
               <input className="input-glass" placeholder="Due (e.g. Today 6pm)" value={due} onChange={e=>setDue(e.target.value)} />
             </div>
             <input className="input-glass" placeholder="Tag (e.g. study)" value={tag} onChange={e=>setTag(e.target.value)} />
-            <button className="pill primary" type="submit">Add task</button>
+            <button className="pill primary pressable" type="submit">Add task</button>
           </form>
         </GlassCard>
 
@@ -42,7 +43,7 @@ export function TasksPage({ state, onAdd, onToggle, onDelete }: { state: AppStat
               {state.tasks.map(t => (
                 <li key={t.id} className="list-row task-row">
                   <label className="task-check">
-                    <input type="checkbox" checked={t.done} onChange={()=>onToggle(t.id)} />
+                    <input type="checkbox" checked={t.done} onChange={()=>{haptic(8); onToggle(t.id);}} />
                     <span className={t.done ? "task-done" : ""}>
                       <div>{t.title}</div>
                       <div className="muted" style={{fontSize:12, marginTop:4}}>{t.due} · #{t.tag}</div>
@@ -50,7 +51,7 @@ export function TasksPage({ state, onAdd, onToggle, onDelete }: { state: AppStat
                   </label>
                   <div style={{display:"flex", gap:8, alignItems:"center"}}>
                     <span className={`badge ${t.priority==="High"?"warn":""}`}>{t.priority}</span>
-                    <button className="pill ghost small" onClick={()=>onDelete(t.id)}>Delete</button>
+                    <button className="pill ghost small" onClick={()=>{haptic(8); onDelete(t.id);}}>Delete</button>
                   </div>
                 </li>
               ))}

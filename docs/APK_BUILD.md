@@ -1,5 +1,7 @@
 # Building an APK (AkiToolkit)
 
+Current release: **v1.3.0** (`versionCode 3`, `versionName "1.3.0"`).
+
 This environment can build the **web app**, but it does **not** have Android build tools installed (`java/gradle/android sdk` missing), so a local APK build cannot be completed here directly.
 
 ## Option A (Recommended): GitHub Actions cloud build

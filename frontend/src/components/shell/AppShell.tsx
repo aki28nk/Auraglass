@@ -1,6 +1,7 @@
 import type { PropsWithChildren } from "react";
-import { LayoutDashboard, CheckSquare, Timer, NotebookPen, Table2, Wallet, Settings, Search, Sparkles } from "lucide-react";
+import { LayoutDashboard, CheckSquare, Timer, NotebookPen, Table2, Wallet, Settings, Sparkles, UserRound, ChevronLeft } from "lucide-react";
 import type { NavKey } from "../../lib/store";
+import { haptic } from "../../lib/store";
 import "./shell.css";
 
 const NAV: Array<{ key: NavKey; label: string; icon: typeof LayoutDashboard }> = [
@@ -10,10 +11,13 @@ const NAV: Array<{ key: NavKey; label: string; icon: typeof LayoutDashboard }> =
   { key: "notes", label: "Notes", icon: NotebookPen },
   { key: "sheets", label: "Sheets", icon: Table2 },
   { key: "finance", label: "Money", icon: Wallet },
+  { key: "ai", label: "Aki AI", icon: Sparkles },
+  { key: "profile", label: "Profile", icon: UserRound },
   { key: "settings", label: "Settings", icon: Settings },
 ];
 
-export function AppShell({ active, onNavigate, children, profileName }: PropsWithChildren<{ active: NavKey; onNavigate: (k: NavKey) => void; profileName: string }>) {
+export function AppShell({ active, onNavigate, onBack, canBack, children, profileName }: PropsWithChildren<{ active: NavKey; onNavigate: (k: NavKey) => void; onBack: ()=>void; canBack:boolean; profileName: string }>) {
+  const tap = (k: NavKey) => { haptic(8); onNavigate(k); };
   return (
     <div className="app-shell">
       <aside className="rail glass-panel">
@@ -22,8 +26,8 @@ export function AppShell({ active, onNavigate, children, profileName }: PropsWit
           {NAV.map((item) => {
             const Icon = item.icon;
             return (
-              <button key={item.key} className={`rail-item ${active === item.key ? "active" : ""}`} onClick={() => onNavigate(item.key)} title={item.label} aria-label={item.label}>
-                <Icon size={20} />
+              <button key={item.key} className={`rail-item ${active === item.key ? "active" : ""}`} onClick={() => tap(item.key)} title={item.label} aria-label={item.label}>
+                <span className="nav-icon-wrap"><Icon size={20} /></span>
                 <span className="rail-label">{item.label}</span>
               </button>
             );
@@ -33,31 +37,35 @@ export function AppShell({ active, onNavigate, children, profileName }: PropsWit
 
       <div className="shell-main">
         <header className="topbar glass-panel">
-          <div>
-            <div className="topbar-title">AkiToolkit</div>
-            <div className="topbar-sub">Calm workspace for tasks, time, notes, sheets, and money</div>
+          <div className="topbar-left">
+            {canBack && <button className="pill ghost icon-pill" onClick={()=>{haptic(6); onBack();}} aria-label="Back"><ChevronLeft size={18}/></button>}
+            <div>
+              <div className="topbar-title">AkiToolkit</div>
+              <div className="topbar-sub">Plan. Build. Grow.</div>
+            </div>
           </div>
           <div className="topbar-actions">
-            <div className="pill ghost command-pill" aria-label="Workspace owner">
-              <Search size={16} />
-              <span>{profileName}'s workspace</span>
-            </div>
-            <div className="avatar-pill">{profileName.slice(0,1).toUpperCase()}</div>
+            <button className="pill ghost command-pill" onClick={()=>tap("ai")} aria-label="Open AI">
+              <Sparkles size={16} />
+              <span>{profileName}'s space</span>
+            </button>
+            <button className="avatar-pill" onClick={()=>tap("profile")} aria-label="Profile">{profileName.slice(0,1).toUpperCase()}</button>
           </div>
         </header>
         <main className="content-area">{children}</main>
       </div>
 
-      <button className="ai-orb glass-panel" aria-label="Aura AI (coming soon)" title="Aura AI coming soon">
+      <button className="ai-orb glass-panel" aria-label="Open Aki AI" title="Aki AI" onClick={()=>tap("ai")}>
         <Sparkles size={20} />
       </button>
 
       <nav className="mobile-nav glass-panel" aria-label="Primary">
         {NAV.filter((n) => ["dashboard", "tasks", "time", "notes", "finance"].includes(n.key)).map((item) => {
           const Icon = item.icon;
+          const isActive = active === item.key;
           return (
-            <button key={item.key} className={`mobile-nav-item ${active === item.key ? "active" : ""}`} onClick={() => onNavigate(item.key)}>
-              <Icon size={18} />
+            <button key={item.key} className={`mobile-nav-item ${isActive ? "active" : ""}`} onClick={() => tap(item.key)}>
+              <span className="mobile-icon-bubble">{Icon && <Icon size={18} />}</span>
               <span>{item.label}</span>
             </button>
           );
