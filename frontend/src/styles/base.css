@@ -1,0 +1,102 @@
+* { box-sizing: border-box; }
+html, body, #root { margin: 0; min-height: 100%; }
+body {
+  font-family: var(--font-ui);
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+
+.theme-root {
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+  background:
+    radial-gradient(1200px 700px at 10% -10%, color-mix(in oklab, var(--accent) 30%, transparent), transparent 60%),
+    radial-gradient(900px 600px at 100% 10%, color-mix(in oklab, var(--accent-2) 35%, transparent), transparent 60%),
+    linear-gradient(180deg, var(--bg), var(--bg-2));
+}
+.ambient {
+  position: fixed;
+  border-radius: 50%;
+  filter: blur(20px);
+  pointer-events: none;
+  opacity: 0.6;
+  z-index: 0;
+}
+.ambient-a {
+  width: 320px; height: 320px; top: 8%; left: -60px;
+  background: color-mix(in oklab, var(--accent) 35%, white);
+}
+.ambient-b {
+  width: 360px; height: 360px; right: -80px; bottom: 10%;
+  background: color-mix(in oklab, var(--accent-2) 35%, white);
+}
+
+.glass-panel {
+  background: var(--glass-fill);
+  backdrop-filter: blur(var(--blur-glass)) saturate(var(--glass-sat));
+  -webkit-backdrop-filter: blur(var(--blur-glass)) saturate(var(--glass-sat));
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-glass), inset 0 1px 0 var(--glass-border-inner);
+}
+.glass-strong { background: var(--glass-fill-strong); }
+
+.page-title { font-size: 28px; margin: 0; letter-spacing: -0.02em; }
+.page-sub { margin: 6px 0 0; color: var(--text-muted); }
+.muted { color: var(--text-muted); }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+.pill {
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--glass-border);
+  background: color-mix(in oklab, var(--glass-fill-strong) 85%, transparent);
+  padding: 10px 16px;
+  transition: transform var(--dur-fast) var(--ease-spring), background var(--dur-fast);
+}
+.pill:hover { transform: translateY(-1px); }
+.pill.primary {
+  background: linear-gradient(180deg, color-mix(in oklab, var(--accent) 88%, white), var(--accent));
+  color: white;
+  border-color: color-mix(in oklab, var(--accent) 60%, white);
+}
+.pill.ghost { background: transparent; }
+
+.grid-cards {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 16px;
+}
+.span-4 { grid-column: span 4; }
+.span-6 { grid-column: span 6; }
+.span-8 { grid-column: span 8; }
+.span-12 { grid-column: span 12; }
+@media (max-width: 1100px) {
+  .span-4, .span-6, .span-8 { grid-column: span 12; }
+}
+
+.list-clean { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.list-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px 14px; border-radius: 16px;
+  background: color-mix(in oklab, var(--glass-fill-strong) 70%, transparent);
+  border: 1px solid color-mix(in oklab, var(--glass-border) 70%, transparent);
+}
+.badge {
+  display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px;
+  font-size: 12px; font-weight: 600;
+  background: color-mix(in oklab, var(--accent) 14%, var(--glass-fill-strong));
+  color: color-mix(in oklab, var(--accent) 75%, var(--text));
+  border: 1px solid color-mix(in oklab, var(--accent) 20%, var(--glass-border));
+}
+.badge.warn { background: color-mix(in oklab, var(--warn) 18%, var(--glass-fill-strong)); color: #8a5a10; }
+.badge.success { background: color-mix(in oklab, var(--success) 18%, var(--glass-fill-strong)); color: #1f6a4e; }
+
+.kpi { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; margin-top: 8px; }
+.kpi-row { display: flex; gap: 20px; flex-wrap: wrap; }
+.kpi-label { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
+.progress-track { height: 12px; border-radius: 999px; background: rgba(120,130,160,0.15); overflow: hidden; margin: 10px 0; }
+.progress-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent), var(--accent-2)); }

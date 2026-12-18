@@ -1,0 +1,616 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  DONE
+  ARCHIVED
+}
+
+enum TransactionType {
+  INCOME
+  EXPENSE
+  TRANSFER
+}
+
+enum AccountType {
+  CASH
+  BANK
+  CREDIT_CARD
+  SAVINGS
+  WALLET
+  CUSTOM
+}
+
+enum ColumnType {
+  TEXT
+  NUMBER
+  CURRENCY
+  DATE
+  CHECKBOX
+  SELECT
+  MULTI_SELECT
+  STATUS
+  FORMULA
+  RELATION
+  PROGRESS
+}
+
+enum SheetViewKind {
+  TABLE
+  KANBAN
+  GALLERY
+  CALENDAR
+}
+
+enum PomodoroPhase {
+  FOCUS
+  SHORT_BREAK
+  LONG_BREAK
+}
+
+enum SyncOperation {
+  CREATE
+  UPDATE
+  DELETE
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String?
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  settings      UserSettings?
+  refreshTokens RefreshToken[]
+  taskLists     TaskList[]
+  tasks         Task[]
+  habits        Habit[]
+  habitLogs     HabitLog[]
+  notebooks     Notebook[]
+  notes         Note[]
+  noteVersions  NoteVersion[]
+  workbooks     Workbook[]
+  sheets        Sheet[]
+  accounts      Account[]
+  categories    Category[]
+  transactions  Transaction[]
+  budgets       Budget[]
+  goals         Goal[]
+  debts         Debt[]
+  timerPresets  TimerPreset[]
+  alarms        Alarm[]
+  pomodoroSessions PomodoroSession[]
+  dashboardLayouts DashboardLayout[]
+  aiConversations  AiConversation[]
+  aiMessages       AiMessage[]
+  aiActionLogs     AiActionLog[]
+  syncEvents       SyncEvent[]
+}
+
+model RefreshToken {
+  id        String   @id @default(cuid())
+  userId    String
+  tokenHash String
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model UserSettings {
+  id                 String   @id @default(cuid())
+  userId             String   @unique
+  themePreset        String   @default("frosted-light")
+  accentColor        String   @default("#7c8cff")
+  blurIntensity      Int      @default(24)
+  cardOpacity        Int      @default(72)
+  borderGlow         Int      @default(35)
+  curvature          String   @default("extra-curvy")
+  density            String   @default("balanced")
+  defaultPage        String   @default("dashboard")
+  clockFormat        String   @default("12h")
+  weekStart          String   @default("mon")
+  currencyCode       String   @default("USD")
+  locale             String   @default("en-US")
+  decimalPrecision   Int      @default(2)
+  hapticsEnabled     Boolean  @default(true)
+  aiPersonality      String   @default("friendly")
+  aiModulePermissions Json    @default("{\"tasks\":true,\"notes\":true,\"sheets\":true,\"finance\":true,\"time\":true}")
+  layoutConfig       Json     @default("{}")
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model TaskList {
+  id        String   @id @default(cuid())
+  userId    String
+  name      String
+  color     String?
+  icon      String?
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  version   Int      @default(1)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tasks     Task[]
+
+  @@index([userId])
+}
+
+model Task {
+  id             String       @id @default(cuid())
+  userId         String
+  listId         String?
+  parentTaskId   String?
+  title          String
+  description    String?
+  priority       TaskPriority @default(MEDIUM)
+  status         TaskStatus   @default(TODO)
+  dueAt          DateTime?
+  remindAt       DateTime?
+  recurrenceRule String?
+  tags           String[]     @default([])
+  estimatedMinutes Int?
+  actualMinutes    Int?
+  completedAt    DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  version        Int          @default(1)
+
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  list       TaskList? @relation(fields: [listId], references: [id], onDelete: SetNull)
+  parentTask Task?     @relation("TaskSubtasks", fields: [parentTaskId], references: [id], onDelete: Cascade)
+  subtasks   Task[]    @relation("TaskSubtasks")
+  pomodoroSessions PomodoroSession[]
+
+  @@index([userId, status, dueAt])
+  @@index([userId, listId])
+}
+
+model Habit {
+  id            String   @id @default(cuid())
+  userId        String
+  name          String
+  scheduleRule  String
+  streakCount   Int      @default(0)
+  lastCompletedOn DateTime?
+  color         String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  version       Int      @default(1)
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  logs          HabitLog[]
+
+  @@index([userId])
+}
+
+model HabitLog {
+  id        String   @id @default(cuid())
+  userId    String
+  habitId   String
+  loggedOn  DateTime
+  value     Int      @default(1)
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  habit     Habit    @relation(fields: [habitId], references: [id], onDelete: Cascade)
+
+  @@unique([habitId, loggedOn])
+  @@index([userId, loggedOn])
+}
+
+model Notebook {
+  id        String   @id @default(cuid())
+  userId    String
+  name      String
+  color     String?
+  icon      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  version   Int      @default(1)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  notes     Note[]
+
+  @@index([userId])
+}
+
+model Note {
+  id          String   @id @default(cuid())
+  userId      String
+  notebookId  String?
+  title       String
+  contentJson Json
+  plainText   String   @default("")
+  tags        String[] @default([])
+  isPinned    Boolean  @default(false)
+  isArchived  Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  version     Int      @default(1)
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  notebook  Notebook? @relation(fields: [notebookId], references: [id], onDelete: SetNull)
+  versions  NoteVersion[]
+  outgoingLinks NoteLink[] @relation("OutgoingLinks")
+  incomingLinks NoteLink[] @relation("IncomingLinks")
+
+  @@index([userId, updatedAt])
+  @@index([userId, isPinned, isArchived])
+}
+
+model NoteVersion {
+  id          String   @id @default(cuid())
+  userId      String
+  noteId      String
+  title       String
+  contentJson Json
+  plainText   String
+  createdAt   DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  note        Note     @relation(fields: [noteId], references: [id], onDelete: Cascade)
+
+  @@index([noteId, createdAt])
+}
+
+model NoteLink {
+  id          String @id @default(cuid())
+  fromNoteId  String
+  toNoteId    String
+  label       String?
+  fromNote    Note   @relation("OutgoingLinks", fields: [fromNoteId], references: [id], onDelete: Cascade)
+  toNote      Note   @relation("IncomingLinks", fields: [toNoteId], references: [id], onDelete: Cascade)
+
+  @@unique([fromNoteId, toNoteId])
+}
+
+model Workbook {
+  id        String   @id @default(cuid())
+  userId    String
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  version   Int      @default(1)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sheets    Sheet[]
+
+  @@index([userId])
+}
+
+model Sheet {
+  id          String   @id @default(cuid())
+  userId      String
+  workbookId  String
+  name        String
+  sortOrder   Int      @default(0)
+  frozenRows  Int      @default(0)
+  frozenCols  Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  version     Int      @default(1)
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workbook    Workbook @relation(fields: [workbookId], references: [id], onDelete: Cascade)
+  columns     SheetColumn[]
+  rows        SheetRow[]
+  views       SheetView[]
+
+  @@index([userId, workbookId])
+}
+
+model SheetColumn {
+  id        String     @id @default(cuid())
+  sheetId   String
+  name      String
+  type      ColumnType
+  width     Int        @default(180)
+  config    Json       @default("{}")
+  order     Int        @default(0)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  sheet     Sheet      @relation(fields: [sheetId], references: [id], onDelete: Cascade)
+  cells     SheetCell[]
+
+  @@index([sheetId, order])
+}
+
+model SheetRow {
+  id        String   @id @default(cuid())
+  sheetId   String
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  sheet     Sheet    @relation(fields: [sheetId], references: [id], onDelete: Cascade)
+  cells     SheetCell[]
+
+  @@index([sheetId, order])
+}
+
+model SheetCell {
+  id           String   @id @default(cuid())
+  rowId        String
+  columnId     String
+  value        Json?
+  displayValue String?
+  formula      String?
+  updatedAt    DateTime @updatedAt
+  row          SheetRow    @relation(fields: [rowId], references: [id], onDelete: Cascade)
+  column       SheetColumn @relation(fields: [columnId], references: [id], onDelete: Cascade)
+
+  @@unique([rowId, columnId])
+  @@index([columnId])
+}
+
+model SheetView {
+  id        String        @id @default(cuid())
+  sheetId   String
+  name      String
+  kind      SheetViewKind @default(TABLE)
+  config    Json          @default("{}")
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  sheet     Sheet         @relation(fields: [sheetId], references: [id], onDelete: Cascade)
+
+  @@index([sheetId])
+}
+
+model Account {
+  id                 String      @id @default(cuid())
+  userId             String
+  name               String
+  type               AccountType
+  currencyCode       String      @default("USD")
+  openingBalanceMinor Int        @default(0)
+  currentBalanceMinor Int        @default(0)
+  archived           Boolean     @default(false)
+  createdAt          DateTime    @default(now())
+  updatedAt          DateTime    @updatedAt
+  version            Int         @default(1)
+  user               User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions       Transaction[] @relation("AccountTransactions")
+  incomingTransfers  Transaction[] @relation("TransferToAccount")
+
+  @@index([userId, archived])
+}
+
+model Category {
+  id        String   @id @default(cuid())
+  userId    String
+  name      String
+  kind      String   // income | expense | both
+  color     String?
+  icon      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions Transaction[]
+  budgets   Budget[]
+
+  @@index([userId, kind])
+}
+
+model Transaction {
+  id            String          @id @default(cuid())
+  userId        String
+  type          TransactionType
+  accountId     String
+  toAccountId   String?
+  categoryId    String?
+  amountMinor   Int
+  currencyCode  String          @default("USD")
+  occurredAt    DateTime
+  merchant      String?
+  note          String?
+  tags          String[]        @default([])
+  receiptUrl    String?
+  recurringRule String?
+  linkedDebtId  String?
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime        @updatedAt
+  version       Int             @default(1)
+
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  account    Account   @relation("AccountTransactions", fields: [accountId], references: [id], onDelete: Restrict)
+  toAccount  Account?  @relation("TransferToAccount", fields: [toAccountId], references: [id], onDelete: Restrict)
+  category   Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  linkedDebt Debt?     @relation(fields: [linkedDebtId], references: [id], onDelete: SetNull)
+
+  @@index([userId, occurredAt])
+  @@index([userId, categoryId])
+  @@index([accountId])
+}
+
+model Budget {
+  id          String   @id @default(cuid())
+  userId      String
+  categoryId  String
+  month       String   // YYYY-MM
+  limitMinor  Int
+  spentMinor  Int      @default(0)
+  currencyCode String  @default("USD")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category    Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, categoryId, month])
+  @@index([userId, month])
+}
+
+model Goal {
+  id             String   @id @default(cuid())
+  userId         String
+  name           String
+  targetMinor    Int
+  currentMinor   Int      @default(0)
+  currencyCode   String   @default("USD")
+  targetDate     DateTime?
+  color          String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Debt {
+  id            String   @id @default(cuid())
+  userId        String
+  direction     String   // i_owe | owed_to_me
+  personName    String
+  amountMinor   Int
+  currencyCode  String   @default("USD")
+  note          String?
+  settled       Boolean  @default(false)
+  settledAt     DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions  Transaction[]
+
+  @@index([userId, settled])
+}
+
+model TimerPreset {
+  id         String   @id @default(cuid())
+  userId     String
+  name       String
+  kind       String   // timer | pomodoro_focus | pomodoro_break | pomodoro_long_break
+  durationMs Int
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, kind])
+}
+
+model Alarm {
+  id          String   @id @default(cuid())
+  userId      String
+  label       String
+  timeLocal   String   // HH:mm
+  daysOfWeek  Int[]    @default([])
+  enabled     Boolean  @default(true)
+  sound       String?
+  snoozeLimit Int      @default(3)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, enabled])
+}
+
+model PomodoroSession {
+  id               String        @id @default(cuid())
+  userId           String
+  taskId           String?
+  phase            PomodoroPhase
+  startedAt        DateTime
+  endedAt          DateTime?
+  plannedDurationMs Int
+  actualDurationMs Int?
+  completed        Boolean       @default(false)
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  user             User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  task             Task?         @relation(fields: [taskId], references: [id], onDelete: SetNull)
+
+  @@index([userId, startedAt])
+}
+
+model DashboardLayout {
+  id        String   @id @default(cuid())
+  userId    String
+  name      String
+  isDefault Boolean  @default(false)
+  layout    Json     // widget positions/sizes/config
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isDefault])
+}
+
+model AiConversation {
+  id        String   @id @default(cuid())
+  userId    String
+  title     String?
+  model     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages  AiMessage[]
+  actions   AiActionLog[]
+
+  @@index([userId, updatedAt])
+}
+
+model AiMessage {
+  id             String   @id @default(cuid())
+  userId         String
+  conversationId String
+  role           String   // user | assistant | system | tool
+  content        String
+  toolName       String?
+  toolPayload    Json?
+  createdAt      DateTime @default(now())
+  user           User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  conversation   AiConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
+}
+
+model AiActionLog {
+  id             String   @id @default(cuid())
+  userId         String
+  conversationId String?
+  toolName       String
+  input          Json
+  output         Json?
+  status         String   // proposed | confirmed | executed | failed | cancelled
+  requiresConfirmation Boolean @default(false)
+  confirmedAt    DateTime?
+  executedAt     DateTime?
+  error          String?
+  createdAt      DateTime @default(now())
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  conversation   AiConversation? @relation(fields: [conversationId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([toolName, status])
+}
+
+model SyncEvent {
+  id               String        @id @default(cuid())
+  userId           String
+  entityType       String
+  entityId         String
+  operation        SyncOperation
+  payload          Json
+  clientMutationId String
+  version          Int
+  updatedAt        DateTime
+  createdAt        DateTime      @default(now())
+  user             User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, clientMutationId])
+  @@index([userId, updatedAt])
+  @@index([entityType, entityId])
+}

@@ -1,0 +1,16 @@
+node_modules
+dist
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+coverage
+.prisma
+frontend/.vite
+
+# Android / Capacitor local build outputs
+frontend/android/.gradle/
+frontend/android/local.properties
+frontend/android/**/build/
+frontend/android/capacitor-cordova-android-plugins/build/
