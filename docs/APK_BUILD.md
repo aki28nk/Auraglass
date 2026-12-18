@@ -1,6 +1,6 @@
 # Building an APK (AkiToolkit)
 
-Current release: **v1.3.0** (`versionCode 3`, `versionName "1.3.0"`).
+Current release: **v1.4.0** (`versionCode 4`, `versionName "1.4.0"`).
 
 This environment can build the **web app**, but it does **not** have Android build tools installed (`java/gradle/android sdk` missing), so a local APK build cannot be completed here directly.
 
@@ -11,7 +11,7 @@ A workflow is included:
 Steps:
 1. Push this repo to GitHub (branch `main` or run manually via Actions).
 2. Open **Actions → Android Debug APK → Run workflow**.
-3. Download the `akitoolkit-debug-apk` artifact (`app-debug.apk`).
+3. Download the `akitoolkit-debug-apk` artifact (`akitoolkit-v1.4.0-debug.apk`).
 
 ## Option B: Build locally on a machine with Android Studio/SDK
 Prereqs: Node 20+, pnpm, JDK 17, Android SDK + platform tools.

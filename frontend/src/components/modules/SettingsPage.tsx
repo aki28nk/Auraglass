@@ -1,43 +1,34 @@
 import { GlassCard } from "../ui/GlassCard";
-import { APP_VERSION, haptic, type AppState } from "../../lib/store";
+import { APP_VERSION, haptic, type AppState, type NavKey } from "../../lib/store";
 
-export function SettingsPage({ state, onThemeChange, onThemeModeChange, onUpdateProfile }: { state: AppState; onThemeChange: (t: AppState["theme"]) => void; onThemeModeChange:(m:AppState["themeMode"])=>void; onUpdateProfile: (p: {name?: string; focus?: string; currency?: "INR"|"USD"}) => void; }) {
+export function SettingsPage({ state, onThemeModeChange, onUpdateProfile, onNavigate }: {
+  state: AppState;
+  onThemeModeChange:(m:AppState["themeMode"])=>void;
+  onUpdateProfile: (p: {name?: string; focus?: string; currency?: "INR"|"USD"}) => void;
+  onNavigate: (k: NavKey) => void;
+}) {
   const p = state.profile!;
   return (
     <div className="page-stack">
-      <div className="page-header"><div><p className="eyebrow">Preferences</p><h1 className="page-title">Settings</h1><p className="page-sub">Make AkiToolkit yours.</p></div></div>
+      <div className="page-header"><div><p className="eyebrow">Preferences</p><h1 className="page-title">Settings</h1><p className="page-sub">Simple controls for how AkiToolkit looks and feels.</p></div></div>
       <div className="grid-cards">
-        <GlassCard title="Appearance" subtitle="Dark / Light / Auto" className="span-6">
-          <div className="field">
-            <span>Mode</span>
-            <div className="chip-wrap">
-              {(["light","dark","auto"] as const).map(m => (
-                <button key={m} className={`chip chip-btn ${state.themeMode===m?"active":""}`} onClick={()=>{haptic(6); onThemeModeChange(m);}}>{m==="auto"?"Auto (System)":m==="dark"?"Dark":"Light"}</button>
-              ))}
-            </div>
+        <GlassCard title="Theme" subtitle="Light, dark, or follow your phone" className="span-6">
+          <div className="chip-wrap">
+            {(["light","dark","auto"] as const).map(m => (
+              <button key={m} className={`chip chip-btn ${state.themeMode===m?"active":""}`} onClick={()=>{haptic(6); onThemeModeChange(m);}}>
+                {m==="auto"?"Auto (System)":m==="dark"?"Dark":"Light"}
+              </button>
+            ))}
           </div>
-          <div className="field" style={{marginTop:10}}>
-            <span>Theme style</span>
-            <div className="chip-wrap">
-              {[
-                ["frosted-light","Frosted Light"],
-                ["translucent-dark","Translucent Dark"],
-                ["amoled-glass","AMOLED Glass"],
-                ["coloros-pastel","ColorOS Pastel"]
-              ].map(([value,label]) => (
-                <button key={value} className={`chip chip-btn ${state.theme===value?"active":""}`} onClick={() => {haptic(6); onThemeChange(value as AppState["theme"]);}}>{label}</button>
-              ))}
-            </div>
-          </div>
-          <p className="muted" style={{marginTop:16}}>Theme and your data are saved on this device.</p>
+          <p className="muted" style={{marginTop:14, fontSize:13}}>You can also tap the sun/moon button in the top bar anytime.</p>
         </GlassCard>
 
-        <GlassCard title="Account & App" subtitle="Profile quick edit" className="span-6">
+        <GlassCard title="Account" subtitle="Quick edit" className="span-6">
           <div className="form-stack">
             <label className="field"><span>Name</span>
               <input className="input-glass" value={p.name} onChange={e=>onUpdateProfile({name:e.target.value})} />
             </label>
-            <label className="field"><span>Focus</span>
+            <label className="field"><span>Main focus</span>
               <input className="input-glass" value={p.focus} onChange={e=>onUpdateProfile({focus:e.target.value})} />
             </label>
             <label className="field"><span>Currency</span>
@@ -48,9 +39,14 @@ export function SettingsPage({ state, onThemeChange, onThemeModeChange, onUpdate
               </div>
             </label>
           </div>
-          <div className="setting-row" style={{marginTop:10}}><span>App</span><span className="mono">AkiToolkit</span></div>
+          <button className="pill ghost" onClick={()=>{haptic(6); onNavigate("profile");}}>Open full profile</button>
+        </GlassCard>
+
+        <GlassCard title="About" subtitle="App information" className="span-12">
+          <div className="setting-row"><span>App</span><span className="mono">AkiToolkit</span></div>
           <div className="setting-row"><span>Version</span><span className="mono">v{APP_VERSION}</span></div>
           <div className="setting-row"><span>Haptics</span><span className="mono">On (device supported)</span></div>
+          <div className="setting-row"><span>Data</span><span className="mono">Saved on this device</span></div>
         </GlassCard>
       </div>
     </div>

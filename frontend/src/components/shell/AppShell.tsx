@@ -1,6 +1,6 @@
-import type { PropsWithChildren } from "react";
-import { LayoutDashboard, CheckSquare, Timer, NotebookPen, Table2, Wallet, Settings, Sparkles, UserRound, ChevronLeft } from "lucide-react";
-import type { NavKey } from "../../lib/store";
+import { useState, type PropsWithChildren } from "react";
+import { LayoutDashboard, CheckSquare, Timer, NotebookPen, Table2, Wallet, Settings, Sparkles, UserRound, ChevronLeft, MoreHorizontal, X, Sun, Moon, Monitor } from "lucide-react";
+import type { NavKey, ThemeMode } from "../../lib/store";
 import { haptic } from "../../lib/store";
 import "./shell.css";
 
@@ -16,8 +16,11 @@ const NAV: Array<{ key: NavKey; label: string; icon: typeof LayoutDashboard }> =
   { key: "settings", label: "Settings", icon: Settings },
 ];
 
-export function AppShell({ active, onNavigate, onBack, canBack, children, profileName }: PropsWithChildren<{ active: NavKey; onNavigate: (k: NavKey) => void; onBack: ()=>void; canBack:boolean; profileName: string }>) {
-  const tap = (k: NavKey) => { haptic(8); onNavigate(k); };
+export function AppShell({ active, onNavigate, onBack, canBack, children, profileName, themeMode, onCycleThemeMode }: PropsWithChildren<{ active: NavKey; onNavigate: (k: NavKey) => void; onBack: ()=>void; canBack:boolean; profileName: string; themeMode: ThemeMode; onCycleThemeMode: ()=>void }>) {
+  const [moreOpen, setMoreOpen] = useState(false);
+  const tap = (k: NavKey) => { haptic(8); setMoreOpen(false); onNavigate(k); };
+  const ThemeIcon = themeMode === "light" ? Sun : themeMode === "dark" ? Moon : Monitor;
+  const moreActive = ["sheets", "ai", "profile", "settings"].includes(active);
   return (
     <div className="app-shell">
       <aside className="rail glass-panel">
@@ -45,9 +48,12 @@ export function AppShell({ active, onNavigate, onBack, canBack, children, profil
             </div>
           </div>
           <div className="topbar-actions">
+            <button className="pill ghost icon-pill" onClick={onCycleThemeMode} title={`Theme: ${themeMode}`} aria-label={`Theme: ${themeMode}. Tap to change.`}>
+              <ThemeIcon size={18} />
+            </button>
             <button className="pill ghost command-pill" onClick={()=>tap("ai")} aria-label="Open AI">
               <Sparkles size={16} />
-              <span>{profileName}'s space</span>
+              <span>Aki AI</span>
             </button>
             <button className="avatar-pill" onClick={()=>tap("profile")} aria-label="Profile">{profileName.slice(0,1).toUpperCase()}</button>
           </div>
@@ -70,7 +76,41 @@ export function AppShell({ active, onNavigate, onBack, canBack, children, profil
             </button>
           );
         })}
+        <button className={`mobile-nav-item ${moreActive ? "active" : ""}`} onClick={() => { haptic(6); setMoreOpen(v => !v); }} aria-expanded={moreOpen} aria-label="More">
+          <span className="mobile-icon-bubble"><MoreHorizontal size={18} /></span>
+          <span>More</span>
+        </button>
       </nav>
+
+      {moreOpen && (
+        <div className="more-overlay" onClick={() => setMoreOpen(false)}>
+          <div className="more-sheet glass-panel" onClick={e => e.stopPropagation()} role="dialog" aria-label="More options">
+            <div className="more-head">
+              <div>
+                <strong>More</strong>
+                <p className="muted">Simple shortcuts</p>
+              </div>
+              <button className="pill ghost icon-pill" onClick={() => setMoreOpen(false)} aria-label="Close"><X size={18} /></button>
+            </div>
+            <div className="more-grid">
+              {[
+                { key: "ai" as NavKey, label: "Aki AI", hint: "Assistant", icon: Sparkles },
+                { key: "sheets" as NavKey, label: "Budget sheet", hint: "Plan spending", icon: Table2 },
+                { key: "profile" as NavKey, label: "Profile", hint: "Your details", icon: UserRound },
+                { key: "settings" as NavKey, label: "Settings & theme", hint: "Light, dark, auto", icon: Settings },
+              ].map(item => {
+                const Icon = item.icon;
+                return (
+                  <button key={item.key} className="more-item" onClick={() => tap(item.key)}>
+                    <span className="more-icon"><Icon size={20} /></span>
+                    <span><strong>{item.label}</strong><small>{item.hint}</small></span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

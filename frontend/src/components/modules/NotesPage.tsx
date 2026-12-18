@@ -8,7 +8,9 @@ export function NotesPage({ state, onAdd, onDelete, onTogglePin, onUpdate }: { s
   const [body, setBody] = useState("");
   const [tag, setTag] = useState<"All"|"Specs"|"To-Do">("All");
   const [filter, setFilter] = useState<"All"|"Pinned"|"Specs"|"To-Do">("All");
-  const [editing, setEditing] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [draftTitle, setDraftTitle] = useState("");
+  const [draftBody, setDraftBody] = useState("");
   const notes = [...state.notes]
     .filter(n => filter==="All" ? true : filter==="Pinned" ? n.pinned : n.tag===filter)
     .sort((a,b)=> (b.pinned===a.pinned? b.updatedAt.localeCompare(a.updatedAt) : (b.pinned?1:-1)));
@@ -20,14 +22,28 @@ export function NotesPage({ state, onAdd, onDelete, onTogglePin, onUpdate }: { s
     haptic(10); setTitle(""); setBody(""); setTag("All");
   };
 
+  const startEdit = (id: string, t: string, b: string) => {
+    haptic(4);
+    setEditingId(id);
+    setDraftTitle(t);
+    setDraftBody(b);
+  };
+
+  const saveEdit = () => {
+    if (!editingId) return;
+    onUpdate(editingId, { title: draftTitle.trim() || "Untitled note", body: draftBody });
+    haptic(8);
+    setEditingId(null);
+  };
+
   return (
-    <div className="page-stack">
-      <div className="page-header"><div><p className="eyebrow">Notes & Specs</p><h1 className="page-title">Notes & Milestones</h1><p className="page-sub">Capture specs, ideas, and milestones. Saved on this device.</p></div></div>
+    <div className="page-stack notes-page">
+      <div className="page-header"><div><p className="eyebrow">Notes</p><h1 className="page-title">Notes</h1><p className="page-sub">Simple notes, saved on this device.</p></div></div>
       <div className="filter-row">
         {(["All","Pinned","Specs","To-Do"] as const).map((f)=>(<button key={f} className={`chip chip-btn ${filter===f?"active":""}`} onClick={()=>{haptic(5); setFilter(f);}}>{f}</button>))}
       </div>
       <div className="grid-cards">
-        <GlassCard title="New note" subtitle="Write something" className="span-5">
+        <GlassCard title="New note" subtitle="Write something" className="span-12">
           <form onSubmit={submit} className="form-stack">
             <input className="input-glass" placeholder="Note title" value={title} onChange={e=>setTitle(e.target.value)} />
             <textarea className="input-glass textarea" placeholder="Write your note..." value={body} onChange={e=>setBody(e.target.value)} />
@@ -35,28 +51,38 @@ export function NotesPage({ state, onAdd, onDelete, onTogglePin, onUpdate }: { s
             <button className="pill primary pressable" type="submit">Save note</button>
           </form>
         </GlassCard>
-        <GlassCard title="Your notes" subtitle={notes.length ? `${notes.length} notes` : "No notes yet"} className="span-7">
+
+        <GlassCard title="Your notes" subtitle={notes.length ? `${notes.length} notes` : "No notes yet"} className="span-12">
           {notes.length === 0 ? <p className="muted">No notes in this view.</p> : (
             <ul className="list-clean">
               {notes.map(n => (
-                <li key={n.id} className="list-row" style={{alignItems:"flex-start"}}>
-                  <div style={{minWidth:0, flex:1}}>
-                    {editing===n.id ? (
+                <li key={n.id} className="list-row note-row">
+                  <div className="note-main">
+                    {editingId===n.id ? (
                       <div className="form-stack">
-                        <input className="input-glass" value={n.title} onChange={e=>onUpdate(n.id,{title:e.target.value})} />
-                        <textarea className="input-glass textarea" style={{minHeight:100}} value={n.body} onChange={e=>onUpdate(n.id,{body:e.target.value})} />
+                        <input className="input-glass" value={draftTitle} onChange={e=>setDraftTitle(e.target.value)} />
+                        <textarea className="input-glass textarea" value={draftBody} onChange={e=>setDraftBody(e.target.value)} />
                       </div>
                     ) : (
                       <>
-                        <div style={{fontWeight:600}}>{n.pinned ? "📌 " : ""}{n.title} <span className="badge" style={{marginLeft:8}}>{n.tag}</span></div>
-                        <div className="muted" style={{fontSize:13, marginTop:6, whiteSpace:"pre-wrap"}}>{n.body || "Empty note"}</div>
+                        <div className="note-title">{n.pinned ? "📌 " : ""}{n.title} <span className="badge">{n.tag}</span></div>
+                        <div className="note-body">{n.body || "Empty note"}</div>
                       </>
                     )}
                   </div>
-                  <div style={{display:"flex", gap:8, flexShrink:0, flexWrap:"wrap", justifyContent:"flex-end"}}>
-                    <button className="pill ghost small" onClick={()=>{haptic(4); setEditing(editing===n.id?null:n.id);}}>{editing===n.id?"Done":"Edit"}</button>
-                    <button className="pill ghost small" onClick={()=>{haptic(6); onTogglePin(n.id);}}>{n.pinned?"Unpin":"Pin"}</button>
-                    <button className="pill ghost small" onClick={()=>{haptic(8); onDelete(n.id);}}>Delete</button>
+                  <div className="note-actions">
+                    {editingId===n.id ? (
+                      <>
+                        <button className="pill ghost small" onClick={saveEdit}>Done</button>
+                        <button className="pill ghost small" onClick={()=>{haptic(4); setEditingId(null);}}>Cancel</button>
+                      </>
+                    ) : (
+                      <>
+                        <button className="pill ghost small" onClick={()=>startEdit(n.id, n.title, n.body)}>Edit</button>
+                        <button className="pill ghost small" onClick={()=>{haptic(6); onTogglePin(n.id);}}>{n.pinned?"Unpin":"Pin"}</button>
+                        <button className="pill ghost small" onClick={()=>{haptic(8); onDelete(n.id);}}>Delete</button>
+                      </>
+                    )}
                   </div>
                 </li>
               ))}

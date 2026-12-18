@@ -13,11 +13,11 @@ export function ProfilePage({ state, onUpdateProfile, onNavigate }: { state: App
         <div><p className="eyebrow">Your profile</p><h1 className="page-title">Profile</h1><p className="page-sub">Personalize your AkiToolkit space.</p></div>
       </div>
       <div className="grid-cards">
-        <GlassCard className="span-4 profile-hero" title=" " subtitle=" ">
+        <GlassCard className="span-4 profile-hero">
           <div className="profile-avatar">{p.name.slice(0,1).toUpperCase()}</div>
           <h2 style={{margin:"14px 0 4px", textAlign:"center"}}>{p.name}</h2>
-          <p className="muted" style={{textAlign:"center", margin:0}}>{p.role || "Creator"}</p>
-          <p className="muted" style={{textAlign:"center", marginTop:10, fontSize:13}}>{p.bio || "Add a bio in settings below."}</p>
+          {p.role ? <p className="muted" style={{textAlign:"center", margin:0}}>{p.role}</p> : null}
+          <p className="muted" style={{textAlign:"center", marginTop:10, fontSize:13}}>{p.bio || "Add a short bio."}</p>
           <div className="profile-stats">
             <div><strong className="mono">{state.tasks.length}</strong><span>Tasks</span></div>
             <div><strong className="mono">{done}</strong><span>Done</span></div>

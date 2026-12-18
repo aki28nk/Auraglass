@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { GlassCard } from "../ui/GlassCard";
 import { fmtMoney, haptic, todayISO, type AppState, type Task, type Tx } from "../../lib/store";
 
@@ -13,15 +13,20 @@ export function AiPage({ state, onAddChat, onClear, onAddTask, onAddTx, onAddNot
   onStartTimer:()=>void;
 }) {
   const [input, setInput] = useState("");
+  const endRef = useRef<HTMLDivElement>(null);
   const currency = state.profile?.currency ?? "INR";
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ block: "nearest" });
+  }, [state.chats.length]);
 
   const send = (text?: string) => {
     const raw = (text ?? input).trim();
     if (!raw) return;
-    haptic(6);
-    onAddChat("user", raw);
+    haptic(8);
     const reply = handleCommand(raw, state, { onAddTask, onAddTx, onAddNote, onSetTimer, onStartTimer }, currency);
-    window.setTimeout(() => onAddChat("assistant", reply), 220);
+    onAddChat("user", raw);
+    onAddChat("assistant", reply);
     setInput("");
   };
 
@@ -30,26 +35,24 @@ export function AiPage({ state, onAddChat, onClear, onAddTask, onAddTx, onAddNot
   return (
     <div className="page-stack">
       <div className="page-header">
-        <div><p className="eyebrow">Built-in assistant</p><h1 className="page-title">Aki AI</h1><p className="page-sub">Local smart assistant that can take actions in your app.</p></div>
+        <div><p className="eyebrow">On-device assistant</p><h1 className="page-title">Aki AI</h1><p className="page-sub">Ask in plain language. It can take real actions in your app.</p></div>
         <button className="pill ghost" onClick={()=>{haptic(6); onClear();}}>Clear chat</button>
       </div>
       <div className="grid-cards">
-        <GlassCard title="Chat" subtitle="Actionable + private (on-device)" className="span-8">
+        <GlassCard title="Chat" subtitle="Private · works offline" className="span-12" action={<span className="badge">Ready</span>}>
           <div className="chat-box">
             {state.chats.map(m => (
               <div key={m.id} className={`chat-bubble ${m.role}`}>{m.text.split("\n").map((line,i)=><p key={i} style={{margin: i? "6px 0 0":"0"}}>{line}</p>)}</div>
             ))}
+            <div ref={endRef} />
+          </div>
+          <div className="chip-wrap ai-prompts">
+            {chips.map(c => <button key={c} className="chip chip-btn" onClick={()=>send(c)}>{c}</button>)}
           </div>
           <form className="chat-input-row" onSubmit={(e)=>{e.preventDefault(); send();}}>
-            <input className="input-glass" placeholder="Ask Aki AI to do something..." value={input} onChange={e=>setInput(e.target.value)} />
+            <input className="input-glass" placeholder="Try: spent 250 on food" value={input} onChange={e=>setInput(e.target.value)} />
             <button className="pill primary pressable" type="submit">Send</button>
           </form>
-        </GlassCard>
-        <GlassCard title="Quick actions" subtitle="Tap a prompt" className="span-4">
-          <div className="form-stack">
-            {chips.map(c => <button key={c} className="prompt-chip" onClick={()=>send(c)}>{c}</button>)}
-          </div>
-          <div className="muted" style={{fontSize:12, marginTop:14}}>Aki AI works offline with smart commands. You can connect a cloud AI API later for deeper chat.</div>
         </GlassCard>
       </div>
     </div>
@@ -70,7 +73,7 @@ function handleCommand(raw: string, state: AppState, api: any, currency: "INR"|"
   const taskMatch = raw.match(/(?:add|create)\s+task\s+(.+)/i);
   if (taskMatch) {
     const title = taskMatch[1].replace(/\b(today|tomorrow)\b/i, "").trim();
-    const due = /tomorrow/i.test(raw) ? "Tomorrow" : /today/i.test(raw) ? "Today" : "Today";
+    const due = /tomorrow/i.test(raw) ? "Tomorrow" : "Today";
     api.onAddTask(title || "New task", /urgent|high/i.test(raw)?"High":"Medium", due, "ai");
     return `Done — I added task: “${title || "New task"}” (${due}).`;
   }
@@ -81,6 +84,7 @@ function handleCommand(raw: string, state: AppState, api: any, currency: "INR"|"
     api.onAddTx({ title: cat.charAt(0).toUpperCase()+cat.slice(1), amount: amt, type:"expense", account:"Cash", category: cat, date: todayISO() });
     return `Logged expense: ${fmtMoney(amt, currency)} for ${cat}.`;
   }
+
   const income = raw.match(/(?:income|earned|received|got)\s+(?:rs\.?\s*|₹\s*|\$?\s*)?(\d+(?:\.\d+)?)(?:\s+(?:from|for)\s+(.+))?/i);
   if (income) {
     const amt = Number(income[1]); const cat = (income[2] || "Income").trim();
@@ -103,8 +107,8 @@ function handleCommand(raw: string, state: AppState, api: any, currency: "INR"|"
     return `Focus timer set for ${mins} minutes and started.`;
   }
 
-  if (t.includes("hello") || t.includes("hi")) return `Hey ${state.profile?.name || "there"} 👋 I’m here. Tell me what to add or track.`;
+  if (/\b(hi|hello|hey)\b/.test(t)) return `Hey ${state.profile?.name || "there"} 👋 I’m here. Tell me what to add or track.`;
   if (t.includes("help")) return `I can help with:\n• Add task ...\n• Spent 250 on food\n• Income 5000 salary\n• Create note ...\n• Set timer 25\n• Summarize my progress`;
 
-  return "I got that. I can take actions like adding tasks, logging expenses/income, creating notes, setting timers, or summarizing progress. Try one of the quick actions.";
+  return "I can add tasks, log expenses/income, create notes, set timers, or summarize progress. Try a quick prompt above.";
 }

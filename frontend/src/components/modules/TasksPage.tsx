@@ -21,7 +21,7 @@ export function TasksPage({ state, onAdd, onToggle, onDelete }: { state: AppStat
 
   return (
     <div className="page-stack">
-      <div className="page-header"><div><p className="eyebrow">Roadmap actions</p><h1 className="page-title">Tasks & Reminders</h1><p className="page-sub">Capture, schedule, and complete with calm clarity.</p></div></div>
+      <div className="page-header"><div><p className="eyebrow">Tasks</p><h1 className="page-title">Tasks</h1><p className="page-sub">Simple list. Add, finish, done.</p></div></div>
       <div className="grid-cards">
         <GlassCard title="Add a task" subtitle="It saves on this device" className="span-4">
           <form onSubmit={submit} className="form-stack">

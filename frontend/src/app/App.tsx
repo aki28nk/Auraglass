@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import { AppShell } from "../components/shell/AppShell";
 import { DashboardPage } from "../components/modules/DashboardPage";
 import { TasksPage } from "../components/modules/TasksPage";
@@ -18,7 +17,11 @@ export default function App() {
   const [active, setActive] = useState<NavKey>("dashboard");
   const [history, setHistory] = useState<NavKey[]>([]);
 
-  useEffect(() => { saveState(state); }, [state]);
+  // Debounced persistence keeps typing and navigation smooth.
+  useEffect(() => {
+    const t = window.setTimeout(() => saveState(state), 220);
+    return () => window.clearTimeout(t);
+  }, [state]);
 
   useEffect(() => {
     if (!state.timer.running) return;
@@ -71,14 +74,17 @@ export default function App() {
   }, [history.length]);
 
   const api = useMemo(() => ({
-    setTheme: (theme: AppState["theme"]) => setState(s => ({ ...s, theme })),
     setThemeMode: (themeMode: AppState["themeMode"]) => setState(s => ({ ...s, themeMode })),
+    cycleThemeMode: () => {
+      haptic(6);
+      setState(s => ({ ...s, themeMode: s.themeMode === "light" ? "dark" : s.themeMode === "dark" ? "auto" : "light" }));
+    },
     completeOnboarding: (name: string, currency: "INR"|"USD", focus: string) =>
-      setState(s => ({ ...s, profile: { name: name.trim() || "Friend", currency, focus: focus.trim() || "Stay organized", role: "Creator", bio: "" } })),
+      setState(s => ({ ...s, profile: { name: name.trim() || "Friend", currency, focus: focus.trim() || "Stay organized", role: "", bio: "" } })),
     updateProfile: (patch: Partial<NonNullable<AppState["profile"]>>) =>
-      setState(s => ({ ...s, profile: { ...(s.profile ?? { name: "Friend", currency: "INR", focus: "", role:"Creator", bio:"" }), ...patch } })),
+      setState(s => ({ ...s, profile: { ...(s.profile ?? { name: "Friend", currency: "INR", focus: "", role:"", bio:"" }), ...patch } })),
     addTask: (title: string, priority: Task["priority"], due: string, tag: string) =>
-      setState(s => ({ ...s, tasks: [{ id: id(), title, priority, due, tag, done: false }, ...s.tasks] })),
+      setState(s => ({ ...s, tasks: [{ id: id(), title, priority, due, tag, done: false, createdAt: new Date().toISOString() }, ...s.tasks] })),
     toggleTask: (taskId: string) => setState(s => ({ ...s, tasks: s.tasks.map(t => t.id === taskId ? { ...t, done: !t.done } : t) })),
     deleteTask: (taskId: string) => setState(s => ({ ...s, tasks: s.tasks.filter(t => t.id !== taskId) })),
     addTx: (tx: Omit<Tx, "id" | "date"> & { date?: string }) => setState(s => ({ ...s, txs: [{ ...tx, id: id(), date: tx.date || todayISO() }, ...s.txs] })),
@@ -124,7 +130,7 @@ export default function App() {
       case "notes": return <NotesPage state={state} onAdd={api.addNote} onDelete={api.deleteNote} onTogglePin={api.togglePinNote} onUpdate={api.updateNote} />;
       case "sheets": return <SheetsPage state={state} onAddRow={api.addSheetRow} onDeleteRow={api.deleteSheetRow} />;
       case "finance": return <FinancePage state={state} onAdd={api.addTx} onDelete={api.deleteTx} />;
-      case "settings": return <SettingsPage state={state} onThemeChange={api.setTheme} onThemeModeChange={api.setThemeMode} onUpdateProfile={api.updateProfile} />;
+      case "settings": return <SettingsPage state={state} onThemeModeChange={api.setThemeMode} onUpdateProfile={api.updateProfile} onNavigate={navigate} />;
       case "profile": return <ProfilePage state={state} onUpdateProfile={api.updateProfile} onNavigate={navigate} />;
       case "ai": return <AiPage state={state} onAddChat={api.addChat} onClear={api.clearChats} onAddTask={api.addTask} onAddTx={api.addTx} onAddNote={api.addNote} onSetTimer={api.setTimerSeconds} onStartTimer={api.startTimer} />;
       default: return <DashboardPage state={state} onNavigate={navigate} onSelectDay={api.setSelectedDay} />;
@@ -134,12 +140,18 @@ export default function App() {
   return (
     <div className={`theme-root theme-${resolvedTheme}`}>
       <div className="ambient ambient-a" /><div className="ambient ambient-b" /><div className="ambient ambient-c" />
-      <AppShell active={active} onNavigate={navigate} onBack={goBack} canBack={history.length>0} profileName={state.profile.name}>
-        <AnimatePresence mode="wait">
-          <motion.div key={active} initial={{ opacity: 0, y: 16, scale:.985, filter: "blur(8px)" }} animate={{ opacity: 1, y: 0, scale:1, filter: "blur(0px)" }} exit={{ opacity: 0, y: -10, scale:.99, filter: "blur(6px)" }} transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}>
-            {page}
-          </motion.div>
-        </AnimatePresence>
+      <AppShell
+        active={active}
+        onNavigate={navigate}
+        onBack={goBack}
+        canBack={history.length>0}
+        profileName={state.profile.name}
+        themeMode={state.themeMode}
+        onCycleThemeMode={api.cycleThemeMode}
+      >
+        <div key={active} className="page-transition">
+          {page}
+        </div>
       </AppShell>
     </div>
   );

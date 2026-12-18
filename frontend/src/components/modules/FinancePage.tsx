@@ -57,7 +57,7 @@ export function FinancePage({ state, onAdd, onDelete }: { state: AppState; onAdd
   return (
     <div className="page-stack">
       <div className="page-header">
-        <div><p className="eyebrow">Money & plan</p><h1 className="page-title">Money & Accounting</h1><p className="page-sub">Track in {currency === "INR" ? "rupees" : "dollars"}. Real charts from your data.</p></div>
+        <div><p className="eyebrow">Money</p><h1 className="page-title">Money</h1><p className="page-sub">Track in {currency === "INR" ? "rupees" : "dollars"}. Charts use only your real records.</p></div>
         <input className="input-glass month-picker" type="month" value={month} onChange={e=>{haptic(4); setMonth(e.target.value);}} />
       </div>
       <div className="grid-cards">
@@ -92,10 +92,10 @@ export function FinancePage({ state, onAdd, onDelete }: { state: AppState; onAdd
           {chart==="bar" && (
             <div className="chart-wrap">
               {monthTxs.length===0 ? <p className="muted">No data for this month yet. Add a transaction to see charts.</p> : (
-                <div className="bars bars-big">
-                  <div className="bar-col"><div className="bar income" style={{height:`${Math.max(8,(income/maxBar)*100)}%`}} /><span>Income</span><small className="mono">{fmtMoney(income,currency)}</small></div>
-                  <div className="bar-col"><div className="bar expense" style={{height:`${Math.max(8,(expense/maxBar)*100)}%`}} /><span>Expense</span><small className="mono">{fmtMoney(expense,currency)}</small></div>
-                  <div className="bar-col"><div className="bar net" style={{height:`${Math.max(8,(Math.abs(balance)/maxBar)*100)}%`}} /><span>Balance</span><small className="mono">{fmtMoney(balance,currency)}</small></div>
+                <div className="bars">
+                  <div className="bar-col"><div className="bar-track"><div className="bar income" style={{height:`${Math.max(8,(income/maxBar)*100)}%`}} /></div><span>Income</span><small className="mono">{fmtMoney(income,currency)}</small></div>
+                  <div className="bar-col"><div className="bar-track"><div className="bar expense" style={{height:`${Math.max(8,(expense/maxBar)*100)}%`}} /></div><span>Expense</span><small className="mono">{fmtMoney(expense,currency)}</small></div>
+                  <div className="bar-col"><div className="bar-track"><div className="bar net" style={{height:`${Math.max(8,(Math.abs(balance)/maxBar)*100)}%`}} /></div><span>Balance</span><small className="mono">{fmtMoney(balance,currency)}</small></div>
                 </div>
               )}
             </div>

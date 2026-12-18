@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { motion } from "framer-motion";
 import { APP_VERSION, haptic } from "../../lib/store";
 
 export function OnboardingPage({ onComplete }: { onComplete: (name: string, currency: "INR"|"USD", focus: string) => void }) {
@@ -9,7 +8,7 @@ export function OnboardingPage({ onComplete }: { onComplete: (name: string, curr
 
   return (
     <div className="onboard-wrap">
-      <motion.div className="onboard-card glass-panel" initial={{opacity:0, y:20, scale:.98}} animate={{opacity:1,y:0,scale:1}} transition={{duration:.45, ease:[0.22,1,0.36,1]}}>
+      <div className="onboard-card glass-panel onboard-enter">
         <div className="brand-mark" style={{margin:"0 0 16px 0"}}>AK</div>
         <p className="eyebrow">Welcome to AkiToolkit</p>
         <h1 className="page-title" style={{fontSize:36, marginTop:8}}>Set up your space</h1>
@@ -37,8 +36,8 @@ export function OnboardingPage({ onComplete }: { onComplete: (name: string, curr
         <button className="pill primary" style={{marginTop:10, width:"100%", padding:"14px 18px", fontSize:15}} onClick={() => {haptic(12); onComplete(name, currency, focus);}}>
           Enter my workspace
         </button>
-        <p className="muted" style={{fontSize:12, marginTop:14, textAlign:"center"}}>No fake demo records — you’ll start fresh. • v1.3.0</p>
-      </motion.div>
+        <p className="muted" style={{fontSize:12, marginTop:14, textAlign:"center"}}>No fake demo records — you’ll start fresh. • v{APP_VERSION}</p>
+      </div>
     </div>
   );
 }

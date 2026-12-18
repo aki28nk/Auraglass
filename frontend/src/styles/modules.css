@@ -1,53 +1,48 @@
-.page-stack { display: flex; flex-direction: column; gap: 20px; }
-.page-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 4px; }
-.chip-wrap { display: flex; flex-wrap: wrap; gap: 10px; }
-.chip {
-  display: inline-flex; align-items: center; padding: 8px 14px; border-radius: 999px;
-  background: color-mix(in oklab, var(--glass-fill-strong) 78%, transparent);
-  border: 1px solid var(--glass-border); color: var(--text-muted); font-size: 13px;
+/* Module-specific layout: budget sheets */
+.sheet-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr 1fr;
+  gap: 8px;
+  overflow-x: auto;
+  min-width: 0;
 }
-.chip-btn { cursor: pointer; }
-.chip-btn.active { color: var(--text); background: color-mix(in oklab, var(--accent) 14%, var(--glass-fill-strong)); border-color: color-mix(in oklab, var(--accent) 25%, var(--glass-border)); }
-
+.sheet-head {
+  padding: 9px 11px;
+  font-size: 11px;
+  color: var(--text-muted);
+  font-weight: 700;
+  background: color-mix(in oklab, var(--text-muted) 12%, transparent);
+  border-radius: 12px;
+  white-space: nowrap;
+}
+.sheet-cell {
+  padding: 11px;
+  border-radius: 12px;
+  background: color-mix(in oklab, var(--glass-fill-strong) 70%, transparent);
+  border: 1px solid color-mix(in oklab, var(--glass-border) 60%, transparent);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.sheet-row-contents { display: contents; }
 .mini-table { display: flex; flex-direction: column; gap: 8px; }
 .mini-table-head, .mini-table-row {
-  display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 10px; padding: 10px 12px; border-radius: 14px;
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
 }
-.mini-table-head { font-size: 12px; color: var(--text-muted); background: rgba(120,130,160,0.08); }
+.mini-table-head { font-size: 12px; color: var(--text-muted); background: rgba(120,130,160,.08); }
 .mini-table-row { background: color-mix(in oklab, var(--glass-fill-strong) 65%, transparent); border: 1px solid color-mix(in oklab, var(--glass-border) 60%, transparent); }
-
 .editor-placeholder {
-  min-height: 260px; padding: 18px; border-radius: 20px;
-  background: color-mix(in oklab, var(--glass-fill-strong) 60%, transparent);
+  min-height: 240px;
+  padding: 18px;
+  border-radius: 18px;
+  background: color-mix(in oklab, var(--glass-fill-strong) 62%, transparent);
   border: 1px solid color-mix(in oklab, var(--glass-border) 60%, transparent);
 }
 .wiki-link { color: var(--accent); font-weight: 600; }
-
-.sheet-grid {
-  display: grid;
-  grid-template-columns: 1.2fr 1fr 1fr 1fr;
-  gap: 8px;
-  overflow-x: auto;
-}
-.sheet-head {
-  padding: 10px 12px; font-size: 12px; color: var(--text-muted); font-weight: 700;
-  background: rgba(120,130,160,0.10); border-radius: 14px;
-}
-.sheet-cell {
-  padding: 12px; border-radius: 14px;
-  background: color-mix(in oklab, var(--glass-fill-strong) 65%, transparent);
-  border: 1px solid color-mix(in oklab, var(--glass-border) 60%, transparent);
-}
-.bars { display: flex; align-items: flex-end; gap: 24px; min-height: 180px; padding: 10px 0; }
-.bar-col { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 90px; }
-.bar { width: 100%; border-radius: 18px 18px 10px 10px; min-height: 8px; }
-.bar.income { background: linear-gradient(180deg, #9be7c4, #4fbf8f); }
-.bar.expense { background: linear-gradient(180deg, #ffb4bf, #e86a7a); }
-.bar.net { background: linear-gradient(180deg, #b8c6ff, #7c8cff); }
-.bar-col span { font-size: 12px; color: var(--text-muted); }
-.setting-row { display:flex; justify-content:space-between; gap:12px; padding: 12px 0; border-bottom: 1px solid color-mix(in oklab, var(--glass-border) 70%, transparent); }
-.setting-row:last-child { border-bottom: 0; }
 @media (max-width: 767px) {
-  .page-header { flex-direction: column; align-items: flex-start; }
-  .sheet-grid { grid-template-columns: 140px 110px 110px 140px; }
+  .sheet-grid { gap: 6px; }
+  .sheet-head, .sheet-cell { padding: 9px 8px; font-size: 11px; }
 }
