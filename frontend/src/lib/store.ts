@@ -1,44 +1,80 @@
-export type NavKey = "dashboard" | "tasks" | "time" | "notes" | "sheets" | "finance" | "settings" | "profile" | "ai";
+import type { CSSProperties } from "react";
+import type { Language } from "./i18n";
+export type { Language };
+
+export type NavKey = "dashboard" | "tasks" | "time" | "notes" | "sheets" | "finance" | "ledger" | "ai" | "profile" | "settings";
 export type ThemePreset = "frosted-light" | "translucent-dark" | "amoled-glass" | "coloros-pastel";
 export type ThemeMode = "light" | "dark" | "auto";
+export type AccentKey = "lilac" | "rose" | "mint" | "amber" | "ocean";
 
 export type Profile = { name: string; currency: "INR" | "USD"; focus: string; role: string; bio: string; };
 export type Task = { id: string; title: string; due: string; tag: string; priority: "Low"|"Medium"|"High"; done: boolean; createdAt: string; };
 export type Tx = { id: string; title: string; type: "income"|"expense"; account: string; category: string; amount: number; date: string; };
-export type Note = { id: string; title: string; body: string; pinned: boolean; tag: "All"|"Specs"|"To-Do"; updatedAt: string; };
+export type TodoItem = { id: string; text: string; done: boolean; };
+export type Note = { id: string; title: string; body: string; pinned: boolean; tag: "All"|"Specs"|"To-Do"; updatedAt: string; todos: TodoItem[]; };
 export type ChatMsg = { id: string; role: "user"|"assistant"; text: string; at: string; };
 export type SheetRow = { id: string; category: string; planned: number; actual: number; };
+export type Bill = { id: string; name: string; amount: number; dueDay: number; frequency: "monthly"|"weekly"|"yearly"; paid: boolean; createdAt: string; };
+export type LedgerEntry = { id: string; person: string; type: "receivable"|"payable"; amount: number; note: string; status: "awaiting"|"payment_requested"|"settled"; createdAt: string; };
+export type MemoryItem = { id: string; text: string; createdAt: string; };
 
 export type AppState = {
   profile: Profile | null;
   theme: ThemePreset;
   themeMode: ThemeMode;
+  accent: AccentKey;
+  language: Language;
+  introSeen: boolean;
   tasks: Task[];
   txs: Tx[];
   notes: Note[];
   chats: ChatMsg[];
   sheetRows: SheetRow[];
-  timer: { running: boolean; secondsLeft: number; label: string; };
+  bills: Bill[];
+  ledger: LedgerEntry[];
+  memories: MemoryItem[];
+  timer: { running: boolean; secondsLeft: number; totalSeconds: number; label: string; };
   selectedDay: number;
+  dismissedUpdate: string;
 };
 
 const KEY = "akitoolkit_state_v1";
 const LEGACY_KEY = "auraglass_state_v1";
 const uid = () => Math.random().toString(36).slice(2,10);
 
-export const APP_VERSION = "1.4.0";
+export const APP_VERSION = "1.5.0";
+
+export const ACCENTS: Record<AccentKey, { accent: string; accent2: string; accent3: string }> = {
+  lilac: { accent: "#83519c", accent2: "#cf7f74", accent3: "#b795cf" },
+  rose: { accent: "#b84a6b", accent2: "#d98b6f", accent3: "#eea9bf" },
+  mint: { accent: "#247f68", accent2: "#5eb596", accent3: "#9bd9c3" },
+  amber: { accent: "#a56412", accent2: "#d69b43", accent3: "#edcb8f" },
+  ocean: { accent: "#315fb5", accent2: "#5e97da", accent3: "#9fc2ef" },
+};
+
+export function accentVars(key: AccentKey): CSSProperties {
+  const a = ACCENTS[key] || ACCENTS.lilac;
+  return { "--accent": a.accent, "--accent-2": a.accent2, "--accent-3": a.accent3 } as CSSProperties;
+}
 
 export const defaultState = (): AppState => ({
   profile: null,
   theme: "frosted-light",
   themeMode: "auto",
+  accent: "lilac",
+  language: "en",
+  introSeen: false,
   tasks: [],
   txs: [],
   notes: [],
-  chats: [{ id: uid(), role: "assistant", text: "Hi! I'm Aki AI — your built-in planner assistant. I can add tasks, log expenses, create notes, summarize your progress, or set a focus timer.\n\nTry:\n• \"add task revise DSA tomorrow\"\n• \"spent 250 on food\"\n• \"income 5000 salary\"\n• \"set timer 25\"\n• \"summarize my progress\"", at: new Date().toISOString() }],
+  chats: [],
   sheetRows: [],
-  timer: { running: false, secondsLeft: 25*60, label: "Focus session" },
+  bills: [],
+  ledger: [],
+  memories: [],
+  timer: { running: false, secondsLeft: 25*60, totalSeconds: 25*60, label: "time.session" },
   selectedDay: new Date().getDate(),
+  dismissedUpdate: "",
 });
 
 export function loadState(): AppState {
@@ -46,17 +82,33 @@ export function loadState(): AppState {
     const raw = localStorage.getItem(KEY) ?? localStorage.getItem(LEGACY_KEY);
     if (!raw) return defaultState();
     const parsed = JSON.parse(raw) as Partial<AppState>;
+    const base = defaultState();
+    const rawTimer = (parsed.timer || {}) as Partial<AppState["timer"]>;
+    const timerLeft = Number.isFinite(rawTimer.secondsLeft) ? Math.max(0, Number(rawTimer.secondsLeft)) : base.timer.secondsLeft;
+    const timerTotal = Number.isFinite(rawTimer.totalSeconds) && Number(rawTimer.totalSeconds) > 0
+      ? Number(rawTimer.totalSeconds)
+      : Math.max(timerLeft, base.timer.totalSeconds);
+    const timerLabel = typeof rawTimer.label === "string" && rawTimer.label && rawTimer.label !== "Focus session"
+      ? rawTimer.label
+      : "time.session";
     return {
-      ...defaultState(),
+      ...base,
       ...parsed,
       profile: parsed.profile ? { name: parsed.profile.name || "Friend", currency: (parsed.profile.currency==="USD"?"USD":"INR"), focus: parsed.profile.focus || "", role: (parsed.profile as any).role || "", bio: (parsed.profile as any).bio || "" } : null,
-      timer: { ...defaultState().timer, ...(parsed.timer||{}), running: false },
-      chats: parsed.chats && parsed.chats.length ? parsed.chats : defaultState().chats,
+      accent: (parsed.accent as AccentKey) || "lilac",
+      language: (parsed.language as Language) || "en",
+      introSeen: parsed.profile ? (parsed.introSeen ?? true) : false,
+      timer: { running: false, secondsLeft: Math.min(timerLeft, timerTotal), totalSeconds: timerTotal, label: timerLabel },
+      chats: (parsed.chats || []).filter((m: any) => !(m?.role === "assistant" && typeof m.text === "string" && m.text.startsWith("Hi! I'm Aki AI"))),
       tasks: (parsed.tasks || []).map((t:any) => ({ createdAt: todayISO(), ...t })),
-      notes: (parsed.notes || []).map((n:any)=> ({ tag: "All", pinned:false, updatedAt: new Date().toISOString(), ...n })),
+      notes: (parsed.notes || []).map((n:any)=> ({ tag: "All", pinned:false, updatedAt: new Date().toISOString(), ...n, todos: Array.isArray(n.todos) ? n.todos : [] })),
+      bills: (parsed.bills || []).map((b:any)=> ({ createdAt: new Date().toISOString(), paid:false, frequency:"monthly", dueDay:1, ...b })),
+      ledger: (parsed.ledger || []).map((l:any)=> ({ note:"", status:"awaiting", createdAt: new Date().toISOString(), ...l })),
+      memories: (parsed.memories || []).map((m:any)=> ({ createdAt: new Date().toISOString(), ...m })),
+      sheetRows: parsed.sheetRows || [],
       themeMode: (parsed.themeMode as ThemeMode) || "auto",
       selectedDay: parsed.selectedDay || new Date().getDate(),
-      sheetRows: parsed.sheetRows || [],
+      dismissedUpdate: parsed.dismissedUpdate || "",
     };
   } catch { return defaultState(); }
 }
@@ -68,7 +120,18 @@ export function fmtMoney(amount: number, currency: "INR"|"USD") {
 }
 export function todayISO() { return new Date().toISOString().slice(0,10); }
 export function id() { return uid(); }
+export function round2(n: number) { return Math.round(n * 100) / 100; }
 export function monthKey(d = new Date()) { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`; }
+
+export function compareVersions(a: string, b: string) {
+  const pa = a.split(".").map(n => Number(n.replace(/\D/g, "")) || 0);
+  const pb = b.split(".").map(n => Number(n.replace(/\D/g, "")) || 0);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    if ((pa[i] || 0) > (pb[i] || 0)) return 1;
+    if ((pa[i] || 0) < (pb[i] || 0)) return -1;
+  }
+  return 0;
+}
 
 let hapticsLoader: Promise<any> | null = null;
 let lastHapticAt = 0;
@@ -100,12 +163,11 @@ export function haptic(ms=10) {
   }).catch(() => {});
 }
 
-export function resolveTheme(mode: ThemeMode, preset: ThemePreset): ThemePreset {
+export function resolveTheme(mode: ThemeMode, preset: ThemePreset, prefersDark = !!window.matchMedia?.("(prefers-color-scheme: dark)").matches): ThemePreset {
   if (mode !== "auto") {
     if (mode === "dark") return preset === "amoled-glass" ? "amoled-glass" : "translucent-dark";
     return preset === "translucent-dark" || preset === "amoled-glass" ? "frosted-light" : preset;
   }
-  const prefersDark = window.matchMedia?.("(prefers-color-scheme: dark)").matches;
   if (prefersDark) return preset === "amoled-glass" ? "amoled-glass" : "translucent-dark";
   return preset === "translucent-dark" || preset === "amoled-glass" ? "frosted-light" : preset;
 }

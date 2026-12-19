@@ -1,45 +1,150 @@
+import { Pause, Play, RotateCcw, TimerReset } from "lucide-react";
 import { GlassCard } from "../ui/GlassCard";
 import type { AppState } from "../../lib/store";
 import { haptic } from "../../lib/store";
+import { t, type TranslationKey } from "../../lib/i18n";
 
 function fmtTime(total: number) {
-  const m = Math.floor(total / 60).toString().padStart(2, "0");
-  const s = (total % 60).toString().padStart(2, "0");
+  const safe = Math.max(0, Math.floor(total));
+  const m = Math.floor(safe / 60).toString().padStart(2, "0");
+  const s = (safe % 60).toString().padStart(2, "0");
   return `${m}:${s}`;
 }
 
-export function TimePage({ state, onStart, onPause, onReset, onSetSeconds }: {
-  state: AppState; onStart: ()=>void; onPause: ()=>void; onReset:(s?:number)=>void; onSetSeconds:(s:number)=>void;
+const PRESETS: Array<{ key: TranslationKey; labelKey: TranslationKey; secs: number; minutes: number }> = [
+  { key: "time.preset1", labelKey: "time.preset1", secs: 25 * 60, minutes: 25 },
+  { key: "time.preset2", labelKey: "time.preset2", secs: 5 * 60, minutes: 5 },
+  { key: "time.preset3", labelKey: "time.preset3", secs: 15 * 60, minutes: 15 },
+  { key: "time.preset4", labelKey: "time.preset4", secs: 50 * 60, minutes: 50 },
+];
+
+const LABEL_KEYS: Record<string, TranslationKey> = {
+  "time.session": "time.session",
+  "time.preset1": "time.preset1",
+  "time.preset2": "time.preset2",
+  "time.preset3": "time.preset3",
+  "time.preset4": "time.preset4",
+};
+
+const RING_RADIUS = 92;
+const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
+
+function translateLabel(label: string, lang: AppState["language"]) {
+  const key = LABEL_KEYS[label] ?? (label === "Focus session" ? "time.session" : undefined);
+  return key ? t(lang, key) : label;
+}
+
+export function TimePage({ state, onStart, onPause, onReset }: {
+  state: AppState;
+  onStart: () => void;
+  onPause: () => void;
+  onReset: (seconds?: number, label?: string) => void;
 }) {
-  const presets = [
-    { label: "Focus 25m", secs: 25*60 },
-    { label: "Short break 5m", secs: 5*60 },
-    { label: "Long break 15m", secs: 15*60 },
-    { label: "Deep work 50m", secs: 50*60 },
-  ];
+  const lang = state.language;
+  const { running, secondsLeft, totalSeconds, label } = state.timer;
+  const safeTotal = Math.max(1, totalSeconds || 25 * 60);
+  const remaining = Math.max(0, Math.min(1, secondsLeft / safeTotal));
+  const dashOffset = RING_CIRCUMFERENCE * (1 - remaining);
+  const done = secondsLeft === 0;
+  const activePreset = PRESETS.find((preset) => preset.secs === safeTotal && (label === preset.labelKey || label === "Focus session"));
+  const statusKey: TranslationKey = running ? "time.running" : done ? "time.complete" : "time.paused";
+  const labelText = translateLabel(label, lang);
+  const currentTotal = safeTotal;
+
   return (
     <div className="page-stack">
-      <div className="page-header"><div><p className="eyebrow">Time</p><h1 className="page-title">Focus Timer</h1><p className="page-sub">Stay focused, one session at a time.</p></div></div>
+      <div className="page-header">
+        <div>
+          <p className="eyebrow">{t(lang, "time.eyebrow")}</p>
+          <h1 className="page-title">{t(lang, "time.title")}</h1>
+          <p className="page-sub">{t(lang, "time.sub")}</p>
+        </div>
+      </div>
       <div className="grid-cards">
-        <GlassCard title="Focus Timer" subtitle={state.timer.running ? "Running..." : "Paused"} className="span-6">
-          <div className="kpi mono" style={{fontSize:56}}>{fmtTime(state.timer.secondsLeft)}</div>
-          <p className="muted">{state.timer.label}</p>
-          <div style={{display:"flex", gap:8, marginTop:14, flexWrap:"wrap"}}>
-            {!state.timer.running ? (
-              <button className="pill primary" onClick={()=>{haptic(8); onStart();}}>Start</button>
+        <GlassCard
+          title={t(lang, "time.cardTitle")}
+          subtitle={t(lang, "time.session")}
+          className="span-7 pomodoro-card"
+          action={<span className={`badge ${running ? "pomo-live" : ""}`}>{t(lang, statusKey)}</span>}
+        >
+          <div className={`pomodoro-stage ${running ? "is-running" : ""} ${done ? "is-done" : ""}`}>
+            <div className="pomo-ring-wrap" role="img" aria-label={`${t(lang, "time.ringAria")}: ${fmtTime(secondsLeft)} — ${labelText}`}>
+              <span className="pomo-glow" aria-hidden="true" />
+              <svg className="pomo-svg" viewBox="0 0 220 220" aria-hidden="true">
+                <defs>
+                  <linearGradient id="pomoRingGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" className="pomo-stop-a" />
+                    <stop offset="55%" className="pomo-stop-b" />
+                    <stop offset="100%" className="pomo-stop-c" />
+                  </linearGradient>
+                </defs>
+                <circle cx="110" cy="110" r={RING_RADIUS} className="pomo-track" />
+                <circle cx="110" cy="110" r={RING_RADIUS} className="pomo-tick" />
+                <circle
+                  cx="110"
+                  cy="110"
+                  r={RING_RADIUS}
+                  className="pomo-progress"
+                  stroke="url(#pomoRingGradient)"
+                  strokeDasharray={RING_CIRCUMFERENCE}
+                  strokeDashoffset={dashOffset}
+                  transform="rotate(-90 110 110)"
+                />
+              </svg>
+              <div className="pomo-center">
+                <span className="pomo-status">{t(lang, statusKey)}</span>
+                <strong className="pomo-time mono" aria-live="polite">{fmtTime(secondsLeft)}</strong>
+                <span className="pomo-label">{done ? t(lang, "time.complete") : labelText}</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="timer-actions pomo-controls">
+            {!running ? (
+              <button className="pill primary pressable with-icon pomo-main-btn" onClick={() => { haptic(8); onStart(); }}>
+                <Play size={17} /> {done ? t(lang, "time.restart") : t(lang, "time.start")}
+              </button>
             ) : (
-              <button className="pill primary" onClick={()=>{haptic(8); onPause();}}>Pause</button>
+              <button className="pill primary pressable with-icon pomo-main-btn" onClick={() => { haptic(8); onPause(); }}>
+                <Pause size={17} /> {t(lang, "time.pause")}
+              </button>
             )}
-            <button className="pill ghost" onClick={()=>{haptic(8); onReset(25*60);}}>Reset 25m</button>
+            <button
+              className="pill ghost with-icon"
+              onClick={() => { haptic(8); onReset(currentTotal, label || "time.session"); }}
+            >
+              <RotateCcw size={15} /> {t(lang, "time.reset")}
+            </button>
           </div>
         </GlassCard>
-        <GlassCard title="Presets" subtitle="Tap to set timer" className="span-6">
-          <div className="chip-wrap">
-            {presets.map(p => (
-              <button key={p.label} className="chip chip-btn" onClick={() => {haptic(6); onSetSeconds(p.secs);}}>{p.label}</button>
-            ))}
+
+        <GlassCard
+          title={t(lang, "time.presets")}
+          subtitle={t(lang, "time.presetsSub")}
+          className="span-5"
+          action={<span className="badge"><TimerReset size={12} /> {fmtTime(currentTotal)}</span>}
+        >
+          <div className="pomo-modes" role="group" aria-label={t(lang, "time.presets")}>
+            {PRESETS.map((preset) => {
+              const active = activePreset?.key === preset.key;
+              return (
+                <button
+                  key={preset.key}
+                  type="button"
+                  className={`pomo-mode bump-3d ${active ? "active" : ""}`}
+                  aria-pressed={active}
+                  onClick={() => { haptic(6); onReset(preset.secs, preset.labelKey); }}
+                >
+                  <span className="pomo-mode-dot" aria-hidden="true" />
+                  <span className="pomo-mode-text">
+                    <strong>{t(lang, preset.key)}</strong>
+                    <small className="mono">{preset.minutes}:00</small>
+                  </span>
+                </button>
+              );
+            })}
           </div>
-          <p className="muted" style={{marginTop:14}}>Pick a preset, then press Start. Timer keeps counting while you use the app.</p>
+          <p className="muted pomo-hint">{t(lang, "time.hint")}</p>
         </GlassCard>
       </div>
     </div>

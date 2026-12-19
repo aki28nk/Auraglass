@@ -1,6 +1,6 @@
 # Building an APK (AkiToolkit)
 
-Current release: **v1.4.0** (`versionCode 4`, `versionName "1.4.0"`).
+Current release: **v1.5.0** (`versionCode 5`, `versionName "1.5.0"`).
 
 This environment can build the **web app**, but it does **not** have Android build tools installed (`java/gradle/android sdk` missing), so a local APK build cannot be completed here directly.
 
@@ -11,7 +11,19 @@ A workflow is included:
 Steps:
 1. Push this repo to GitHub (branch `main` or run manually via Actions).
 2. Open **Actions → Android Debug APK → Run workflow**.
-3. Download the `akitoolkit-debug-apk` artifact (`akitoolkit-v1.4.0-debug.apk`).
+3. Download the `akitoolkit-debug-apk` artifact (`akitoolkit-v1.5.0-debug.apk`).
+
+## In-app updates
+The app checks `version.json` in the repository root on launch (raw GitHub, then jsDelivr fallback).
+When `version.json` contains a higher version than the installed app, an “Update available” popup appears.
+“Update now” opens the workflow/release page in the system browser.
+
+To publish a newer release later:
+1. Bump `APP_VERSION` in `frontend/src/lib/store.ts`.
+2. Bump `versionCode` / `versionName` in `frontend/android/app/build.gradle`.
+3. Bump the root and frontend `package.json` versions.
+4. Update `version.json` (version, notes, url).
+5. Push to `main`, then download the new APK artifact.
 
 ## Option B: Build locally on a machine with Android Studio/SDK
 Prereqs: Node 20+, pnpm, JDK 17, Android SDK + platform tools.

@@ -1,48 +1,199 @@
-/* Module-specific layout: budget sheets */
-.sheet-grid {
-  display: grid;
-  grid-template-columns: 1.4fr 1fr 1fr 1fr;
-  gap: 8px;
-  overflow-x: auto;
+/* ---------- Money analytics: graph, bars, pie ---------- */
+.month-field { flex: 0 0 auto; }
+.month-picker { width: 168px; }
+.tx-title { font-weight: 650; overflow-wrap: anywhere; line-height: 1.4; }
+.tx-meta { font-size: 12px; margin-top: 3px; overflow-wrap: anywhere; line-height: 1.45; }
+.tx-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; flex: 0 0 auto; }
+.tx-amount { font-weight: 750; white-space: nowrap; font-size: 14px; }
+.chart-tabs { justify-content: flex-end; }
+.chart-panel { margin-top: 12px; min-width: 0; }
+.chart-legend { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 10px; font-size: 12px; color: var(--text-muted); }
+.legend-row { display: flex; align-items: center; gap: 8px; font-size: 13px; min-width: 0; }
+.dot { width: 10px; height: 10px; border-radius: 999px; display: inline-block; flex: 0 0 auto; }
+.dot.income-dot { background: var(--income); box-shadow: 0 0 8px color-mix(in oklab, var(--income) 55%, transparent); }
+.dot.expense-dot { background: var(--expense); box-shadow: 0 0 8px color-mix(in oklab, var(--expense) 55%, transparent); }
+
+.graph-svg {
+  width: 100%; height: auto; display: block; padding: 4px;
+  border-radius: 18px;
+  background: color-mix(in oklab, var(--glass-fill-strong) 46%, transparent);
+  border: 1px solid color-mix(in oklab, var(--glass-border) 62%, transparent);
+  overflow: visible;
+}
+.graph-grid { stroke: color-mix(in oklab, var(--text-muted) 24%, transparent); stroke-width: 1; stroke-dasharray: 3 5; vector-effect: non-scaling-stroke; }
+.graph-line {
+  fill: none; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.14));
+}
+.graph-line.income { stroke: var(--income); }
+.graph-line.expense { stroke: var(--expense); }
+.graph-dot.income { fill: var(--income); }
+.graph-dot.expense { fill: var(--expense); }
+.graph-stop-income { stop-color: var(--income); stop-opacity: 0.3; }
+.graph-stop-expense { stop-color: var(--expense); stop-opacity: 0.24; }
+.graph-stop-fade { stop-color: var(--bg); stop-opacity: 0; }
+.graph-label { fill: var(--text-muted); font-size: 10px; font-family: var(--font-mono); }
+
+/* Bars */
+.bars { display: flex; align-items: flex-end; justify-content: space-around; gap: 18px; min-height: 214px; width: 100%; padding: 8px 0 2px; }
+.bar-col { display: flex; flex-direction: column; align-items: center; gap: 7px; width: 110px; min-width: 0; flex: 1; max-width: 150px; }
+.bar-track { width: 100%; height: 162px; display: flex; align-items: flex-end; justify-content: center; }
+.bar {
+  width: 100%; max-width: 62px; border-radius: 16px 16px 8px 8px; min-height: 8px;
+  transition: height .32s var(--ease-bump);
+}
+.bar.income {
+  background: linear-gradient(180deg, color-mix(in oklab, var(--income) 62%, white), var(--income));
+  box-shadow: 0 0 20px color-mix(in oklab, var(--income) 42%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+.bar.expense {
+  background: linear-gradient(180deg, color-mix(in oklab, var(--expense) 60%, white), var(--expense));
+  box-shadow: 0 0 20px color-mix(in oklab, var(--expense) 42%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+.bar.net {
+  background: linear-gradient(180deg, color-mix(in oklab, var(--accent) 62%, white), var(--accent));
+  box-shadow: 0 0 20px var(--glow-accent), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+.bar-col span { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+.bar-col small { font-size: 10px; color: var(--text-muted); text-align: center; overflow-wrap: anywhere; }
+
+/* Pie */
+.pie-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 22px; align-items: center; min-height: 230px; }
+.pie-viz { position: relative; width: 220px; height: 220px; margin: 0 auto; flex: 0 0 auto; }
+.pie-svg { width: 220px; height: 220px; display: block; overflow: visible; filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.12)); }
+.pie-track { stroke: color-mix(in oklab, var(--text-muted) 16%, transparent); stroke-width: 5.6; fill: none; }
+.pie-seg { transition: stroke-dasharray .4s var(--ease-bump); }
+.pie-center {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; gap: 2px; pointer-events: none; padding: 0 46px;
+}
+.pie-center span { font-size: 9px; text-transform: uppercase; letter-spacing: .09em; color: var(--text-muted); font-weight: 800; }
+.pie-center strong { font-size: 14px; line-height: 1.2; overflow-wrap: anywhere; }
+.legend { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.pie-legend-row {
+  display: grid; grid-template-columns: 10px minmax(0, 1fr) auto auto; gap: 9px; align-items: center;
+  padding: 8px 10px; border-radius: 12px; font-size: 13px;
+  background: color-mix(in oklab, var(--glass-fill-strong) 56%, transparent);
+  border: 1px solid color-mix(in oklab, var(--glass-border) 55%, transparent);
+}
+.legend-name { overflow-wrap: anywhere; min-width: 0; }
+.pie-legend-row .muted { font-size: 12px; white-space: nowrap; }
+.legend-pct { color: var(--text); font-weight: 750; min-width: 36px; text-align: right; font-size: 12px; }
+
+/* ---------- Budget & Bills ---------- */
+.split-panel { display: grid; grid-template-columns: minmax(0, 290px) minmax(0, 1fr); gap: 18px; align-items: start; }
+.panel-form {
+  padding: 13px; border-radius: 18px;
+  background: color-mix(in oklab, var(--glass-fill-strong) 52%, transparent);
+  border: 1px solid color-mix(in oklab, var(--glass-border) 60%, transparent);
   min-width: 0;
 }
-.sheet-head {
-  padding: 9px 11px;
-  font-size: 11px;
+.panel-list { min-width: 0; }
+.bills-card .badge, .budget-card .badge { font-variant-numeric: tabular-nums; }
+
+.bill-row { gap: 10px; }
+.bill-check { flex: 1; min-width: 0; cursor: pointer; }
+.bill-check > span { display: flex; flex-direction: column; min-width: 0; }
+.bill-check strong { overflow-wrap: anywhere; }
+.bill-meta { font-size: 12px; margin-top: 3px; display: block; overflow-wrap: anywhere; }
+.bill-side { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; flex: 0 0 auto; }
+.bill-amount { font-weight: 750; white-space: nowrap; }
+.bill-row.is-paid { opacity: 0.68; }
+.bill-row.is-paid .bill-check strong { text-decoration: line-through; }
+
+.budget-table { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.budget-row {
+  display: grid; grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr)); gap: 8px; align-items: center;
+  padding: 9px 11px; border-radius: 13px; font-size: 13px; min-width: 0;
+  background: color-mix(in oklab, var(--glass-fill-strong) 60%, transparent);
+  border: 1px solid color-mix(in oklab, var(--glass-border) 55%, transparent);
+}
+.budget-headrow {
+  background: transparent; border-color: transparent; padding: 2px 11px;
+  color: var(--text-muted); font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .07em;
+}
+.budget-row > span { min-width: 0; }
+.budget-row .mono { font-size: 12px; text-align: right; overflow-wrap: anywhere; }
+.budget-headrow span:not(:first-child) { text-align: right; }
+.budget-cat { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
+
+/* ---------- People ledger ---------- */
+.ledger-kpis { justify-content: space-between; gap: 14px; }
+.ledger-kpi { flex: 1; min-width: 120px; padding: 11px 12px; border-radius: 15px; background: color-mix(in oklab, var(--glass-fill-strong) 52%, transparent); border: 1px solid color-mix(in oklab, var(--glass-border) 55%, transparent); }
+.ledger-kpi .metric-value { font-size: 22px; }
+.netoff-row {
+  display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; padding-top: 12px;
+  border-top: 1px dashed color-mix(in oklab, var(--glass-border) 80%, transparent);
+}
+.ledger-row { align-items: flex-start; flex-wrap: nowrap; }
+.ledger-main { flex: 1; min-width: 0; }
+.ledger-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ledger-head strong { overflow-wrap: anywhere; }
+.ledger-note { font-size: 12px; margin-top: 3px; overflow-wrap: anywhere; line-height: 1.45; }
+.ledger-date { font-size: 11px; margin-top: 3px; }
+.ledger-side { display: flex; flex-direction: column; align-items: flex-end; gap: 7px; flex: 0 0 auto; }
+.ledger-amount { font-weight: 750; font-size: 15px; white-space: nowrap; }
+.ledger-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.ledger-row.is-settled { opacity: 0.62; }
+.ledger-row.is-settled .ledger-amount { text-decoration: line-through; }
+
+.badge.status-awaiting {
+  background: color-mix(in oklab, var(--text-muted) 14%, var(--glass-fill-strong));
   color: var(--text-muted);
-  font-weight: 700;
-  background: color-mix(in oklab, var(--text-muted) 12%, transparent);
-  border-radius: 12px;
-  white-space: nowrap;
+  border-color: color-mix(in oklab, var(--text-muted) 24%, var(--glass-border));
 }
-.sheet-cell {
-  padding: 11px;
-  border-radius: 12px;
-  background: color-mix(in oklab, var(--glass-fill-strong) 70%, transparent);
-  border: 1px solid color-mix(in oklab, var(--glass-border) 60%, transparent);
-  font-size: 13px;
-  overflow-wrap: anywhere;
+.badge.status-payment_requested {
+  background: color-mix(in oklab, var(--warn) 20%, var(--glass-fill-strong));
+  color: color-mix(in oklab, var(--warn) 62%, var(--text));
+  border-color: color-mix(in oklab, var(--warn) 28%, var(--glass-border));
 }
-.sheet-row-contents { display: contents; }
-.mini-table { display: flex; flex-direction: column; gap: 8px; }
-.mini-table-head, .mini-table-row {
-  display: grid;
-  grid-template-columns: 1.4fr 1fr 1fr;
-  gap: 10px;
-  padding: 10px 12px;
-  border-radius: 14px;
+.badge.status-settled {
+  background: color-mix(in oklab, var(--success) 20%, var(--glass-fill-strong));
+  color: color-mix(in oklab, var(--success) 62%, var(--text));
+  border-color: color-mix(in oklab, var(--success) 28%, var(--glass-border));
 }
-.mini-table-head { font-size: 12px; color: var(--text-muted); background: rgba(120,130,160,.08); }
-.mini-table-row { background: color-mix(in oklab, var(--glass-fill-strong) 65%, transparent); border: 1px solid color-mix(in oklab, var(--glass-border) 60%, transparent); }
-.editor-placeholder {
-  min-height: 240px;
-  padding: 18px;
-  border-radius: 18px;
-  background: color-mix(in oklab, var(--glass-fill-strong) 62%, transparent);
-  border: 1px solid color-mix(in oklab, var(--glass-border) 60%, transparent);
+.badge.income-badge {
+  background: color-mix(in oklab, var(--income) 16%, var(--glass-fill-strong));
+  color: color-mix(in oklab, var(--income) 70%, var(--text));
+  border-color: color-mix(in oklab, var(--income) 26%, var(--glass-border));
 }
-.wiki-link { color: var(--accent); font-weight: 600; }
+.badge.warn-badge {
+  background: color-mix(in oklab, var(--expense) 16%, var(--glass-fill-strong));
+  color: color-mix(in oklab, var(--expense) 70%, var(--text));
+  border-color: color-mix(in oklab, var(--expense) 26%, var(--glass-border));
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+  .split-panel { grid-template-columns: 1fr; gap: 14px; }
+  .pie-layout { grid-template-columns: 1fr; gap: 16px; }
+  .pie-viz { width: 200px; height: 200px; }
+  .pie-svg { width: 200px; height: 200px; }
+  .pie-legend-row { grid-template-columns: 10px minmax(0, 1fr) auto auto; }
+}
 @media (max-width: 767px) {
-  .sheet-grid { gap: 6px; }
-  .sheet-head, .sheet-cell { padding: 9px 8px; font-size: 11px; }
+  .month-picker { width: 100%; }
+  .month-field { width: 100%; }
+  .chart-tabs { justify-content: flex-start; }
+  .bars { gap: 10px; min-height: 188px; }
+  .bar-track { height: 136px; }
+  .bar-col { width: auto; }
+  .bar { max-width: 48px; }
+  .budget-row { grid-template-columns: minmax(0, 1.35fr) repeat(3, minmax(0, 1fr)); gap: 6px; padding: 8px 9px; font-size: 12px; }
+  .budget-headrow { font-size: 9px; letter-spacing: .04em; padding: 2px 9px; }
+  .budget-row .mono { font-size: 11px; }
+  .ledger-row { flex-wrap: wrap; }
+  .ledger-side { flex-direction: row; align-items: center; justify-content: space-between; width: 100%; flex-wrap: wrap; }
+  .ledger-actions { justify-content: flex-start; }
+  .ledger-kpi { min-width: 0; }
+  .bill-row { align-items: flex-start; }
+}
+@media (max-width: 420px) {
+  .pie-viz { width: 178px; height: 178px; }
+  .pie-svg { width: 178px; height: 178px; }
+  .pie-center { padding: 0 38px; }
+  .pie-center strong { font-size: 12px; }
+  .pie-legend-row { gap: 7px; padding: 7px 8px; font-size: 12px; }
+  .bar-col small { font-size: 9px; }
 }

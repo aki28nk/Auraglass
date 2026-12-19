@@ -1,52 +1,240 @@
+import { useState } from "react";
+import { RefreshCw, CheckCircle2, Download, Sparkles } from "lucide-react";
 import { GlassCard } from "../ui/GlassCard";
-import { APP_VERSION, haptic, type AppState, type NavKey } from "../../lib/store";
+import {
+  ACCENTS, APP_VERSION, compareVersions, haptic,
+  type AccentKey, type AppState, type NavKey, type ThemeMode,
+} from "../../lib/store";
+import { LANGUAGES, t, type TranslationKey } from "../../lib/i18n";
+import { checkForUpdate, openExternal, type UpdateInfo } from "../../lib/update";
 
-export function SettingsPage({ state, onThemeModeChange, onUpdateProfile, onNavigate }: {
+const THEME_MODES: ThemeMode[] = ["light", "dark", "auto"];
+const THEME_KEYS: Record<ThemeMode, TranslationKey> = {
+  light: "theme.light",
+  dark: "theme.dark",
+  auto: "theme.auto",
+};
+const ACCENT_KEYS: AccentKey[] = ["lilac", "rose", "mint", "amber", "ocean"];
+const ACCENT_NAMES: Record<AccentKey, TranslationKey> = {
+  lilac: "accent.lilac",
+  rose: "accent.rose",
+  mint: "accent.mint",
+  amber: "accent.amber",
+  ocean: "accent.ocean",
+};
+
+type CheckState = "idle" | "checking" | "uptodate" | "available" | "error";
+
+export function SettingsPage({
+  state, onThemeModeChange, onLanguageChange, onAccentChange, onUpdateProfile, onNavigate,
+}: {
   state: AppState;
-  onThemeModeChange:(m:AppState["themeMode"])=>void;
-  onUpdateProfile: (p: {name?: string; focus?: string; currency?: "INR"|"USD"}) => void;
+  onThemeModeChange: (m: ThemeMode) => void;
+  onLanguageChange: (lang: AppState["language"]) => void;
+  onAccentChange: (accent: AccentKey) => void;
+  onUpdateProfile: (p: { name?: string; focus?: string; currency?: "INR" | "USD" }) => void;
   onNavigate: (k: NavKey) => void;
 }) {
+  const lang = state.language;
   const p = state.profile!;
+  const [check, setCheck] = useState<CheckState>("idle");
+  const [latest, setLatest] = useState<UpdateInfo | null>(null);
+
+  const runUpdateCheck = async () => {
+    haptic(6);
+    setCheck("checking");
+    setLatest(null);
+    const info = await checkForUpdate();
+    if (!info) {
+      setCheck("error");
+      return;
+    }
+    if (compareVersions(info.version, APP_VERSION) > 0) {
+      setLatest(info);
+      setCheck("available");
+    } else {
+      setCheck("uptodate");
+    }
+  };
+
   return (
     <div className="page-stack">
-      <div className="page-header"><div><p className="eyebrow">Preferences</p><h1 className="page-title">Settings</h1><p className="page-sub">Simple controls for how AkiToolkit looks and feels.</p></div></div>
+      <div className="page-header">
+        <div>
+          <p className="eyebrow">{t(lang, "settings.eyebrow")}</p>
+          <h1 className="page-title">{t(lang, "settings.title")}</h1>
+          <p className="page-sub">{t(lang, "settings.sub")}</p>
+        </div>
+      </div>
       <div className="grid-cards">
-        <GlassCard title="Theme" subtitle="Light, dark, or follow your phone" className="span-6">
-          <div className="chip-wrap">
-            {(["light","dark","auto"] as const).map(m => (
-              <button key={m} className={`chip chip-btn ${state.themeMode===m?"active":""}`} onClick={()=>{haptic(6); onThemeModeChange(m);}}>
-                {m==="auto"?"Auto (System)":m==="dark"?"Dark":"Light"}
-              </button>
-            ))}
-          </div>
-          <p className="muted" style={{marginTop:14, fontSize:13}}>You can also tap the sun/moon button in the top bar anytime.</p>
-        </GlassCard>
-
-        <GlassCard title="Account" subtitle="Quick edit" className="span-6">
-          <div className="form-stack">
-            <label className="field"><span>Name</span>
-              <input className="input-glass" value={p.name} onChange={e=>onUpdateProfile({name:e.target.value})} />
-            </label>
-            <label className="field"><span>Main focus</span>
-              <input className="input-glass" value={p.focus} onChange={e=>onUpdateProfile({focus:e.target.value})} />
-            </label>
-            <label className="field"><span>Currency</span>
+        <GlassCard
+          title={t(lang, "settings.appearance")}
+          subtitle={t(lang, "settings.appearanceSub")}
+          className="span-6"
+        >
+          <div className="settings-group">
+            <div className="field">
+              <span>{t(lang, "settings.theme")}</span>
               <div className="chip-wrap">
-                {(["INR","USD"] as const).map(c => (
-                  <button key={c} className={`chip chip-btn ${p.currency===c?"active":""}`} onClick={()=>{haptic(6); onUpdateProfile({currency:c});}}>{c==="INR"?"₹ INR (Rupees)":"$ USD"}</button>
+                {THEME_MODES.map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    className={`chip chip-btn ${state.themeMode === m ? "active" : ""}`}
+                    aria-pressed={state.themeMode === m}
+                    onClick={() => { haptic(6); onThemeModeChange(m); }}
+                  >
+                    {t(lang, THEME_KEYS[m])}
+                  </button>
                 ))}
               </div>
-            </label>
+              <p className="muted hint-text">{t(lang, "settings.themeHint")}</p>
+            </div>
+
+            <div className="field">
+              <span>{t(lang, "settings.accent")}</span>
+              <div className="accent-picker" role="group" aria-label={t(lang, "settings.accent")}>
+                {ACCENT_KEYS.map((key) => (
+                  <button
+                    key={key}
+                    type="button"
+                    className={`accent-swatch ${state.accent === key ? "active" : ""}`}
+                    aria-pressed={state.accent === key}
+                    onClick={() => { haptic(6); onAccentChange(key); }}
+                  >
+                    <span
+                      className="accent-dot"
+                      style={{ background: `linear-gradient(135deg, ${ACCENTS[key].accent2}, ${ACCENTS[key].accent})` }}
+                    />
+                    <span>{t(lang, ACCENT_NAMES[key])}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="field" style={{ marginBottom: 0 }}>
+              <span>{t(lang, "settings.language")}</span>
+              <div className="lang-picker" role="group" aria-label={t(lang, "settings.language")}>
+                {LANGUAGES.map((item) => (
+                  <button
+                    key={item.code}
+                    type="button"
+                    className={`lang-pill ${lang === item.code ? "active" : ""}`}
+                    aria-pressed={lang === item.code}
+                    onClick={() => { haptic(6); onLanguageChange(item.code); }}
+                  >
+                    {item.native}
+                  </button>
+                ))}
+              </div>
+              <p className="muted hint-text">{t(lang, "settings.languageSub")}</p>
+            </div>
           </div>
-          <button className="pill ghost" onClick={()=>{haptic(6); onNavigate("profile");}}>Open full profile</button>
         </GlassCard>
 
-        <GlassCard title="About" subtitle="App information" className="span-12">
-          <div className="setting-row"><span>App</span><span className="mono">AkiToolkit</span></div>
-          <div className="setting-row"><span>Version</span><span className="mono">v{APP_VERSION}</span></div>
-          <div className="setting-row"><span>Haptics</span><span className="mono">On (device supported)</span></div>
-          <div className="setting-row"><span>Data</span><span className="mono">Saved on this device</span></div>
+        <GlassCard
+          title={t(lang, "settings.account")}
+          subtitle={t(lang, "settings.accountSub")}
+          className="span-6"
+        >
+          <div className="form-stack">
+            <label className="field">
+              <span>{t(lang, "settings.name")}</span>
+              <input
+                className="input-glass"
+                value={p.name}
+                onChange={(e) => onUpdateProfile({ name: e.target.value })}
+              />
+            </label>
+            <label className="field">
+              <span>{t(lang, "settings.focus")}</span>
+              <input
+                className="input-glass"
+                value={p.focus}
+                onChange={(e) => onUpdateProfile({ focus: e.target.value })}
+              />
+            </label>
+            <div className="field">
+              <span>{t(lang, "settings.currency")}</span>
+              <div className="chip-wrap">
+                {(["INR", "USD"] as const).map((code) => (
+                  <button
+                    key={code}
+                    type="button"
+                    className={`chip chip-btn ${p.currency === code ? "active" : ""}`}
+                    onClick={() => { haptic(6); onUpdateProfile({ currency: code }); }}
+                  >
+                    {t(lang, code === "INR" ? "common.currency.inr" : "common.currency.usd")}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+          <button
+            className="pill ghost"
+            style={{ marginTop: 14 }}
+            onClick={() => { haptic(6); onNavigate("profile"); }}
+          >
+            {t(lang, "settings.openProfile")}
+          </button>
+        </GlassCard>
+
+        <GlassCard
+          title={t(lang, "settings.updates")}
+          subtitle={t(lang, "settings.updatesSub")}
+          className="span-6"
+          action={<span className="badge">v{APP_VERSION}</span>}
+        >
+          <div className="update-panel">
+            <div className="setting-row">
+              <span>{t(lang, "settings.currentVersion")}</span>
+              <span className="mono">v{APP_VERSION}</span>
+            </div>
+            {check === "available" && latest && (
+              <div className="notice update-available" role="status">
+                <Sparkles size={16} />
+                <span>{t(lang, "settings.newAvailable", { version: latest.version })}</span>
+              </div>
+            )}
+            {check === "uptodate" && (
+              <div className="notice" role="status">
+                <CheckCircle2 size={16} />
+                <span>{t(lang, "settings.upToDate")}</span>
+              </div>
+            )}
+            {check === "error" && (
+              <div className="notice warn-notice" role="status">
+                <span>{t(lang, "settings.checkError")}</span>
+              </div>
+            )}
+            <div className="timer-actions">
+              <button
+                className="pill primary pressable with-icon"
+                type="button"
+                disabled={check === "checking"}
+                onClick={runUpdateCheck}
+              >
+                <RefreshCw size={15} className={check === "checking" ? "spin" : ""} />
+                {check === "checking" ? t(lang, "settings.checking") : t(lang, "settings.checkUpdates")}
+              </button>
+              {check === "available" && latest && (
+                <button
+                  className="pill ghost with-icon"
+                  type="button"
+                  onClick={() => { haptic(10); openExternal(latest.url || ""); }}
+                >
+                  <Download size={15} /> {t(lang, "update.now")}
+                </button>
+              )}
+            </div>
+          </div>
+        </GlassCard>
+
+        <GlassCard title={t(lang, "settings.about")} subtitle={t(lang, "settings.aboutSub")} className="span-6">
+          <div className="setting-row"><span>{t(lang, "settings.aboutApp")}</span><span className="mono">AkiToolkit</span></div>
+          <div className="setting-row"><span>{t(lang, "settings.aboutVersion")}</span><span className="mono">v{APP_VERSION}</span></div>
+          <div className="setting-row"><span>{t(lang, "settings.aboutHaptics")}</span><span className="mono">{t(lang, "settings.aboutHapticsOn")}</span></div>
+          <div className="setting-row"><span>{t(lang, "settings.aboutData")}</span><span className="mono">{t(lang, "settings.aboutDataLocal")}</span></div>
         </GlassCard>
       </div>
     </div>

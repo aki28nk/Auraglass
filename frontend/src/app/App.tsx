@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AppShell } from "../components/shell/AppShell";
 import { DashboardPage } from "../components/modules/DashboardPage";
 import { TasksPage } from "../components/modules/TasksPage";
@@ -6,38 +6,96 @@ import { TimePage } from "../components/modules/TimePage";
 import { NotesPage } from "../components/modules/NotesPage";
 import { SheetsPage } from "../components/modules/SheetsPage";
 import { FinancePage } from "../components/modules/FinancePage";
+import { LedgerPage } from "../components/modules/LedgerPage";
 import { SettingsPage } from "../components/modules/SettingsPage";
 import { OnboardingPage } from "../components/modules/OnboardingPage";
 import { ProfilePage } from "../components/modules/ProfilePage";
 import { AiPage } from "../components/modules/AiPage";
-import { loadState, saveState, type AppState, type NavKey, type Task, type Tx, id, todayISO, resolveTheme, haptic } from "../lib/store";
+import { UpdateModal } from "../components/modules/UpdateModal";
+import {
+  loadState, saveState, accentVars, APP_VERSION, compareVersions, resolveTheme, haptic,
+  id, todayISO, round2,
+  type AppState, type NavKey, type Task, type Tx, type Note, type TodoItem, type Bill, type LedgerEntry,
+  type AccentKey, type ThemeMode,
+} from "../lib/store";
+import { checkForUpdate, openExternal, type UpdateInfo } from "../lib/update";
+
+type NewTx = Omit<Tx, "id" | "date"> & { date?: string };
+type NewNoteTag = Note["tag"];
+
+function LiquidBackground() {
+  return (
+    <div className="liquid-bg" aria-hidden="true">
+      <span className="liquid-blob blob-1" />
+      <span className="liquid-blob blob-2" />
+      <span className="liquid-blob blob-3" />
+    </div>
+  );
+}
 
 export default function App() {
   const [state, setState] = useState<AppState>(() => loadState());
   const [active, setActive] = useState<NavKey>("dashboard");
   const [history, setHistory] = useState<NavKey[]>([]);
+  const [systemDark, setSystemDark] = useState(() => !!window.matchMedia?.("(prefers-color-scheme: dark)").matches);
+  const [updateInfo, setUpdateInfo] = useState<UpdateInfo | null>(null);
+  const updateChecked = useRef(false);
 
   // Debounced persistence keeps typing and navigation smooth.
   useEffect(() => {
-    const t = window.setTimeout(() => saveState(state), 220);
-    return () => window.clearTimeout(t);
+    const timer = window.setTimeout(() => saveState(state), 220);
+    return () => window.clearTimeout(timer);
   }, [state]);
 
   useEffect(() => {
+    const mq = window.matchMedia?.("(prefers-color-scheme: dark)");
+    if (!mq) return;
+    const onChange = (e: MediaQueryListEvent) => setSystemDark(e.matches);
+    mq.addEventListener?.("change", onChange);
+    return () => mq.removeEventListener?.("change", onChange);
+  }, []);
+
+  useEffect(() => {
     if (!state.timer.running) return;
-    const t = window.setInterval(() => {
+    const timer = window.setInterval(() => {
       setState((s) => {
         if (!s.timer.running) return s;
         if (s.timer.secondsLeft <= 1) return { ...s, timer: { ...s.timer, secondsLeft: 0, running: false } };
         return { ...s, timer: { ...s.timer, secondsLeft: s.timer.secondsLeft - 1 } };
       });
     }, 1000);
-    return () => window.clearInterval(t);
+    return () => window.clearInterval(timer);
   }, [state.timer.running]);
+
+  // A gentle haptic pulse when a focus session completes.
+  const wasRunning = useRef(false);
+  useEffect(() => {
+    const running = state.timer.running;
+    if (!running && wasRunning.current && state.timer.secondsLeft === 0) haptic(18);
+    wasRunning.current = running;
+  }, [state.timer.running, state.timer.secondsLeft]);
+
+  useEffect(() => {
+    document.documentElement.lang = state.language === "ta" ? "ta" : "en";
+  }, [state.language]);
+
+  // Check once per launch for a newer published version.
+  useEffect(() => {
+    if (!state.profile || updateChecked.current) return;
+    updateChecked.current = true;
+    let alive = true;
+    checkForUpdate()
+      .then((info) => {
+        if (!alive || !info) return;
+        if (compareVersions(info.version, APP_VERSION) > 0) setUpdateInfo(info);
+      })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, [state.profile]);
 
   const navigate = (next: NavKey) => {
     if (active === next) return;
-    setHistory(h => [...h.slice(-10), active]);
+    setHistory((h) => [...h.slice(-10), active]);
     setActive(next);
   };
   const goBack = () => {
@@ -46,105 +104,308 @@ export default function App() {
       setActive("dashboard");
       return;
     }
-    setHistory(h => h.slice(0, -1));
+    setHistory((h) => h.slice(0, -1));
     setActive(history[history.length - 1]);
   };
 
-  // Handle Android back button / browser back to avoid exiting app unexpectedly
+  // Keep Android/browser back inside the app instead of exiting abruptly.
   useEffect(() => {
     const pushState = () => {
-      try { window.history.pushState({ ak: true }, ""); } catch {}
+      try { window.history.pushState({ ak: true }, ""); } catch { /* ignore */ }
     };
     pushState();
     const onPop = () => { goBack(); pushState(); };
     window.addEventListener("popstate", onPop);
 
-    // Capacitor native back button (safe if plugin exists)
     let remove: any;
     (async () => {
       try {
         const mod: any = await import("@capacitor/app");
         remove = await mod.App.addListener("backButton", () => {
           if (history.length > 0) goBack();
-          // On the home page we intentionally keep the app open.
         });
-      } catch {}
+      } catch { /* web */ }
     })();
-    return () => { window.removeEventListener("popstate", onPop); try { remove?.remove?.(); } catch {} };
+    return () => {
+      window.removeEventListener("popstate", onPop);
+      try { remove?.remove?.(); } catch { /* ignore */ }
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [history.length]);
 
   const api = useMemo(() => ({
-    setThemeMode: (themeMode: AppState["themeMode"]) => setState(s => ({ ...s, themeMode })),
+    setThemeMode: (themeMode: ThemeMode) => setState((s) => ({ ...s, themeMode })),
     cycleThemeMode: () => {
       haptic(6);
-      setState(s => ({ ...s, themeMode: s.themeMode === "light" ? "dark" : s.themeMode === "dark" ? "auto" : "light" }));
+      setState((s) => ({ ...s, themeMode: s.themeMode === "light" ? "dark" : s.themeMode === "dark" ? "auto" : "light" }));
     },
-    completeOnboarding: (name: string, currency: "INR"|"USD", focus: string) =>
-      setState(s => ({ ...s, profile: { name: name.trim() || "Friend", currency, focus: focus.trim() || "Stay organized", role: "", bio: "" } })),
+    setLanguage: (language: AppState["language"]) => setState((s) => ({ ...s, language })),
+    setAccent: (accent: AccentKey) => setState((s) => ({ ...s, accent })),
+    completeOnboarding: (name: string, currency: "INR" | "USD", focus: string) =>
+      setState((s) => ({
+        ...s,
+        introSeen: true,
+        profile: { name: name.trim() || "Friend", currency, focus: focus.trim(), role: "", bio: "" },
+      })),
     updateProfile: (patch: Partial<NonNullable<AppState["profile"]>>) =>
-      setState(s => ({ ...s, profile: { ...(s.profile ?? { name: "Friend", currency: "INR", focus: "", role:"", bio:"" }), ...patch } })),
+      setState((s) => ({
+        ...s,
+        profile: { ...(s.profile ?? { name: "Friend", currency: "INR" as const, focus: "", role: "", bio: "" }), ...patch },
+      })),
     addTask: (title: string, priority: Task["priority"], due: string, tag: string) =>
-      setState(s => ({ ...s, tasks: [{ id: id(), title, priority, due, tag, done: false, createdAt: new Date().toISOString() }, ...s.tasks] })),
-    toggleTask: (taskId: string) => setState(s => ({ ...s, tasks: s.tasks.map(t => t.id === taskId ? { ...t, done: !t.done } : t) })),
-    deleteTask: (taskId: string) => setState(s => ({ ...s, tasks: s.tasks.filter(t => t.id !== taskId) })),
-    addTx: (tx: Omit<Tx, "id" | "date"> & { date?: string }) => setState(s => ({ ...s, txs: [{ ...tx, id: id(), date: tx.date || todayISO() }, ...s.txs] })),
-    deleteTx: (txId: string) => setState(s => ({ ...s, txs: s.txs.filter(t => t.id !== txId) })),
-    addNote: (title: string, body: string, tag: "All"|"Specs"|"To-Do" = "All") => setState(s => ({ ...s, notes: [{ id: id(), title, body, pinned: false, tag, updatedAt: new Date().toISOString() }, ...s.notes] })),
-    updateNote: (noteId: string, patch: Partial<{title:string;body:string;tag:"All"|"Specs"|"To-Do"}>) => setState(s => ({ ...s, notes: s.notes.map(n => n.id===noteId?{...n,...patch,updatedAt:new Date().toISOString()}:n) })),
-    deleteNote: (noteId: string) => setState(s => ({ ...s, notes: s.notes.filter(n => n.id !== noteId) })),
-    togglePinNote: (noteId: string) => setState(s => ({ ...s, notes: s.notes.map(n => n.id===noteId?{...n,pinned:!n.pinned, updatedAt:new Date().toISOString()}:n) })),
-    addSheetRow: (category:string, planned:number, actual:number) => setState(s => ({ ...s, sheetRows: [...s.sheetRows, {id:id(), category, planned, actual}] })),
-    deleteSheetRow: (rowId:string) => setState(s => ({ ...s, sheetRows: s.sheetRows.filter(r=>r.id!==rowId) })),
-    startTimer: () => setState(s => ({ ...s, timer: { ...s.timer, running: s.timer.secondsLeft > 0 } })),
-    pauseTimer: () => setState(s => ({ ...s, timer: { ...s.timer, running: false } })),
-    resetTimer: (seconds = 25*60) => setState(s => ({ ...s, timer: { ...s.timer, running: false, secondsLeft: seconds } })),
-    setTimerSeconds: (seconds: number) => setState(s => ({ ...s, timer: { running: false, secondsLeft: seconds, label: s.timer.label } })),
-    setSelectedDay: (day:number) => setState(s => ({ ...s, selectedDay: day })),
-    addChat: (role:"user"|"assistant", text:string) => setState(s => ({ ...s, chats: [...s.chats, {id:id(), role, text, at:new Date().toISOString()}] })),
-    clearChats: () => setState(s => ({ ...s, chats: [{ id: id(), role: "assistant", text: "Hi! I'm Aki AI — your built-in planner assistant. Ask me to add tasks, log money, create notes, or summarize progress.", at: new Date().toISOString() }] })),
+      setState((s) => ({ ...s, tasks: [{ id: id(), title, priority, due, tag, done: false, createdAt: new Date().toISOString() }, ...s.tasks] })),
+    toggleTask: (taskId: string) => setState((s) => ({ ...s, tasks: s.tasks.map((t) => t.id === taskId ? { ...t, done: !t.done } : t) })),
+    deleteTask: (taskId: string) => setState((s) => ({ ...s, tasks: s.tasks.filter((t) => t.id !== taskId) })),
+    addTx: (tx: NewTx) => setState((s) => ({ ...s, txs: [{ ...tx, amount: round2(tx.amount), id: id(), date: tx.date || todayISO() }, ...s.txs] })),
+    deleteTx: (txId: string) => setState((s) => ({ ...s, txs: s.txs.filter((t) => t.id !== txId) })),
+    addNote: (title: string, body: string, tag: NewNoteTag = "All") =>
+      setState((s) => ({
+        ...s,
+        notes: [{ id: id(), title, body, pinned: false, tag, updatedAt: new Date().toISOString(), todos: [] }, ...s.notes],
+      })),
+    updateNote: (noteId: string, patch: Partial<{ title: string; body: string; tag: NewNoteTag }>) =>
+      setState((s) => ({ ...s, notes: s.notes.map((n) => n.id === noteId ? { ...n, ...patch, updatedAt: new Date().toISOString() } : n) })),
+    deleteNote: (noteId: string) => setState((s) => ({ ...s, notes: s.notes.filter((n) => n.id !== noteId) })),
+    togglePinNote: (noteId: string) =>
+      setState((s) => ({ ...s, notes: s.notes.map((n) => n.id === noteId ? { ...n, pinned: !n.pinned, updatedAt: new Date().toISOString() } : n) })),
+    addTodoToNote: (noteId: string, text: string) => setState((s) => ({
+      ...s,
+      notes: s.notes.map((n) => n.id === noteId
+        ? { ...n, todos: [...n.todos, { id: id(), text, done: false }], updatedAt: new Date().toISOString() }
+        : n),
+    })),
+    toggleTodo: (noteId: string, todoId: string) => setState((s) => ({
+      ...s,
+      notes: s.notes.map((n) => n.id === noteId
+        ? { ...n, todos: n.todos.map((td) => td.id === todoId ? { ...td, done: !td.done } : td), updatedAt: new Date().toISOString() }
+        : n),
+    })),
+    deleteTodo: (noteId: string, todoId: string) => setState((s) => ({
+      ...s,
+      notes: s.notes.map((n) => n.id === noteId
+        ? { ...n, todos: n.todos.filter((td) => td.id !== todoId), updatedAt: new Date().toISOString() }
+        : n),
+    })),
+    addGlobalTodo: (text: string, noteTitle?: string) => setState((s) => {
+      const wanted = (noteTitle || "").trim().toLowerCase();
+      const existing = wanted
+        ? s.notes.find((n) => n.title.trim().toLowerCase() === wanted || n.title.trim().toLowerCase().includes(wanted))
+        : s.notes.find((n) => n.tag === "To-Do" || ["to-do", "todo"].includes(n.title.trim().toLowerCase()));
+      const todo: TodoItem = { id: id(), text, done: false };
+      const now = new Date().toISOString();
+      if (existing) {
+        return {
+          ...s,
+          notes: s.notes.map((n) => n.id === existing.id ? { ...n, todos: [...n.todos, todo], updatedAt: now } : n),
+        };
+      }
+      return {
+        ...s,
+        notes: [
+          { id: id(), title: noteTitle?.trim() || "To-Do", body: "", pinned: false, tag: "To-Do" as const, updatedAt: now, todos: [todo] },
+          ...s.notes,
+        ],
+      };
+    }),
+    removeTodoByText: (query: string) => setState((s) => {
+      const q = query.trim().toLowerCase();
+      if (!q) return s;
+      let removed = false;
+      const notes = s.notes.map((n) => {
+        const todos = n.todos.filter((td) => {
+          if (removed) return true;
+          const text = td.text.toLowerCase();
+          if (text.includes(q) || q.includes(text)) {
+            removed = true;
+            return false;
+          }
+          return true;
+        });
+        return todos.length === n.todos.length ? n : { ...n, todos, updatedAt: new Date().toISOString() };
+      });
+      return removed ? { ...s, notes } : s;
+    }),
+    addMemory: (text: string) => setState((s) => ({
+      ...s,
+      memories: [{ id: id(), text, createdAt: new Date().toISOString() }, ...s.memories],
+    })),
+    deleteMemory: (memoryId: string) => setState((s) => ({ ...s, memories: s.memories.filter((m) => m.id !== memoryId) })),
+    addBill: (name: string, amount: number, dueDay: number, frequency: Bill["frequency"]) =>
+      setState((s) => ({
+        ...s,
+        bills: [{ id: id(), name, amount: round2(amount), dueDay, frequency, paid: false, createdAt: new Date().toISOString() }, ...s.bills],
+      })),
+    toggleBillPaid: (billId: string) => setState((s) => ({ ...s, bills: s.bills.map((b) => b.id === billId ? { ...b, paid: !b.paid } : b) })),
+    deleteBill: (billId: string) => setState((s) => ({ ...s, bills: s.bills.filter((b) => b.id !== billId) })),
+    addLedgerEntry: (person: string, type: LedgerEntry["type"], amount: number, note: string) =>
+      setState((s) => ({
+        ...s,
+        ledger: [{ id: id(), person, type, amount: round2(amount), note, status: "awaiting", createdAt: new Date().toISOString() }, ...s.ledger],
+      })),
+    setLedgerStatus: (entryId: string, status: LedgerEntry["status"]) =>
+      setState((s) => ({ ...s, ledger: s.ledger.map((e) => e.id === entryId ? { ...e, status } : e) })),
+    deleteLedger: (entryId: string) => setState((s) => ({ ...s, ledger: s.ledger.filter((e) => e.id !== entryId) })),
+    contraSettle: (person: string) => setState((s) => {
+      const key = person.trim().toLowerCase();
+      if (!key) return s;
+      const open = s.ledger.filter((e) => e.person.trim().toLowerCase() === key && e.status !== "settled");
+      const receive = open.filter((e) => e.type === "receivable").reduce((a, b) => a + b.amount, 0);
+      const pay = open.filter((e) => e.type === "payable").reduce((a, b) => a + b.amount, 0);
+      if (receive <= 0 || pay <= 0) return s;
+      const net = Math.round((receive - pay) * 100) / 100;
+      const displayPerson = open[0].person;
+      const rest = s.ledger.filter((e) => !(e.person.trim().toLowerCase() === key && e.status !== "settled"));
+      if (Math.abs(net) < 0.005) return { ...s, ledger: rest };
+      const combined: LedgerEntry = {
+        id: id(),
+        person: displayPerson,
+        type: net > 0 ? "receivable" : "payable",
+        amount: round2(Math.abs(net)),
+        note: "Contra net",
+        status: "awaiting",
+        createdAt: new Date().toISOString(),
+      };
+      return { ...s, ledger: [combined, ...rest] };
+    }),
+    addSheetRow: (category: string, planned: number, actual: number) =>
+      setState((s) => ({ ...s, sheetRows: [...s.sheetRows, { id: id(), category, planned: round2(planned), actual: round2(actual) }] })),
+    deleteSheetRow: (rowId: string) => setState((s) => ({ ...s, sheetRows: s.sheetRows.filter((r) => r.id !== rowId) })),
+    startTimer: () => setState((s) => {
+      const total = Math.max(1, s.timer.totalSeconds || s.timer.secondsLeft || 25 * 60);
+      const secondsLeft = s.timer.secondsLeft > 0 ? s.timer.secondsLeft : total;
+      return { ...s, timer: { ...s.timer, totalSeconds: total, secondsLeft, running: true } };
+    }),
+    pauseTimer: () => setState((s) => ({ ...s, timer: { ...s.timer, running: false } })),
+    resetTimer: (seconds = 25 * 60, label = "time.session") =>
+      setState((s) => ({ ...s, timer: { ...s.timer, running: false, secondsLeft: seconds, totalSeconds: seconds, label } })),
+    setTimerSeconds: (seconds: number, label = "time.session") =>
+      setState((s) => ({ ...s, timer: { ...s.timer, running: false, secondsLeft: seconds, totalSeconds: seconds, label } })),
+    setSelectedDay: (day: number) => setState((s) => ({ ...s, selectedDay: day })),
+    addChat: (role: "user" | "assistant", text: string) =>
+      setState((s) => ({ ...s, chats: [...s.chats, { id: id(), role, text, at: new Date().toISOString() }] })),
+    clearChats: () => setState((s) => ({ ...s, chats: [] })),
+    dismissUpdate: (version: string) => setState((s) => ({ ...s, dismissedUpdate: version })),
   }), []);
 
-  const resolvedTheme = useMemo(() => resolveTheme(state.themeMode, state.theme), [state.themeMode, state.theme]);
-  useEffect(() => {
-    if (state.themeMode !== "auto") return;
-    const mq = window.matchMedia?.("(prefers-color-scheme: dark)");
-    const fn = () => setState(s => ({ ...s })); // trigger rerender
-    mq?.addEventListener?.("change", fn);
-    return () => mq?.removeEventListener?.("change", fn);
-  }, [state.themeMode]);
+  const resolvedTheme = useMemo(
+    () => resolveTheme(state.themeMode, state.theme, systemDark),
+    [state.themeMode, state.theme, systemDark],
+  );
+  const themeClass = `theme-root theme-${resolvedTheme}`;
+  const themeStyle = accentVars(state.accent);
 
   if (!state.profile) {
     return (
-      <div className={`theme-root theme-${resolvedTheme}`}>
-        <div className="ambient ambient-a" /><div className="ambient ambient-b" /><div className="ambient ambient-c" />
-        <OnboardingPage onComplete={api.completeOnboarding} />
+      <div className={themeClass} style={themeStyle}>
+        <LiquidBackground />
+        <OnboardingPage
+          lang={state.language}
+          themeMode={state.themeMode}
+          accent={state.accent}
+          onLanguageChange={api.setLanguage}
+          onThemeModeChange={api.setThemeMode}
+          onAccentChange={api.setAccent}
+          onComplete={api.completeOnboarding}
+        />
       </div>
     );
   }
 
   const page = (() => {
     switch (active) {
-      case "dashboard": return <DashboardPage state={state} onNavigate={navigate} onSelectDay={api.setSelectedDay} />;
-      case "tasks": return <TasksPage state={state} onAdd={api.addTask} onToggle={api.toggleTask} onDelete={api.deleteTask} />;
-      case "time": return <TimePage state={state} onStart={api.startTimer} onPause={api.pauseTimer} onReset={api.resetTimer} onSetSeconds={api.setTimerSeconds} />;
-      case "notes": return <NotesPage state={state} onAdd={api.addNote} onDelete={api.deleteNote} onTogglePin={api.togglePinNote} onUpdate={api.updateNote} />;
-      case "sheets": return <SheetsPage state={state} onAddRow={api.addSheetRow} onDeleteRow={api.deleteSheetRow} />;
-      case "finance": return <FinancePage state={state} onAdd={api.addTx} onDelete={api.deleteTx} />;
-      case "settings": return <SettingsPage state={state} onThemeModeChange={api.setThemeMode} onUpdateProfile={api.updateProfile} onNavigate={navigate} />;
-      case "profile": return <ProfilePage state={state} onUpdateProfile={api.updateProfile} onNavigate={navigate} />;
-      case "ai": return <AiPage state={state} onAddChat={api.addChat} onClear={api.clearChats} onAddTask={api.addTask} onAddTx={api.addTx} onAddNote={api.addNote} onSetTimer={api.setTimerSeconds} onStartTimer={api.startTimer} />;
-      default: return <DashboardPage state={state} onNavigate={navigate} onSelectDay={api.setSelectedDay} />;
+      case "dashboard":
+        return <DashboardPage state={state} onNavigate={navigate} onSelectDay={api.setSelectedDay} />;
+      case "tasks":
+        return <TasksPage state={state} onAdd={api.addTask} onToggle={api.toggleTask} onDelete={api.deleteTask} />;
+      case "time":
+        return <TimePage state={state} onStart={api.startTimer} onPause={api.pauseTimer} onReset={api.resetTimer} />;
+      case "notes":
+        return (
+          <NotesPage
+            state={state}
+            onAdd={api.addNote}
+            onDelete={api.deleteNote}
+            onTogglePin={api.togglePinNote}
+            onUpdate={api.updateNote}
+            onAddTodo={api.addTodoToNote}
+            onToggleTodo={api.toggleTodo}
+            onDeleteTodo={api.deleteTodo}
+          />
+        );
+      case "sheets":
+        return (
+          <SheetsPage
+            state={state}
+            onAddRow={api.addSheetRow}
+            onDeleteRow={api.deleteSheetRow}
+            onAddBill={api.addBill}
+            onToggleBillPaid={api.toggleBillPaid}
+            onDeleteBill={api.deleteBill}
+          />
+        );
+      case "finance":
+        return <FinancePage state={state} onAdd={api.addTx} onDelete={api.deleteTx} />;
+      case "ledger":
+        return <LedgerPage state={state} onAdd={api.addLedgerEntry} onStatus={api.setLedgerStatus} onDelete={api.deleteLedger} onNet={api.contraSettle} />;
+      case "settings":
+        return (
+          <SettingsPage
+            state={state}
+            onThemeModeChange={api.setThemeMode}
+            onLanguageChange={api.setLanguage}
+            onAccentChange={api.setAccent}
+            onUpdateProfile={api.updateProfile}
+            onNavigate={navigate}
+          />
+        );
+      case "profile":
+        return <ProfilePage state={state} onUpdateProfile={api.updateProfile} onNavigate={navigate} />;
+      case "ai":
+        return (
+          <AiPage
+            state={state}
+            onAddChat={api.addChat}
+            onClear={api.clearChats}
+            onAddTask={api.addTask}
+            onToggleTask={api.toggleTask}
+            onDeleteTask={api.deleteTask}
+            onAddNote={api.addNote}
+            onDeleteNote={api.deleteNote}
+            onAddTodo={api.addGlobalTodo}
+            onRemoveTodo={api.removeTodoByText}
+            onAddTx={api.addTx}
+            onDeleteTx={api.deleteTx}
+            onAddMemory={api.addMemory}
+            onDeleteMemory={api.deleteMemory}
+            onSetTimer={api.setTimerSeconds}
+            onStartTimer={api.startTimer}
+          />
+        );
+      default:
+        return <DashboardPage state={state} onNavigate={navigate} onSelectDay={api.setSelectedDay} />;
     }
   })();
 
+  const closeUpdate = () => {
+    if (updateInfo) setState((s) => ({ ...s, dismissedUpdate: updateInfo.version }));
+    setUpdateInfo(null);
+  };
+  const applyUpdate = () => {
+    if (!updateInfo) return;
+    haptic(10);
+    openExternal(updateInfo.url || "");
+    closeUpdate();
+  };
+
   return (
-    <div className={`theme-root theme-${resolvedTheme}`}>
-      <div className="ambient ambient-a" /><div className="ambient ambient-b" /><div className="ambient ambient-c" />
+    <div className={themeClass} style={themeStyle}>
+      <LiquidBackground />
       <AppShell
+        lang={state.language}
         active={active}
         onNavigate={navigate}
         onBack={goBack}
-        canBack={history.length>0}
+        canBack={history.length > 0}
         profileName={state.profile.name}
         themeMode={state.themeMode}
         onCycleThemeMode={api.cycleThemeMode}
@@ -153,6 +414,15 @@ export default function App() {
           {page}
         </div>
       </AppShell>
+      {updateInfo && state.dismissedUpdate !== updateInfo.version && (
+        <UpdateModal
+          lang={state.language}
+          current={APP_VERSION}
+          info={updateInfo}
+          onLater={closeUpdate}
+          onUpdate={applyUpdate}
+        />
+      )}
     </div>
   );
 }

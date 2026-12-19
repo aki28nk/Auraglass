@@ -1,109 +1,221 @@
 import { useState, type PropsWithChildren } from "react";
-import { LayoutDashboard, CheckSquare, Timer, NotebookPen, Table2, Wallet, Settings, Sparkles, UserRound, ChevronLeft, MoreHorizontal, X, Sun, Moon, Monitor } from "lucide-react";
-import type { NavKey, ThemeMode } from "../../lib/store";
+import {
+  LayoutDashboard, CheckSquare, Timer, NotebookPen, Table2, Wallet, Settings,
+  Sparkles, UserRound, ChevronLeft, MoreHorizontal, X, Sun, Moon, Monitor, Users,
+} from "lucide-react";
+import type { NavKey, ThemeMode, Language } from "../../lib/store";
 import { haptic } from "../../lib/store";
+import { t, type TranslationKey } from "../../lib/i18n";
 import "./shell.css";
 
-const NAV: Array<{ key: NavKey; label: string; icon: typeof LayoutDashboard }> = [
-  { key: "dashboard", label: "Home", icon: LayoutDashboard },
-  { key: "tasks", label: "Tasks", icon: CheckSquare },
-  { key: "time", label: "Time", icon: Timer },
-  { key: "notes", label: "Notes", icon: NotebookPen },
-  { key: "sheets", label: "Sheets", icon: Table2 },
-  { key: "finance", label: "Money", icon: Wallet },
-  { key: "ai", label: "Aki AI", icon: Sparkles },
-  { key: "profile", label: "Profile", icon: UserRound },
-  { key: "settings", label: "Settings", icon: Settings },
+type NavItem = { key: NavKey; label: TranslationKey; icon: typeof LayoutDashboard };
+
+const PRIMARY_NAV: NavItem[] = [
+  { key: "dashboard", label: "nav.home", icon: LayoutDashboard },
+  { key: "tasks", label: "nav.tasks", icon: CheckSquare },
+  { key: "notes", label: "nav.notes", icon: NotebookPen },
+  { key: "finance", label: "nav.money", icon: Wallet },
+  { key: "ledger", label: "nav.ledger", icon: Users },
+  { key: "ai", label: "nav.ai", icon: Sparkles },
 ];
 
-export function AppShell({ active, onNavigate, onBack, canBack, children, profileName, themeMode, onCycleThemeMode }: PropsWithChildren<{ active: NavKey; onNavigate: (k: NavKey) => void; onBack: ()=>void; canBack:boolean; profileName: string; themeMode: ThemeMode; onCycleThemeMode: ()=>void }>) {
+const TOOL_NAV: NavItem[] = [
+  { key: "time", label: "nav.time", icon: Timer },
+  { key: "sheets", label: "nav.budget", icon: Table2 },
+  { key: "profile", label: "nav.profile", icon: UserRound },
+  { key: "settings", label: "nav.settings", icon: Settings },
+];
+
+const ALL_NAV: NavItem[] = [...PRIMARY_NAV, ...TOOL_NAV];
+const MOBILE_KEYS: NavKey[] = ["dashboard", "tasks", "notes", "finance"];
+
+type MoreItem = NavItem & { hint: TranslationKey };
+
+const MORE_ITEMS: MoreItem[] = [
+  { key: "ai", label: "more.ai", hint: "more.aiHint", icon: Sparkles },
+  { key: "time", label: "more.time", hint: "more.timeHint", icon: Timer },
+  { key: "sheets", label: "more.budget", hint: "more.budgetHint", icon: Table2 },
+  { key: "ledger", label: "more.ledger", hint: "more.ledgerHint", icon: Users },
+  { key: "profile", label: "more.profile", hint: "more.profileHint", icon: UserRound },
+  { key: "settings", label: "more.settings", hint: "more.settingsHint", icon: Settings },
+];
+
+const THEME_NAMES: Record<ThemeMode, TranslationKey> = {
+  light: "theme.light",
+  dark: "theme.dark",
+  auto: "theme.auto",
+};
+
+export function AppShell({
+  lang, active, onNavigate, onBack, canBack, children, profileName, themeMode, onCycleThemeMode,
+}: PropsWithChildren<{
+  lang: Language;
+  active: NavKey;
+  onNavigate: (k: NavKey) => void;
+  onBack: () => void;
+  canBack: boolean;
+  profileName: string;
+  themeMode: ThemeMode;
+  onCycleThemeMode: () => void;
+}>) {
   const [moreOpen, setMoreOpen] = useState(false);
-  const tap = (k: NavKey) => { haptic(8); setMoreOpen(false); onNavigate(k); };
+  const tap = (key: NavKey) => {
+    haptic(8);
+    setMoreOpen(false);
+    onNavigate(key);
+  };
   const ThemeIcon = themeMode === "light" ? Sun : themeMode === "dark" ? Moon : Monitor;
-  const moreActive = ["sheets", "ai", "profile", "settings"].includes(active);
+  const moreActive = ["ai", "time", "sheets", "ledger", "profile", "settings"].includes(active);
+
+  const renderRailItem = (item: NavItem) => {
+    const Icon = item.icon;
+    const label = t(lang, item.label);
+    return (
+      <button
+        key={item.key}
+        className={`rail-item ${active === item.key ? "active" : ""}`}
+        onClick={() => tap(item.key)}
+        title={label}
+        aria-label={label}
+        aria-current={active === item.key ? "page" : undefined}
+      >
+        <span className="nav-icon-wrap"><Icon size={20} /></span>
+        <span className="rail-label">{label}</span>
+      </button>
+    );
+  };
+
   return (
     <div className="app-shell">
       <aside className="rail glass-panel">
-        <div className="brand-mark">AK</div>
-        <nav className="rail-nav">
-          {NAV.map((item) => {
-            const Icon = item.icon;
-            return (
-              <button key={item.key} className={`rail-item ${active === item.key ? "active" : ""}`} onClick={() => tap(item.key)} title={item.label} aria-label={item.label}>
-                <span className="nav-icon-wrap"><Icon size={20} /></span>
-                <span className="rail-label">{item.label}</span>
-              </button>
-            );
-          })}
+        <div className="brand-mark rail-brand" aria-hidden="true">AK</div>
+        <p className="rail-section">{t(lang, "nav.primary")}</p>
+        <nav className="rail-nav" aria-label={t(lang, "nav.primary")}>
+          {PRIMARY_NAV.map(renderRailItem)}
+        </nav>
+        <div className="rail-divider" />
+        <p className="rail-section">{t(lang, "nav.tools")}</p>
+        <nav className="rail-nav" aria-label={t(lang, "nav.tools")}>
+          {TOOL_NAV.map(renderRailItem)}
         </nav>
       </aside>
 
       <div className="shell-main">
         <header className="topbar glass-panel">
           <div className="topbar-left">
-            {canBack && <button className="pill ghost icon-pill" onClick={()=>{haptic(6); onBack();}} aria-label="Back"><ChevronLeft size={18}/></button>}
-            <div>
+            {canBack && (
+              <button
+                className="pill ghost icon-pill bump-3d"
+                onClick={() => { haptic(6); onBack(); }}
+                aria-label={t(lang, "common.back")}
+              >
+                <ChevronLeft size={18} />
+              </button>
+            )}
+            <div className="topbar-titles">
               <div className="topbar-title">AkiToolkit</div>
-              <div className="topbar-sub">Plan. Build. Grow.</div>
+              <div className="topbar-sub">{t(lang, "app.tagline")}</div>
             </div>
           </div>
           <div className="topbar-actions">
-            <button className="pill ghost icon-pill" onClick={onCycleThemeMode} title={`Theme: ${themeMode}`} aria-label={`Theme: ${themeMode}. Tap to change.`}>
+            <button
+              className="pill ghost icon-pill bump-3d"
+              onClick={onCycleThemeMode}
+              title={t(lang, "theme.cycleHint")}
+              aria-label={`${t(lang, "settings.theme")}: ${t(lang, THEME_NAMES[themeMode])}. ${t(lang, "theme.cycleHint")}`}
+            >
               <ThemeIcon size={18} />
             </button>
-            <button className="pill ghost command-pill" onClick={()=>tap("ai")} aria-label="Open AI">
+            <button
+              className="pill ghost command-pill bump-3d"
+              onClick={() => tap("ai")}
+              aria-label={t(lang, "nav.ai")}
+            >
               <Sparkles size={16} />
-              <span>Aki AI</span>
+              <span>{t(lang, "nav.ai")}</span>
             </button>
-            <button className="avatar-pill" onClick={()=>tap("profile")} aria-label="Profile">{profileName.slice(0,1).toUpperCase()}</button>
+            <button
+              className="avatar-pill bump-3d"
+              onClick={() => tap("profile")}
+              aria-label={t(lang, "nav.profile")}
+            >
+              {profileName.slice(0, 1).toUpperCase()}
+            </button>
           </div>
         </header>
         <main className="content-area">{children}</main>
       </div>
 
-      <button className="ai-orb glass-panel" aria-label="Open Aki AI" title="Aki AI" onClick={()=>tap("ai")}>
-        <Sparkles size={20} />
+      <button
+        className="ai-orb bump-3d"
+        aria-label={t(lang, "nav.ai")}
+        title={t(lang, "nav.ai")}
+        onClick={() => tap("ai")}
+      >
+        <Sparkles size={22} />
       </button>
 
-      <nav className="mobile-nav glass-panel" aria-label="Primary">
-        {NAV.filter((n) => ["dashboard", "tasks", "time", "notes", "finance"].includes(n.key)).map((item) => {
+      <nav className="mobile-nav glass-panel" aria-label={t(lang, "nav.primary")}>
+        {MOBILE_KEYS.map((key) => {
+          const item = ALL_NAV.find((entry) => entry.key === key);
+          if (!item) return null;
           const Icon = item.icon;
-          const isActive = active === item.key;
+          const label = t(lang, item.label);
           return (
-            <button key={item.key} className={`mobile-nav-item ${isActive ? "active" : ""}`} onClick={() => tap(item.key)}>
-              <span className="mobile-icon-bubble">{Icon && <Icon size={18} />}</span>
-              <span>{item.label}</span>
+            <button
+              key={item.key}
+              className={`mobile-nav-item bump-3d ${active === item.key ? "active" : ""}`}
+              onClick={() => tap(item.key)}
+              aria-label={label}
+              aria-current={active === item.key ? "page" : undefined}
+            >
+              <span className="mobile-icon-bubble"><Icon size={18} /></span>
+              <span>{label}</span>
             </button>
           );
         })}
-        <button className={`mobile-nav-item ${moreActive ? "active" : ""}`} onClick={() => { haptic(6); setMoreOpen(v => !v); }} aria-expanded={moreOpen} aria-label="More">
+        <button
+          className={`mobile-nav-item bump-3d ${moreActive ? "active" : ""}`}
+          onClick={() => { haptic(6); setMoreOpen((value) => !value); }}
+          aria-expanded={moreOpen}
+          aria-label={t(lang, "nav.more")}
+        >
           <span className="mobile-icon-bubble"><MoreHorizontal size={18} /></span>
-          <span>More</span>
+          <span>{t(lang, "nav.more")}</span>
         </button>
       </nav>
 
       {moreOpen && (
         <div className="more-overlay" onClick={() => setMoreOpen(false)}>
-          <div className="more-sheet glass-panel" onClick={e => e.stopPropagation()} role="dialog" aria-label="More options">
+          <div
+            className="more-sheet glass-panel"
+            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-label={t(lang, "more.title")}
+          >
             <div className="more-head">
               <div>
-                <strong>More</strong>
-                <p className="muted">Simple shortcuts</p>
+                <strong>{t(lang, "more.title")}</strong>
+                <p className="muted">{t(lang, "more.sub")}</p>
               </div>
-              <button className="pill ghost icon-pill" onClick={() => setMoreOpen(false)} aria-label="Close"><X size={18} /></button>
+              <button
+                className="pill ghost icon-pill bump-3d"
+                onClick={() => setMoreOpen(false)}
+                aria-label={t(lang, "common.close")}
+              >
+                <X size={18} />
+              </button>
             </div>
             <div className="more-grid">
-              {[
-                { key: "ai" as NavKey, label: "Aki AI", hint: "Assistant", icon: Sparkles },
-                { key: "sheets" as NavKey, label: "Budget sheet", hint: "Plan spending", icon: Table2 },
-                { key: "profile" as NavKey, label: "Profile", hint: "Your details", icon: UserRound },
-                { key: "settings" as NavKey, label: "Settings & theme", hint: "Light, dark, auto", icon: Settings },
-              ].map(item => {
+              {MORE_ITEMS.map((item) => {
                 const Icon = item.icon;
                 return (
-                  <button key={item.key} className="more-item" onClick={() => tap(item.key)}>
+                  <button key={item.key} className="more-item bump-3d" onClick={() => tap(item.key)}>
                     <span className="more-icon"><Icon size={20} /></span>
-                    <span><strong>{item.label}</strong><small>{item.hint}</small></span>
+                    <span>
+                      <strong>{t(lang, item.label)}</strong>
+                      <small>{t(lang, item.hint)}</small>
+                    </span>
                   </button>
                 );
               })}
