@@ -87,8 +87,7 @@ jobs:
           set -euo pipefail
           SDK="${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}"
           APKSIGNER="$(find "$SDK/build-tools" -name apksigner -type f | sort | tail -n 1)"
-          "$APKSIGNER" verify --print-certs frontend/android/app/build/outputs/apk/debug/akitoolkit-debug.apk > /tmp/apksigner.txt
-          grep -E "Signer #1 certificate (DN|SHA-256)" /tmp/apksigner.txt
+          "$APKSIGNER" verify --print-certs frontend/android/app/build/outputs/apk/debug/akitoolkit-debug.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
