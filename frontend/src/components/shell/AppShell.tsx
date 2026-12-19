@@ -64,6 +64,18 @@ export function AppShell({
   onCycleThemeMode: () => void;
 }>) {
   const [moreOpen, setMoreOpen] = useState(false);
+  const [eggCount, setEggCount] = useState(0);
+  const [eggMsg, setEggMsg] = useState("");
+  const onTitleTap = () => {
+    const n = eggCount + 1;
+    setEggCount(n);
+    if (n >= 5) {
+      setEggMsg(eggMsg ? "" : "Vanakkam Chennai! ✨ Singara style.");
+      setEggCount(0);
+      haptic(10);
+      window.setTimeout(() => setEggMsg(""), 2600);
+    }
+  };
   const tap = (key: NavKey) => {
     haptic(8);
     setMoreOpen(false);

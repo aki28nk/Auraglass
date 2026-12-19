@@ -6,6 +6,11 @@ export type ChangelogEntry = {
 /** Version history shown by the "What's new" click box. Newest first. */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.6.8",
+    notes:
+      "Tamil place themes refined with iconic-spot abstract art (Marina/Chennai, Kapaleeshwarar Mylapore, Brihadeeswarar Thanjavur, Kumbakonam kumbha, Palani hill, Trichy Rockfort, Chettinad mansion/Athangudi, Silambu, Kanjeevaram silk). Thanjavur Gold, Kumbakonam Yellow, Temple Gold now distinct accents. Menu bar restored to curvy pill with flowing gradient; more menu matches. Extra easter eggs.",
+  },
+  {
     version: "1.6.7",
     notes:
       "New logo mark (app icon + in-app). Animated splash launch art. Singara Chennai theme with day/night/AMOLED accents, iconic Chennai abstract background, and selection sparkle. Bottom menu uses a flowing gradient (circle UI removed) with motion setting. Avatar moved to its own page from Settings to simplify Profile.",

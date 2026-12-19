@@ -1,5 +1,5 @@
 {
-  "version": "1.6.7",
-  "notes": "New logo mark across app and Android icon. Splash launch art animated. Singara Chennai theme with night/AMOLED accents, iconic Chennai abstract background and selection sparkle. Menu bar now gradient-flow (circle UI removed) with motion setting. Avatar moved to its own settings page for simpler profile.",
+  "version": "1.6.8",
+  "notes": "Singara Chennai and Tamil place themes now show iconic spot abstract art (Chennai, Mylapore, Thanjavur Big Temple, Kumbakonam, Palani, Trichy Rockfort, Chettinad, Silambu, Silk). Temple/Kumbakonam/Thanjavur accents differentiated. Menu bar back to pill shape with flowing gradient; more menu matched. More easter eggs.",
   "url": "https://github.com/aki28nk/Auraglass/releases/latest/download/AkiToolkit.apk"
 }

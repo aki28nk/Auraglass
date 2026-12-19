@@ -65,59 +65,115 @@ function PlaceArt({ accent }: { accent: string }) {
         )}
         {accent === "mylapore" && (
           <g>
-            <circle cx="960" cy="260" r="140" fill="url(#pa-g1)" />
-            <path d="M960 120 L1015 240 L1140 240 L1040 315 L1075 430 L960 360 L845 430 L880 315 L780 240 L905 240 Z" fill="none" stroke="var(--accent)" strokeWidth="1" opacity="0.28" />
-            <path d="M150 620 C260 560 360 560 470 620 C580 680 680 680 790 620" {...common} />
+            {/* Kapaleeshwarar gopuram + temple tank */}
+            <path d="M820 560 L900 260 L980 560 Z" fill="url(#pa-g1)" stroke="var(--accent)" strokeWidth="1" opacity="0.55" />
+            <path d="M850 560 L900 340 L950 560" fill="none" stroke="var(--accent-2)" strokeWidth="1" opacity="0.35" />
+            <path d="M875 560 L900 420 L925 560" fill="none" stroke="var(--accent-3)" strokeWidth="1" opacity="0.3" />
+            <path d="M900 260 L900 235" stroke="var(--accent-2)" strokeWidth="1.5" opacity="0.5" />
+            <circle cx="900" cy="228" r="5" fill="var(--accent-2)" opacity="0.4" />
+            <path d="M120 620 L420 620 L390 700 L150 700 Z" fill="none" stroke="var(--accent)" strokeWidth="1" opacity="0.3" />
+            <path d="M150 660 L390 660" stroke="var(--accent-2)" strokeWidth="0.8" opacity="0.25" />
+            <path d="M135 640 C200 630 260 650 320 640 C360 634 380 644 405 640" {...common} opacity={0.25} />
           </g>
         )}
         {accent === "maravali" && (
           <g>
-            <path d="M200 700 C260 560 320 560 380 700" {...common} />
-            <path d="M320 700 C400 520 480 520 560 700" {...common} />
-            <path d="M480 700 C560 540 640 540 720 700" {...common} />
-            <path d="M640 700 C720 560 800 560 860 700" {...common} />
-            <ellipse cx="900" cy="260" rx="180" ry="120" fill="url(#pa-g1)" />
+            {/* Green fields / Marudham landscape */}
+            <path d="M0 640 C120 610 240 660 360 630 C480 600 600 660 720 630 C840 600 980 650 1200 620 L1200 800 L0 800 Z" fill="url(#pa-g1)" />
+            <path d="M80 700 C120 620 160 620 200 700" {...common} />
+            <path d="M170 700 C220 600 270 600 320 700" {...common} />
+            <path d="M290 700 C340 610 390 610 440 700" {...common} />
+            <path d="M860 520 C900 460 940 460 980 520 C960 520 920 540 900 560 C880 540 860 520 860 520 Z" fill="none" stroke="var(--accent)" strokeWidth="1" opacity="0.28" />
+            <path d="M900 560 L900 640" stroke="var(--accent)" strokeWidth="1" opacity="0.25" />
+            <circle cx="980" cy="220" r="60" fill="var(--accent-2)" opacity="0.08" />
           </g>
         )}
-        {(accent === "temple" || accent === "thanjavur" || accent === "kumbakonam") && (
+        {accent === "temple" && (
           <g>
-            <path d="M820 560 L940 260 L1060 560 Z" fill="url(#pa-g1)" stroke="var(--accent)" strokeWidth="1" opacity="0.5" />
-            <path d="M860 560 L940 340 L1020 560" fill="none" stroke="var(--accent-2)" strokeWidth="1" opacity="0.35" />
-            <path d="M900 560 L940 420 L980 560" fill="none" stroke="var(--accent-3)" strokeWidth="1" opacity="0.35" />
-            <path d="M760 560 L1120 560" {...common} />
-            <path d="M740 600 L1140 600" {...common} opacity={0.25} />
+            {/* Generic temple gopuram with mandapam */}
+            <path d="M760 560 L860 280 L960 560 Z" fill="url(#pa-g1)" stroke="var(--accent)" strokeWidth="1" opacity="0.5" />
+            <path d="M790 560 L860 360 L930 560" fill="none" stroke="var(--accent-2)" strokeWidth="1" opacity="0.35" />
+            {[0,1,2,3].map(i => <path key={i} d={`M${790+i*20} ${520-i*45} L${930-i*20} ${520-i*45}`} stroke="var(--accent)" strokeWidth="0.8" opacity="0.25" />)}
+            <path d="M960 560 L1040 430 L1120 560" fill="url(#pa-g1)" stroke="var(--accent)" strokeWidth="1" opacity="0.35" />
+            <path d="M700 560 L1160 560" {...common} />
+          </g>
+        )}
+        {accent === "thanjavur" && (
+          <g>
+            {/* Brihadeeswarar (Big Temple) vimana */}
+            <path d="M820 580 L900 220 L980 580 Z" fill="url(#pa-g1)" stroke="var(--accent)" strokeWidth="1.2" opacity="0.55" />
+            <path d="M845 580 L900 320 L955 580" fill="none" stroke="var(--accent-2)" strokeWidth="1" opacity="0.38" />
+            <path d="M870 580 L900 420 L930 580" fill="none" stroke="var(--accent-3)" strokeWidth="1" opacity="0.32" />
+            <path d="M885 250 L900 200 L915 250 Z" fill="none" stroke="var(--accent-2)" strokeWidth="1" opacity="0.45" />
+            <circle cx="900" cy="200" r="6" fill="var(--accent-2)" opacity="0.35" />
+            <path d="M760 580 L1040 580" {...common} />
+            <path d="M740 610 L1060 610" {...common} opacity={0.25} />
+            {/* Nandi hint */}
+            <ellipse cx="700" cy="600" rx="34" ry="16" fill="none" stroke="var(--accent)" strokeWidth="1" opacity="0.2" />
+            <path d="M672 592 L668 575 M686 588 L686 572" stroke="var(--accent)" strokeWidth="1" opacity="0.2" />
+          </g>
+        )}
+        {accent === "kumbakonam" && (
+          <g>
+            {/* Mahamaham tank / temple pot (kumbha) + gopuram */}
+            <path d="M960 560 L1030 340 L1100 560 Z" fill="url(#pa-g1)" stroke="var(--accent)" strokeWidth="1" opacity="0.45" />
+            <path d="M985 560 L1030 410 L1075 560" fill="none" stroke="var(--accent-2)" strokeWidth="0.9" opacity="0.3" />
+            {/* Kumbha pot */}
+            <path d="M740 560 C740 500 770 470 820 470 C870 470 900 500 900 560 C900 610 870 640 820 640 C770 640 740 610 740 560 Z" fill="url(#pa-g1)" stroke="var(--accent)" strokeWidth="1.2" opacity="0.45" />
+            <path d="M790 470 L790 445 L850 445 L850 470" fill="none" stroke="var(--accent-2)" strokeWidth="1" opacity="0.4" />
+            <path d="M805 445 C805 430 835 430 835 445" fill="none" stroke="var(--accent)" strokeWidth="1" opacity="0.35" />
+            {/* tank steps */}
+            <path d="M640 640 L700 600 L940 600 L1000 640" fill="none" stroke="var(--accent)" strokeWidth="0.9" opacity="0.25" />
           </g>
         )}
         {accent === "chettinad" && (
           <g>
-            {[0,1,2,3,4].map((i) => <rect key={i} x={700 + i*70} y={220 + (i%2)*30} width="46" height="46" rx="6" fill="none" stroke="var(--accent)" strokeWidth="1" opacity={0.28} transform={`rotate(${15+i*8} ${723+i*70} ${243+(i%2)*30})`} />)}
-            <path d="M100 640 L1100 640" {...common} opacity={0.2} />
-            <path d="M140 680 C300 640 420 700 600 660 C780 620 920 700 1080 660" {...common} />
+            {/* Athangudi tiles + Chettinad mansion arch */}
+            {[0,1,2,3,4,5].map((i) => <rect key={i} x={720 + (i%3)*80} y={220 + Math.floor(i/3)*80} width="56" height="56" rx="4" fill="none" stroke="var(--accent)" strokeWidth="1" opacity={0.26} transform={`rotate(${i%2?12:-8} ${748 + (i%3)*80} ${248 + Math.floor(i/3)*80})`} />)}
+            <path d="M180 640 L180 420 C180 340 260 300 340 300 C420 300 500 340 500 420 L500 640" fill="none" stroke="var(--accent)" strokeWidth="1.2" opacity="0.35" />
+            <path d="M220 640 L220 440 C220 370 280 340 340 340 C400 340 460 370 460 440 L460 640" fill="url(#pa-g1)" opacity="0.5" />
+            <path d="M100 640 L560 640" {...common} opacity={0.25} />
           </g>
         )}
         {accent === "silambu" && (
           <g>
-            <circle cx="920" cy="320" r="160" fill="none" stroke="var(--accent)" strokeWidth="1" opacity="0.18" />
+            {/* Silambu anklet rings + dance arc */}
+            <circle cx="920" cy="320" r="150" fill="none" stroke="var(--accent)" strokeWidth="1" opacity="0.18" />
             <circle cx="920" cy="320" r="110" fill="none" stroke="var(--accent-2)" strokeWidth="1" opacity="0.22" />
-            <circle cx="920" cy="320" r="60" fill="url(#pa-g1)" />
-            <path d="M860 320 C880 280 960 280 980 320 C960 360 880 360 860 320 Z" fill="none" stroke="var(--accent)" strokeWidth="1" opacity="0.3" />
+            <circle cx="920" cy="320" r="72" fill="none" stroke="var(--accent)" strokeWidth="1" opacity="0.18" />
+            <circle cx="920" cy="320" r="35" fill="url(#pa-g1)" />
+            {/* dancer abstract */}
+            <path d="M260 640 C280 560 300 520 340 500 C360 470 380 450 400 460 C430 430 460 440 450 480 C470 500 460 540 430 560 C420 590 400 620 380 640" fill="none" stroke="var(--accent)" strokeWidth="1.2" opacity="0.35" />
+            <path d="M340 500 C320 480 290 470 270 490" fill="none" stroke="var(--accent-2)" strokeWidth="1" opacity="0.3" />
+            <path d="M430 540 C470 530 500 550 520 580" fill="none" stroke="var(--accent-2)" strokeWidth="1" opacity="0.3" />
           </g>
         )}
         {accent === "palani" && (
           <g>
-            <path d="M0 620 L180 420 L360 560 L560 340 L760 520 L980 300 L1200 460 L1200 800 L0 800 Z" fill="url(#pa-g1)" />
-            <path d="M0 620 L180 420 L360 560 L560 340 L760 520 L980 300 L1200 460" fill="none" stroke="var(--accent)" strokeWidth="1.2" opacity="0.3" />
+            {/* Palani hill + steps + hill temple */}
+            <path d="M0 660 L200 460 L420 600 L620 360 L860 560 L1040 380 L1200 500 L1200 800 L0 800 Z" fill="url(#pa-g1)" />
+            <path d="M0 660 L200 460 L420 600 L620 360 L860 560 L1040 380 L1200 500" fill="none" stroke="var(--accent)" strokeWidth="1.2" opacity="0.32" />
+            {/* steps */}
+            {Array.from({length:8}).map((_,i)=> <path key={i} d={`M${560-i*10} ${520+i*22} L${680+i*10} ${520+i*22}`} stroke="var(--accent-2)" strokeWidth="0.9" opacity={0.22} />)}
+            <path d="M600 420 L620 360 L640 420 Z" fill="none" stroke="var(--accent-2)" strokeWidth="1" opacity="0.4" />
           </g>
         )}
         {accent === "trichy" && (
           <g>
-            <path d="M700 640 L760 520 L820 640 Z M820 640 L880 500 L940 640 Z M940 640 L1000 520 L1060 640 Z" fill="url(#pa-g1)" stroke="var(--accent)" strokeWidth="1" opacity="0.45" />
-            <path d="M0 680 C200 650 380 700 600 660 C820 620 1000 700 1200 660" {...common} />
+            {/* Rockfort temple on rock + Kaveri river */}
+            <path d="M760 660 L860 420 L980 660 Z" fill="url(#pa-g1)" stroke="var(--accent)" strokeWidth="1.1" opacity="0.5" />
+            <path d="M830 660 L870 520 L910 660" fill="none" stroke="var(--accent-2)" strokeWidth="1" opacity="0.35" />
+            <path d="M850 520 L870 470 L890 520 Z" fill="none" stroke="var(--accent-2)" strokeWidth="1" opacity="0.4" />
+            <path d="M700 660 L1040 660" {...common} />
+            <path d="M0 700 C180 670 340 730 520 700 C700 670 860 730 1040 700 C1120 688 1160 700 1200 695" {...common} opacity={0.35} />
+            <path d="M0 740 C200 715 360 760 560 735 C760 710 920 755 1200 730" {...common} opacity={0.2} />
           </g>
         )}
         {accent === "tamilsilk" && (
           <g>
-            {[0,1,2,3,4,5,6].map((i) => <path key={i} d={`M${100+i*150} 120 C${160+i*150} 260 ${40+i*150} 420 ${120+i*150} 700`} fill="none" stroke="var(--accent)" strokeWidth="1" opacity={0.16 + (i%3)*0.04} />)}
+            {/* Kanjeevaram silk border motifs */}
+            {[0,1,2,3,4,5,6,7].map((i) => <path key={i} d={`M${80+i*140} 120 C${140+i*140} 260 ${20+i*140} 420 ${100+i*140} 700`} fill="none" stroke="var(--accent)" strokeWidth="1" opacity={0.14 + (i%3)*0.04} />)}
+            {[0,1,2,3,4,5,6,7,8,9].map((i) => <path key={`z${i}`} d={`M${60+i*110} 700 L${115+i*110} 660 L${170+i*110} 700 Z`} fill="none" stroke="var(--accent-2)" strokeWidth="0.9" opacity="0.22" />)}
             <path d="M0 700 C300 660 600 740 900 680 C1000 660 1100 700 1200 690" fill="url(#pa-g1)" opacity="0.8" />
           </g>
         )}
