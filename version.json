@@ -1,5 +1,5 @@
 {
-  "version": "1.6.3",
-  "notes": "Visual refresh: cleaner home/menu with realistic 3D pop edges, pure-black AMOLED mode, minimalist abstract background, and a working fixed timer ring. Added Humation avatar style in Profile, plus glass clarity + blur control bars in Settings. APK is now named AkiToolkit.apk.",
+  "version": "1.6.4",
+  "notes": "Uses the official Humantion (humation) avatar project packages, adds Tamil-culture accent themes (Mylapore Orange, Maravali Green, Temple Gold, Chettinad Red, Tamilsilk), and includes i18n labels for the avatar studio.",
   "url": "https://github.com/aki28nk/Auraglass/releases/latest/download/AkiToolkit.apk"
 }

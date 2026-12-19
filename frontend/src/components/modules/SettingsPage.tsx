@@ -17,13 +17,18 @@ const THEME_KEYS: Record<ThemeMode, TranslationKey> = {
   amoled: "theme.amoled",
   auto: "theme.auto",
 };
-const ACCENT_KEYS: AccentKey[] = ["lilac", "rose", "mint", "amber", "ocean"];
+const ACCENT_KEYS: AccentKey[] = ["lilac", "rose", "mint", "amber", "ocean", "mylapore", "maravali", "temple", "chettinad", "tamilsilk"];
 const ACCENT_NAMES: Record<AccentKey, TranslationKey> = {
   lilac: "accent.lilac",
   rose: "accent.rose",
   mint: "accent.mint",
   amber: "accent.amber",
   ocean: "accent.ocean",
+  mylapore: "accent.mylapore",
+  maravali: "accent.maravali",
+  temple: "accent.temple",
+  chettinad: "accent.chettinad",
+  tamilsilk: "accent.tamilsilk",
 };
 
 type CheckState = "idle" | "checking" | "uptodate" | "available" | "error";

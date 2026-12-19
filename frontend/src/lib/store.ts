@@ -5,7 +5,7 @@ export type { Language };
 export type NavKey = "dashboard" | "tasks" | "time" | "notes" | "sheets" | "finance" | "ledger" | "ai" | "profile" | "settings";
 export type ThemePreset = "frosted-light" | "translucent-dark" | "amoled-glass" | "coloros-pastel";
 export type ThemeMode = "light" | "dark" | "amoled" | "auto";
-export type AccentKey = "lilac" | "rose" | "mint" | "amber" | "ocean";
+export type AccentKey = "lilac" | "rose" | "mint" | "amber" | "ocean" | "mylapore" | "maravali" | "temple" | "chettinad" | "tamilsilk";
 
 export type AvatarGender = "neutral" | "feminine" | "masculine";
 export type AvatarFace = "oval" | "round" | "square" | "heart";
@@ -67,7 +67,7 @@ const KEY = "akitoolkit_state_v1";
 const LEGACY_KEY = "auraglass_state_v1";
 const uid = () => Math.random().toString(36).slice(2,10);
 
-export const APP_VERSION = "1.6.3";
+export const APP_VERSION = "1.6.4";
 
 export const ACCENTS: Record<AccentKey, { accent: string; accent2: string; accent3: string }> = {
   lilac: { accent: "#83519c", accent2: "#cf7f74", accent3: "#b795cf" },
@@ -75,6 +75,12 @@ export const ACCENTS: Record<AccentKey, { accent: string; accent2: string; accen
   mint: { accent: "#247f68", accent2: "#5eb596", accent3: "#9bd9c3" },
   amber: { accent: "#a56412", accent2: "#d69b43", accent3: "#edcb8f" },
   ocean: { accent: "#315fb5", accent2: "#5e97da", accent3: "#9fc2ef" },
+  // Tamil-culture inspired accents.
+  mylapore: { accent: "#e8590c", accent2: "#f76707", accent3: "#ffa94d" },
+  maravali: { accent: "#2b8a3e", accent2: "#3cb371", accent3: "#69db7c" },
+  temple: { accent: "#b8860b", accent2: "#d4a017", accent3: "#f2c14e" },
+  chettinad: { accent: "#a61e1e", accent2: "#c92a2a", accent3: "#ff8787" },
+  tamilsilk: { accent: "#8b6f47", accent2: "#b08968", accent3: "#f0dcc4" },
 };
 
 /** Brighter accent ramp used by the pure-black AMOLED theme (violet / pink / blue). */
@@ -84,6 +90,12 @@ export const AMOLED_ACCENTS: Record<AccentKey, { accent: string; accent2: string
   mint: { accent: "#6ee7c1", accent2: "#7cc9ff", accent3: "#c39bff" },
   amber: { accent: "#ffc56b", accent2: "#ff9ad5", accent3: "#8fb8ff" },
   ocean: { accent: "#7fb5ff", accent2: "#c59bff", accent3: "#ff9ad5" },
+  // Brighter variants for the pure-black AMOLED theme.
+  mylapore: { accent: "#ff922b", accent2: "#ff7b39", accent3: "#ffc078" },
+  maravali: { accent: "#69db7c", accent2: "#51cf66", accent3: "#8ce99a" },
+  temple: { accent: "#ffd43b", accent2: "#f2c14e", accent3: "#ffe066" },
+  chettinad: { accent: "#ff8787", accent2: "#ff6b6b", accent3: "#ffa8a8" },
+  tamilsilk: { accent: "#e9c8a9", accent2: "#f0dcc4", accent3: "#fff3e0" },
 };
 
 export const AVATAR_GENDERS: AvatarGender[] = ["neutral", "feminine", "masculine"];
