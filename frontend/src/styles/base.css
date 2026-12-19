@@ -30,9 +30,15 @@ input::placeholder, textarea::placeholder { color: color-mix(in oklab, var(--tex
   overflow-x: hidden;
   color: var(--text);
   background:
-    radial-gradient(900px 700px at 8% 0%, color-mix(in oklab, var(--accent) 20%, transparent), transparent 62%),
-    radial-gradient(800px 600px at 92% 12%, color-mix(in oklab, var(--accent-2) 20%, transparent), transparent 62%),
-    linear-gradient(170deg, var(--bg), var(--bg-2));
+    radial-gradient(900px 560px at 12% -8%, color-mix(in oklab, var(--accent) 14%, transparent), transparent 68%),
+    radial-gradient(700px 460px at 88% 8%, color-mix(in oklab, var(--accent-2) 12%, transparent), transparent 70%),
+    linear-gradient(180deg, var(--bg), var(--bg-2));
+}
+.theme-root.theme-amoled-glass {
+  background:
+    radial-gradient(520px 320px at 18% -4%, color-mix(in oklab, var(--accent) 10%, transparent), transparent 72%),
+    radial-gradient(420px 280px at 82% 10%, color-mix(in oklab, var(--accent-2) 8%, transparent), transparent 74%),
+    linear-gradient(180deg, #000000, #050505 55%, #000000);
 }
 .liquid-bg {
   position: fixed;
@@ -44,30 +50,33 @@ input::placeholder, textarea::placeholder { color: color-mix(in oklab, var(--tex
 }
 .liquid-blob {
   position: absolute;
-  width: 68vmax;
-  height: 68vmax;
   border-radius: 50%;
   opacity: var(--liquid-opacity, 0.5);
   will-change: transform;
   transform: translate3d(0, 0, 0);
   backface-visibility: hidden;
+  filter: blur(2px);
 }
 .blob-1 {
-  top: -28vmax; left: -20vmax;
-  background: radial-gradient(circle at 38% 38%, color-mix(in oklab, var(--accent) 62%, transparent) 0%, color-mix(in oklab, var(--accent) 26%, transparent) 36%, transparent 68%);
-  animation: liquidDriftA 26s ease-in-out infinite alternate;
+  width: 54vmax; height: 54vmax;
+  top: -18vmax; left: -10vmax;
+  background: radial-gradient(circle at 38% 38%, color-mix(in oklab, var(--accent) 46%, transparent) 0%, color-mix(in oklab, var(--accent) 16%, transparent) 40%, transparent 72%);
+  animation: liquidDriftA 28s ease-in-out infinite alternate;
 }
 .blob-2 {
-  bottom: -34vmax; right: -22vmax;
-  background: radial-gradient(circle at 42% 42%, color-mix(in oklab, var(--accent-2) 58%, transparent) 0%, color-mix(in oklab, var(--accent-2) 22%, transparent) 36%, transparent 68%);
-  animation: liquidDriftB 32s ease-in-out infinite alternate;
+  width: 44vmax; height: 44vmax;
+  bottom: -16vmax; right: -8vmax;
+  background: radial-gradient(circle at 42% 42%, color-mix(in oklab, var(--accent-2) 42%, transparent) 0%, color-mix(in oklab, var(--accent-2) 14%, transparent) 42%, transparent 74%);
+  animation: liquidDriftB 34s ease-in-out infinite alternate;
 }
 .blob-3 {
-  top: 18%; right: 6%;
-  width: 46vmax; height: 46vmax;
-  background: radial-gradient(circle at 40% 40%, color-mix(in oklab, var(--accent-3) 52%, transparent) 0%, color-mix(in oklab, var(--accent-3) 18%, transparent) 38%, transparent 68%);
-  animation: liquidDriftC 22s ease-in-out infinite alternate;
+  top: 22%; right: 10%;
+  width: 28vmax; height: 28vmax;
+  background: radial-gradient(circle at 40% 40%, color-mix(in oklab, var(--accent-3) 34%, transparent) 0%, color-mix(in oklab, var(--accent-3) 10%, transparent) 42%, transparent 74%);
+  animation: liquidDriftC 24s ease-in-out infinite alternate;
 }
+.theme-amoled-glass .liquid-blob { filter: blur(18px); opacity: 0.16; }
+.theme-amoled-glass .blob-3 { opacity: 0.1; }
 @keyframes liquidDriftA {
   0% { transform: translate3d(0, 0, 0) scale(1); }
   50% { transform: translate3d(9vw, 7vh, 0) scale(1.08); }
@@ -86,11 +95,26 @@ input::placeholder, textarea::placeholder { color: color-mix(in oklab, var(--tex
 
 /* ---------- Glass surfaces ---------- */
 .glass-panel {
-  background: linear-gradient(180deg, color-mix(in oklab, var(--glass-fill-strong) 45%, var(--glass-fill)), var(--glass-fill));
+  background:
+    linear-gradient(180deg, color-mix(in oklab, white 10%, transparent), transparent 38%),
+    linear-gradient(180deg, color-mix(in oklab, var(--glass-fill-strong) 45%, var(--glass-fill)), var(--glass-fill));
   backdrop-filter: blur(var(--blur-glass)) saturate(var(--glass-sat));
   -webkit-backdrop-filter: blur(var(--blur-glass)) saturate(var(--glass-sat));
   border: 1px solid var(--glass-border);
-  box-shadow: var(--shadow-glass), inset 0 1px 0 var(--glass-border-inner);
+  box-shadow:
+    var(--shadow-glass),
+    inset 0 1px 0 var(--glass-border-inner),
+    inset 0 -1px 0 color-mix(in oklab, var(--text) 6%, transparent);
+}
+.theme-amoled-glass .glass-panel {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.06), transparent 28%),
+    linear-gradient(180deg, color-mix(in oklab, var(--glass-fill-strong) 55%, var(--glass-fill)), var(--glass-fill));
+  box-shadow:
+    var(--shadow-glass),
+    inset 0 1px 0 rgba(255,255,255,0.14),
+    inset 0 0 0 1px rgba(255,255,255,0.03),
+    inset 0 -18px 30px rgba(0,0,0,0.22);
 }
 .glass-card {
   position: relative;
@@ -609,6 +633,79 @@ select.input-glass { appearance: auto; }
 .timer-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 14px; }
 .timer-digits { font-size: 56px; line-height: 1; }
 
+
+/* ---------- Pomodoro / Timer ---------- */
+.pomodoro-card { overflow: hidden; }
+.pomodoro-stage {
+  display: grid; place-items: center; padding: 10px 0 6px;
+}
+.pomo-ring-wrap {
+  position: relative; width: min(280px, 72vw); aspect-ratio: 1 / 1;
+  display: grid; place-items: center;
+}
+.pomo-glow {
+  position: absolute; inset: 14%; border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, color-mix(in oklab, var(--accent-2) 34%, transparent), color-mix(in oklab, var(--accent) 18%, transparent) 45%, transparent 72%);
+  filter: blur(10px); opacity: .9; pointer-events: none;
+  transition: opacity .3s ease, transform .3s ease;
+}
+.pomodoro-stage.is-running .pomo-glow { opacity: 1; transform: scale(1.04); animation: glowBreath 3.2s ease-in-out infinite alternate; }
+.pomodoro-stage.is-done .pomo-glow { background: radial-gradient(circle at 40% 35%, color-mix(in oklab, #7df0c6 40%, transparent), transparent 70%); }
+.pomo-svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 10px 24px color-mix(in oklab, var(--accent) 22%, transparent)); }
+.pomo-track { fill: none; stroke: color-mix(in oklab, var(--text-muted) 18%, transparent); stroke-width: 10; }
+.pomo-tick { fill: none; stroke: color-mix(in oklab, var(--glass-border) 70%, transparent); stroke-width: 1; stroke-dasharray: 2 10; opacity: .7; }
+.pomo-progress {
+  fill: none; stroke-width: 10; stroke-linecap: round;
+  transition: stroke-dashoffset .45s linear, stroke .2s ease;
+  filter: drop-shadow(0 0 8px color-mix(in oklab, var(--accent) 45%, transparent));
+}
+.pomo-stop-a { stop-color: var(--accent-2); }
+.pomo-stop-b { stop-color: var(--accent); }
+.pomo-stop-c { stop-color: var(--accent-3); }
+.pomo-center {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 6px; text-align: center; padding: 20px;
+}
+.pomo-status {
+  font-size: 10px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--text-muted);
+}
+.pomo-time {
+  font-size: clamp(40px, 8vw, 58px); line-height: 1; font-weight: 800; letter-spacing: -0.04em;
+  color: var(--text); text-shadow: 0 6px 24px color-mix(in oklab, var(--accent) 18%, transparent);
+}
+.pomo-label { font-size: 13px; color: var(--text-muted); font-weight: 600; max-width: 14ch; line-height: 1.3; }
+.pomo-controls { justify-content: center; margin-top: 6px; }
+.pomo-main-btn { min-width: 150px; }
+.pomo-live {
+  color: color-mix(in oklab, var(--accent) 70%, var(--text));
+  border-color: color-mix(in oklab, var(--accent) 28%, var(--glass-border));
+  background: color-mix(in oklab, var(--accent) 10%, var(--glass-fill-strong));
+}
+.pomo-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pomo-mode {
+  display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+  padding: 12px 14px; border-radius: 18px; border: 1px solid var(--glass-border);
+  background: color-mix(in oklab, var(--glass-fill-strong) 72%, transparent);
+  color: var(--text);
+  box-shadow: inset 0 1px 0 var(--glass-border-inner);
+  transition: transform .18s var(--ease-bump), box-shadow .2s ease, border-color .16s ease, background .16s ease;
+}
+.pomo-mode:hover { box-shadow: 0 10px 22px var(--glow-accent-soft), inset 0 1px 0 var(--glass-border-inner); }
+.pomo-mode.active {
+  border-color: color-mix(in oklab, var(--accent) 38%, var(--glass-border));
+  background: linear-gradient(180deg, color-mix(in oklab, var(--accent) 14%, var(--glass-fill-strong)), color-mix(in oklab, var(--glass-fill-strong) 86%, transparent));
+  box-shadow: 0 8px 20px var(--glow-accent-soft), 0 0 0 1px color-mix(in oklab, var(--accent) 18%, transparent), inset 0 1px 0 var(--glass-border-inner);
+}
+.pomo-mode-dot {
+  width: 10px; height: 10px; border-radius: 999px; flex: 0 0 auto;
+  background: color-mix(in oklab, var(--text-muted) 30%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.3);
+}
+.pomo-mode.active .pomo-mode-dot { background: linear-gradient(180deg, var(--accent-2), var(--accent)); box-shadow: 0 0 10px var(--glow-accent); }
+.pomo-mode-text strong { display: block; font-size: 13px; line-height: 1.2; }
+.pomo-mode-text small { display: block; font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+.pomo-hint { margin: 14px 2px 0; font-size: 12px; line-height: 1.55; }
 /* Blue transparency level bar */
 .transparency-field { gap: 9px; }
 .transparency-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }

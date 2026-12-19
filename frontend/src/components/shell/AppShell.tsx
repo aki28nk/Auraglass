@@ -3,10 +3,11 @@ import {
   LayoutDashboard, CheckSquare, Timer, NotebookPen, Table2, Wallet, Settings,
   Sparkles, UserRound, ChevronLeft, MoreHorizontal, X, Sun, Moon, Monitor, Users,
 } from "lucide-react";
-import type { AvatarConfig, NavKey, ThemeMode, Language } from "../../lib/store";
+import type { AvatarConfig, HumationConfig, NavKey, ThemeMode, Language } from "../../lib/store";
 import { haptic } from "../../lib/store";
 import { t, type TranslationKey } from "../../lib/i18n";
 import { DoodleAvatar } from "../ui/DoodleAvatar";
+import { HumationAvatar } from "../ui/HumationAvatar";
 import "./shell.css";
 
 type NavItem = { key: NavKey; label: TranslationKey; icon: typeof LayoutDashboard };
@@ -44,11 +45,12 @@ const MORE_ITEMS: MoreItem[] = [
 const THEME_NAMES: Record<ThemeMode, TranslationKey> = {
   light: "theme.light",
   dark: "theme.dark",
+  amoled: "theme.amoled",
   auto: "theme.auto",
 };
 
 export function AppShell({
-  lang, active, onNavigate, onBack, canBack, children, profileName, profileAvatar, themeMode, onCycleThemeMode,
+  lang, active, onNavigate, onBack, canBack, children, profileName, profileAvatar, profileHumation, themeMode, onCycleThemeMode,
 }: PropsWithChildren<{
   lang: Language;
   active: NavKey;
@@ -57,6 +59,7 @@ export function AppShell({
   canBack: boolean;
   profileName: string;
   profileAvatar?: AvatarConfig;
+  profileHumation?: HumationConfig;
   themeMode: ThemeMode;
   onCycleThemeMode: () => void;
 }>) {
@@ -142,7 +145,7 @@ export function AppShell({
               aria-label={`${t(lang, "nav.profile")}: ${profileName}`}
               title={profileName}
             >
-              <DoodleAvatar avatar={profileAvatar} size={34} />
+              {profileHumation?.active ? <HumationAvatar config={profileHumation} size={34} /> : <DoodleAvatar avatar={profileAvatar} size={34} />}
             </button>
           </div>
         </header>

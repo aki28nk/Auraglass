@@ -86,26 +86,27 @@
   --liquid-opacity: 0.36;
 }
 
+/* Pure-black AMOLED theme: minimal, high-contrast, soft neon edge glow. */
 .theme-amoled-glass {
-  --bg: #08070a;
-  --bg-2: #100d14;
-  --text: #fffafd;
-  --text-muted: #d0c6d8;
-  --accent: #d9bce8;
-  --accent-2: #f1bda9;
-  --accent-3: #5a4868;
-  --glass-fill-base: rgba(30, 27, 34, 0.7);
-  --glass-fill-strong-base: rgba(39, 34, 45, 0.92);
-  --glass-border: rgba(222, 198, 235, 0.2);
-  --glass-border-inner: rgba(255, 255, 255, 0.1);
-  --shadow-glass: 0 12px 34px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(200, 170, 220, 0.07);
-  --shadow-float: 0 20px 50px rgba(0, 0, 0, 0.6);
-  --income: #63d3a7;
-  --expense: #f393a3;
-  --danger: #f393a3;
-  --success: #63d3a7;
-  --warn: #f0b869;
-  --liquid-opacity: 0.32;
+  --bg: #000000;
+  --bg-2: #050505;
+  --text: #f5f3f8;
+  --text-muted: #a8a2b3;
+  --accent: #c7a6ff;
+  --accent-2: #ff9ad5;
+  --accent-3: #7fd0ff;
+  --glass-fill-base: rgba(18, 18, 22, 0.58);
+  --glass-fill-strong-base: rgba(28, 28, 34, 0.84);
+  --glass-border: rgba(255, 255, 255, 0.10);
+  --glass-border-inner: rgba(255, 255, 255, 0.14);
+  --shadow-glass: 0 18px 44px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.04), 0 0 28px color-mix(in oklab, var(--accent) 10%, transparent);
+  --shadow-float: 0 26px 64px rgba(0, 0, 0, 0.88), 0 0 36px color-mix(in oklab, var(--accent) 16%, transparent);
+  --income: #7df0c6;
+  --expense: #ff9bb8;
+  --danger: #ff8fae;
+  --success: #7df0c6;
+  --warn: #ffd08a;
+  --liquid-opacity: 0.14;
 }
 
 .theme-coloros-pastel {

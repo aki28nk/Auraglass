@@ -59,6 +59,12 @@ importers:
       '@capacitor/haptics':
         specifier: ^6.0.3
         version: 6.0.3(@capacitor/core@6.2.4)
+      '@humation/assets-humation-1':
+        specifier: 1.0.3
+        version: 1.0.3
+      '@humation/react':
+        specifier: 1.0.3
+        version: 1.0.3(react@18.3.1)
       lucide-react:
         specifier: ^0.460.0
         version: 0.460.0(react@18.3.1)
@@ -525,6 +531,20 @@ packages:
 
   '@fastify/websocket@11.3.8':
     resolution: {integrity: sha512-S4FhzLUOl0RNz0/sk93TP1DX4vhObG4y9nG3RzTH2O/iyrVhJm1uSxvYbpj8EGI1pCfFOz0BUOBR9I1aOwqy3g==}
+
+  '@humation/assets-humation-1@1.0.3':
+    resolution: {integrity: sha512-wZrNdi6/T/mwjStq6tRxxF9JJ713yc5W+edesHqLnOXcwZ2ffumoKkzqjRv1qW+MUPvTwdkxkyG3sbgaqFXMuw==}
+    engines: {node: '>=18.0.0'}
+
+  '@humation/core@1.0.3':
+    resolution: {integrity: sha512-m161o5C1/aVNN1gtgt8txTHOkbHBy0FZM8kAmkG9uTSM7+Ub1a1m99slAsE5y83pOLPkRIeV1ecgxzBFfZf3bQ==}
+    engines: {node: '>=18.0.0'}
+
+  '@humation/react@1.0.3':
+    resolution: {integrity: sha512-SxNU5dMuPhb+vYKitWbqjjjXDyWv7W/4iazdiKUXRm86O3bR1oG4y6Wxw4QgAWE78ew1Kw3I/bLQcUUizlhz+A==}
+    engines: {node: '>=18.0.0'}
+    peerDependencies:
+      react: ^18.0.0 || ^19.0.0
 
   '@ionic/cli-framework-output@2.2.8':
     resolution: {integrity: sha512-TshtaFQsovB4NWRBydbNFawql6yul7d5bMiW1WYYf17hd99V6xdDdk3vtF51bw6sLkxON3bDQpWsnUc9/hVo3g==}
@@ -1815,6 +1835,17 @@ snapshots:
     transitivePeerDependencies:
       - bufferutil
       - utf-8-validate
+
+  '@humation/assets-humation-1@1.0.3':
+    dependencies:
+      '@humation/core': 1.0.3
+
+  '@humation/core@1.0.3': {}
+
+  '@humation/react@1.0.3(react@18.3.1)':
+    dependencies:
+      '@humation/core': 1.0.3
+      react: 18.3.1
 
   '@ionic/cli-framework-output@2.2.8':
     dependencies:

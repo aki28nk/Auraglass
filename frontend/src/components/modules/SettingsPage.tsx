@@ -10,10 +10,11 @@ import { checkForUpdate, getInstallPermission, isNativeApp, openInstallSettings,
 import { useUpdateInstaller } from "../../lib/useUpdateInstaller";
 import { UpdateInstallStatus } from "../ui/UpdateInstallStatus";
 
-const THEME_MODES: ThemeMode[] = ["light", "dark", "auto"];
+const THEME_MODES: ThemeMode[] = ["light", "dark", "amoled", "auto"];
 const THEME_KEYS: Record<ThemeMode, TranslationKey> = {
   light: "theme.light",
   dark: "theme.dark",
+  amoled: "theme.amoled",
   auto: "theme.auto",
 };
 const ACCENT_KEYS: AccentKey[] = ["lilac", "rose", "mint", "amber", "ocean"];
@@ -28,13 +29,14 @@ const ACCENT_NAMES: Record<AccentKey, TranslationKey> = {
 type CheckState = "idle" | "checking" | "uptodate" | "available" | "error";
 
 export function SettingsPage({
-  state, onThemeModeChange, onLanguageChange, onAccentChange, onTransparencyChange, onUpdateProfile, onNavigate,
+  state, onThemeModeChange, onLanguageChange, onAccentChange, onTransparencyChange, onGlassBlurChange, onUpdateProfile, onNavigate,
 }: {
   state: AppState;
   onThemeModeChange: (m: ThemeMode) => void;
   onLanguageChange: (lang: AppState["language"]) => void;
   onAccentChange: (accent: AccentKey) => void;
   onTransparencyChange: (value: number) => void;
+  onGlassBlurChange: (value: number) => void;
   onUpdateProfile: (p: { name?: string; focus?: string; currency?: "INR" | "USD" }) => void;
   onNavigate: (k: NavKey) => void;
 }) {
@@ -162,10 +164,44 @@ export function SettingsPage({
                 <span>{t(lang, "settings.transparencySolid")}</span>
                 <span>{t(lang, "settings.transparencyClear")}</span>
               </div>
+            </div>
+
+            <div className="field transparency-field">
+              <div className="transparency-head">
+                <span>{t(lang, "settings.blur")}</span>
+                <span className="transparency-value mono blur-value">{state.glassBlur}%</span>
+              </div>
+              <input
+                type="range"
+                className="transparency-slider blur-slider"
+                min={0}
+                max={100}
+                step={1}
+                value={state.glassBlur}
+                aria-label={t(lang, "settings.blur")}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={state.glassBlur}
+                aria-valuetext={`${state.glassBlur}%`}
+                onChange={(e) => onGlassBlurChange(Number(e.target.value))}
+                onPointerUp={() => haptic(6)}
+                onKeyUp={() => haptic(5)}
+              />
+              <div className="transparency-scale" aria-hidden="true">
+                <span>{t(lang, "settings.blurSharp")}</span>
+                <span>{t(lang, "settings.blurSoft")}</span>
+              </div>
               <div className="transparency-preview" aria-hidden="true">
                 <span className="tp-orb tp-orb-a" />
                 <span className="tp-orb tp-orb-b" />
-                <span className="tp-pane glass-panel">
+                <span
+                  className="tp-pane glass-panel"
+                  style={{
+                    background: `linear-gradient(180deg, color-mix(in oklab, var(--glass-fill-strong) ${Math.max(18, 100 - state.transparency * 0.66).toFixed(0)}%, transparent), color-mix(in oklab, var(--glass-fill) ${Math.max(16, 100 - state.transparency * 0.78).toFixed(0)}%, transparent))`,
+                    backdropFilter: `blur(${(state.glassBlur * 0.32).toFixed(1)}px) saturate(${(118 + state.glassBlur * 0.34).toFixed(0)}%)`,
+                    WebkitBackdropFilter: `blur(${(state.glassBlur * 0.32).toFixed(1)}px) saturate(${(118 + state.glassBlur * 0.34).toFixed(0)}%)`,
+                  }}
+                >
                   <Sparkles size={14} /> {t(lang, "settings.transparencyPreview")}
                 </span>
               </div>

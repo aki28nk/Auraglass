@@ -17,10 +17,11 @@ const ACCENT_NAMES: Record<AccentKey, TranslationKey> = {
   amber: "accent.amber",
   ocean: "accent.ocean",
 };
-const THEME_MODES: ThemeMode[] = ["light", "dark", "auto"];
+const THEME_MODES: ThemeMode[] = ["light", "dark", "amoled", "auto"];
 const THEME_NAMES: Record<ThemeMode, TranslationKey> = {
   light: "theme.light",
   dark: "theme.dark",
+  amoled: "theme.amoled",
   auto: "theme.auto",
 };
 

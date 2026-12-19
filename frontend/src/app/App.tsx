@@ -157,13 +157,17 @@ export default function App() {
     setThemeMode: (themeMode: ThemeMode) => setState((s) => ({ ...s, themeMode })),
     cycleThemeMode: () => {
       haptic(6);
-      setState((s) => ({ ...s, themeMode: s.themeMode === "light" ? "dark" : s.themeMode === "dark" ? "auto" : "light" }));
+      setState((s) => ({ ...s, themeMode: s.themeMode === "light" ? "dark" : s.themeMode === "dark" ? "amoled" : s.themeMode === "amoled" ? "auto" : "light" }));
     },
     setLanguage: (language: AppState["language"]) => setState((s) => ({ ...s, language })),
     setAccent: (accent: AccentKey) => setState((s) => ({ ...s, accent })),
     setTransparency: (transparency: number) => setState((s) => ({
       ...s,
       transparency: Math.max(0, Math.min(100, Number.isFinite(transparency) ? Math.round(transparency) : s.transparency)),
+    })),
+    setGlassBlur: (glassBlur: number) => setState((s) => ({
+      ...s,
+      glassBlur: Math.max(0, Math.min(100, Number.isFinite(glassBlur) ? Math.round(glassBlur) : s.glassBlur)),
     })),
     completeOnboarding: (name: string, currency: "INR" | "USD", focus: string) =>
       setState((s) => ({
@@ -319,7 +323,7 @@ export default function App() {
     [state.themeMode, state.theme, systemDark],
   );
   const themeClass = `theme-root theme-${resolvedTheme}`;
-  const themeStyle = accentVars(state.accent, state.transparency);
+  const themeStyle = accentVars(state.accent, state.transparency, state.glassBlur, resolvedTheme);
 
   if (!state.profile) {
     return (
@@ -382,6 +386,7 @@ export default function App() {
             onLanguageChange={api.setLanguage}
             onAccentChange={api.setAccent}
             onTransparencyChange={api.setTransparency}
+            onGlassBlurChange={api.setGlassBlur}
             onUpdateProfile={api.updateProfile}
             onNavigate={navigate}
           />
@@ -432,6 +437,7 @@ export default function App() {
         canBack={history.length > 0}
         profileName={state.profile.name}
         profileAvatar={state.profile.avatar}
+        profileHumation={state.profile.humation}
         themeMode={state.themeMode}
         onCycleThemeMode={api.cycleThemeMode}
       >

@@ -42,7 +42,7 @@ const AppUpdater = registerPlugin<AppUpdaterPlugin>("AppUpdater");
 
 /** Always points at the newest published APK attached to the latest GitHub Release. */
 export const FALLBACK_UPDATE_URL =
-  "https://github.com/aki28nk/Auraglass/releases/latest/download/akitoolkit-debug.apk";
+  "https://github.com/aki28nk/Auraglass/releases/latest/download/AkiToolkit.apk";
 export const RELEASES_PAGE_URL = "https://github.com/aki28nk/Auraglass/releases/latest";
 
 const VERSION_URLS = [

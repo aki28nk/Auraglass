@@ -4,7 +4,7 @@ export type { Language };
 
 export type NavKey = "dashboard" | "tasks" | "time" | "notes" | "sheets" | "finance" | "ledger" | "ai" | "profile" | "settings";
 export type ThemePreset = "frosted-light" | "translucent-dark" | "amoled-glass" | "coloros-pastel";
-export type ThemeMode = "light" | "dark" | "auto";
+export type ThemeMode = "light" | "dark" | "amoled" | "auto";
 export type AccentKey = "lilac" | "rose" | "mint" | "amber" | "ocean";
 
 export type AvatarGender = "neutral" | "feminine" | "masculine";
@@ -21,7 +21,16 @@ export type AvatarConfig = {
   skin: string;
   hairColor: string;
 };
-export type Profile = { name: string; currency: "INR" | "USD"; focus: string; role: string; bio: string; avatar: AvatarConfig; };
+export type HumationSelections = { head: string; body: string; bottom: string; item: string; glasses: string };
+export type HumationColors = { stroke: string; hair: string; skin: string; clothes: string; bottom: string };
+export type HumationConfig = {
+  active: boolean;
+  seed: string;
+  selections: HumationSelections;
+  colors: HumationColors;
+  background: string;
+};
+export type Profile = { name: string; currency: "INR" | "USD"; focus: string; role: string; bio: string; avatar: AvatarConfig; humation?: HumationConfig; };
 export type Task = { id: string; title: string; due: string; tag: string; priority: "Low"|"Medium"|"High"; done: boolean; createdAt: string; };
 export type Tx = { id: string; title: string; type: "income"|"expense"; account: string; category: string; amount: number; date: string; };
 export type TodoItem = { id: string; text: string; done: boolean; };
@@ -38,6 +47,7 @@ export type AppState = {
   themeMode: ThemeMode;
   accent: AccentKey;
   transparency: number;
+  glassBlur: number;
   language: Language;
   introSeen: boolean;
   tasks: Task[];
@@ -57,7 +67,7 @@ const KEY = "akitoolkit_state_v1";
 const LEGACY_KEY = "auraglass_state_v1";
 const uid = () => Math.random().toString(36).slice(2,10);
 
-export const APP_VERSION = "1.6.2";
+export const APP_VERSION = "1.6.3";
 
 export const ACCENTS: Record<AccentKey, { accent: string; accent2: string; accent3: string }> = {
   lilac: { accent: "#83519c", accent2: "#cf7f74", accent3: "#b795cf" },
@@ -65,6 +75,15 @@ export const ACCENTS: Record<AccentKey, { accent: string; accent2: string; accen
   mint: { accent: "#247f68", accent2: "#5eb596", accent3: "#9bd9c3" },
   amber: { accent: "#a56412", accent2: "#d69b43", accent3: "#edcb8f" },
   ocean: { accent: "#315fb5", accent2: "#5e97da", accent3: "#9fc2ef" },
+};
+
+/** Brighter accent ramp used by the pure-black AMOLED theme (violet / pink / blue). */
+export const AMOLED_ACCENTS: Record<AccentKey, { accent: string; accent2: string; accent3: string }> = {
+  lilac: { accent: "#b497ff", accent2: "#ff9ad5", accent3: "#6cc8ff" },
+  rose: { accent: "#ff8fc0", accent2: "#ffb39a", accent3: "#a99bff" },
+  mint: { accent: "#6ee7c1", accent2: "#7cc9ff", accent3: "#c39bff" },
+  amber: { accent: "#ffc56b", accent2: "#ff9ad5", accent3: "#8fb8ff" },
+  ocean: { accent: "#7fb5ff", accent2: "#c59bff", accent3: "#ff9ad5" },
 };
 
 export const AVATAR_GENDERS: AvatarGender[] = ["neutral", "feminine", "masculine"];
@@ -85,6 +104,40 @@ export const DEFAULT_AVATAR: AvatarConfig = {
   hairColor: AVATAR_HAIR_COLORS[0],
 };
 
+export const DEFAULT_HUMATION: HumationConfig = {
+  active: false,
+  seed: "aki",
+  selections: { head: "fluffy-bob", body: "cropped-shirt", bottom: "wide-pants", item: "none", glasses: "none" },
+  colors: { stroke: "#221b2e", hair: "#3a2a56", skin: "#f2c9a8", clothes: "#8b6fd6", bottom: "#2f2942" },
+  background: "transparent",
+};
+
+export function normalizeHumation(input: unknown): HumationConfig {
+  const raw = (input && typeof input === "object" ? input : {}) as Partial<HumationConfig>;
+  const sel = (raw.selections && typeof raw.selections === "object" ? raw.selections : {}) as Partial<HumationSelections>;
+  const col = (raw.colors && typeof raw.colors === "object" ? raw.colors : {}) as Partial<HumationColors>;
+  const str = (value: unknown, fallback: string) => (typeof value === "string" && value.trim() ? value.trim() : fallback);
+  return {
+    active: !!raw.active,
+    seed: str(raw.seed, DEFAULT_HUMATION.seed).slice(0, 48),
+    selections: {
+      head: str(sel.head, DEFAULT_HUMATION.selections.head),
+      body: str(sel.body, DEFAULT_HUMATION.selections.body),
+      bottom: str(sel.bottom, DEFAULT_HUMATION.selections.bottom),
+      item: str(sel.item, DEFAULT_HUMATION.selections.item),
+      glasses: str(sel.glasses, DEFAULT_HUMATION.selections.glasses),
+    },
+    colors: {
+      stroke: str(col.stroke, DEFAULT_HUMATION.colors.stroke),
+      hair: str(col.hair, DEFAULT_HUMATION.colors.hair),
+      skin: str(col.skin, DEFAULT_HUMATION.colors.skin),
+      clothes: str(col.clothes, DEFAULT_HUMATION.colors.clothes),
+      bottom: str(col.bottom, DEFAULT_HUMATION.colors.bottom),
+    },
+    background: str(raw.background, DEFAULT_HUMATION.background),
+  };
+}
+
 export function normalizeAvatar(input: unknown): AvatarConfig {
   const raw = (input && typeof input === "object" ? input : {}) as Partial<AvatarConfig>;
   return {
@@ -98,15 +151,22 @@ export function normalizeAvatar(input: unknown): AvatarConfig {
   };
 }
 
-export function accentVars(key: AccentKey, transparency = 16): CSSProperties {
-  const a = ACCENTS[key] || ACCENTS.lilac;
+export function accentVars(key: AccentKey, transparency = 16, blur = 50, theme?: ThemePreset): CSSProperties {
+  const pal = theme === "amoled-glass" ? AMOLED_ACCENTS : ACCENTS;
+  const a = pal[key] || pal.lilac;
   const clear = Math.max(0, Math.min(100, Number.isFinite(transparency) ? transparency : 16));
+  const soft = Math.max(0, Math.min(100, Number.isFinite(blur) ? blur : 50));
+  const blurPx = Math.round(soft * 0.32 * 10) / 10;
   return {
     "--accent": a.accent,
     "--accent-2": a.accent2,
     "--accent-3": a.accent3,
-    "--glass-keep": `${(100 - clear * 0.45).toFixed(1)}%`,
-    "--glass-keep-strong": `${(100 - clear * 0.38).toFixed(1)}%`,
+    // 0 = solid glass, 100 = very clear see-through panes.
+    "--glass-keep": `${(100 - clear * 0.78).toFixed(1)}%`,
+    "--glass-keep-strong": `${(100 - clear * 0.66).toFixed(1)}%`,
+    // 0 = crisp (no blur), 100 = heavy frosted blur (32px).
+    "--blur-glass": `${blurPx}px`,
+    "--glass-sat": `${(118 + soft * 0.34).toFixed(0)}%`,
   } as CSSProperties;
 }
 
@@ -115,7 +175,8 @@ export const defaultState = (): AppState => ({
   theme: "frosted-light",
   themeMode: "auto",
   accent: "lilac",
-  transparency: 16,
+  transparency: 22,
+  glassBlur: 50,
   language: "en",
   introSeen: false,
   tasks: [],
@@ -147,6 +208,10 @@ export function loadState(): AppState {
       : "time.session";
     const rawTransparency = Number((parsed as Partial<AppState>).transparency);
     const transparency = Number.isFinite(rawTransparency) ? Math.max(0, Math.min(100, rawTransparency)) : base.transparency;
+    const rawBlur = Number((parsed as Partial<AppState>).glassBlur);
+    const glassBlur = Number.isFinite(rawBlur) ? Math.max(0, Math.min(100, rawBlur)) : base.glassBlur;
+    const rawThemeMode = parsed.themeMode as ThemeMode;
+    const themeMode: ThemeMode = ["light", "dark", "amoled", "auto"].includes(rawThemeMode) ? rawThemeMode : "auto";
     return {
       ...base,
       ...parsed,
@@ -157,9 +222,11 @@ export function loadState(): AppState {
         role: (parsed.profile as any).role || "",
         bio: (parsed.profile as any).bio || "",
         avatar: normalizeAvatar((parsed.profile as any).avatar),
+        humation: normalizeHumation((parsed.profile as any).humation),
       } : null,
       accent: (parsed.accent as AccentKey) || "lilac",
       transparency,
+      glassBlur,
       language: (parsed.language as Language) || "en",
       introSeen: parsed.profile ? (parsed.introSeen ?? true) : false,
       timer: { running: false, secondsLeft: Math.min(timerLeft, timerTotal), totalSeconds: timerTotal, label: timerLabel },
@@ -170,7 +237,7 @@ export function loadState(): AppState {
       ledger: (parsed.ledger || []).map((l:any)=> ({ note:"", status:"awaiting", createdAt: new Date().toISOString(), ...l })),
       memories: (parsed.memories || []).map((m:any)=> ({ createdAt: new Date().toISOString(), ...m })),
       sheetRows: parsed.sheetRows || [],
-      themeMode: (parsed.themeMode as ThemeMode) || "auto",
+      themeMode,
       selectedDay: parsed.selectedDay || new Date().getDate(),
       dismissedUpdate: parsed.dismissedUpdate || "",
     };
@@ -228,10 +295,9 @@ export function haptic(ms=10) {
 }
 
 export function resolveTheme(mode: ThemeMode, preset: ThemePreset, prefersDark = !!window.matchMedia?.("(prefers-color-scheme: dark)").matches): ThemePreset {
-  if (mode !== "auto") {
-    if (mode === "dark") return preset === "amoled-glass" ? "amoled-glass" : "translucent-dark";
-    return preset === "translucent-dark" || preset === "amoled-glass" ? "frosted-light" : preset;
-  }
+  if (mode === "amoled") return "amoled-glass";
+  if (mode === "dark") return preset === "amoled-glass" ? "amoled-glass" : "translucent-dark";
+  if (mode === "light") return preset === "translucent-dark" || preset === "amoled-glass" ? "frosted-light" : preset;
   if (prefersDark) return preset === "amoled-glass" ? "amoled-glass" : "translucent-dark";
   return preset === "translucent-dark" || preset === "amoled-glass" ? "frosted-light" : preset;
 }

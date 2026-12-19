@@ -1,6 +1,6 @@
 # Building an APK (AkiToolkit)
 
-Current release: **v1.6.2** (`versionCode 8`, `versionName "1.6.2"`).
+Current release: **v1.6.3** (`versionCode 9`, `versionName "1.6.3"`).
 
 This environment can build the **web app**, but it does **not** have Android build tools installed (`java/gradle/android sdk` missing), so a local APK build cannot be completed here directly.
 
@@ -11,7 +11,7 @@ A workflow is included:
 Steps:
 1. Push this repo to GitHub (branch `main` or run manually via Actions).
 2. Open **Actions → Android Debug APK → Run workflow**.
-3. Download the `akitoolkit-debug-apk` artifact (`akitoolkit-v1.6.2-debug.apk`) or the GitHub Release asset (`akitoolkit-debug.apk` on release `v1.6.2`).
+3. Download the `akitoolkit-debug-apk` artifact (`AkiToolkit-v1.6.3.apk`) or the GitHub Release asset (`AkiToolkit.apk` on release `v1.6.3`).
 
 ## In-app updates
 The app checks `version.json` in the repository root on launch, when it returns to the foreground, and when it comes back online (raw GitHub, then jsDelivr fallback).
@@ -21,7 +21,7 @@ When `version.json` contains a higher version than the installed app, an “Upda
 2. It downloads the APK from GitHub Releases in the background (with progress) and verifies that the file is a real `com.akitoolkit.app` APK.
 3. It hands the APK to Android's system package installer through `FileProvider`, so you just tap **Update / Install**.
 The APK to download is:
-`https://github.com/aki28nk/Auraglass/releases/latest/download/akitoolkit-debug.apk`.
+`https://github.com/aki28nk/Auraglass/releases/latest/download/AkiToolkit.apk`.
 
 On a plain web build the button falls back to opening the download URL in the browser.
 
@@ -41,7 +41,7 @@ To publish a newer release later:
 2. Bump `versionCode` / `versionName` in `frontend/android/app/build.gradle` (`versionCode` must increase by at least 1).
 3. Bump the root and frontend `package.json` versions.
 4. Update `version.json` (`version` and `notes`; keep `url` as the `releases/latest/download/akitoolkit-debug.apk` link).
-5. Push to `main`. The workflow builds the APK, signs it with the stable key, creates release `v<versionName>` and publishes `akitoolkit-debug.apk`; installed apps then auto-detect the new version.
+5. Push to `main`. The workflow builds the APK, signs it with the stable key, creates release `v<versionName>` and publishes `AkiToolkit.apk` (and a legacy `akitoolkit-debug.apk` copy); installed apps then auto-detect the new version.
 6. Update from the in-app “Update now” popup or **Settings → App Updates**.
 
 ## Option B: Build locally on a machine with Android Studio/SDK

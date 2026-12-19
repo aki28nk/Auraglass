@@ -1,5 +1,5 @@
 {
-  "version": "1.6.2",
-  "notes": "In-app updater: AkiToolkit now downloads the update itself and hands it straight to Android's package installer, with download progress and automatic resume after you grant install permission. Fixed the \"package conflicts\" error when updating: every build is now signed with one stable AkiToolkit release key instead of a fresh debug key per build. Includes everything from v1.6.0 and v1.6.1.",
-  "url": "https://github.com/aki28nk/Auraglass/releases/latest/download/akitoolkit-debug.apk"
+  "version": "1.6.3",
+  "notes": "Visual refresh: cleaner home/menu with realistic 3D pop edges, pure-black AMOLED mode, minimalist abstract background, and a working fixed timer ring. Added Humation avatar style in Profile, plus glass clarity + blur control bars in Settings. APK is now named AkiToolkit.apk.",
+  "url": "https://github.com/aki28nk/Auraglass/releases/latest/download/AkiToolkit.apk"
 }
