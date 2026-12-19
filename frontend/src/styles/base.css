@@ -710,7 +710,27 @@ select.input-glass { appearance: auto; }
   color: color-mix(in oklab, var(--accent) 60%, var(--text));
 }
 .update-notes p { margin: 0; color: var(--text); white-space: pre-line; }
-.update-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+.update-close:disabled { opacity: .45; cursor: not-allowed; }
+.update-status { display: flex; flex-direction: column; gap: 10px; margin: 0 0 16px; }
+.update-status .notice { margin: 0; align-items: flex-start; }
+.update-notice strong { display: block; margin-bottom: 3px; font-size: 13px; }
+.update-notice p { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--text-muted); font-weight: 400; }
+.update-status-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.update-progress {
+  padding: 12px 14px; border-radius: 16px;
+  background: color-mix(in oklab, var(--accent) 8%, var(--glass-fill-strong));
+  border: 1px solid color-mix(in oklab, var(--accent) 22%, var(--glass-border));
+}
+.update-progress-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; }
+.update-progress-top .with-icon { color: color-mix(in oklab, var(--accent) 62%, var(--text)); }
+.update-progress-track { margin: 9px 0 0; height: 9px; }
+.update-progress-size { margin-top: 7px; }
+.update-busy { display: inline-flex; align-items: center; gap: 7px; margin-left: auto; font-size: 13px; color: var(--text-muted); }
+.update-perm { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.update-perm-ok { font-size: 13px; font-weight: 600; color: color-mix(in oklab, var(--ok, #2bb673) 65%, var(--text)); }
+.update-perm-off { font-size: 13px; font-weight: 600; color: color-mix(in oklab, var(--warn) 70%, var(--text)); }
+.update-perm-btn { padding: 5px 11px; font-size: 12px; }
+.update-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; align-items: center; }
 @keyframes popIn {
   from { opacity: 0; transform: translate3d(0, 18px, 0) scale(.94); }
   to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }

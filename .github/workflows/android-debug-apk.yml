@@ -66,6 +66,8 @@ jobs:
           fi
           npx cap sync android
 
+      # Signed with the committed stable keystore (frontend/android/keystore/akitoolkit-release.p12)
+      # so every release is accepted as an in-app update over the previous install.
       - name: Build debug APK
         working-directory: frontend/android
         run: chmod +x ./gradlew && ./gradlew assembleDebug
@@ -78,6 +80,15 @@ jobs:
           cp "$OUT/app-debug.apk" "$OUT/akitoolkit-v${VERSION_NAME}-debug.apk"
           cp "$OUT/app-debug.apk" "$OUT/akitoolkit-debug.apk"
           echo "APK version: ${VERSION_NAME}"
+
+      - name: Verify APK signing certificate
+        working-directory: .
+        run: |
+          set -euo pipefail
+          SDK="${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}"
+          APKSIGNER="$(find "$SDK/build-tools" -name apksigner -type f | sort | tail -n 1)"
+          "$APKSIGNER" verify --print-certs frontend/android/app/build/outputs/apk/debug/akitoolkit-debug.apk > /tmp/apksigner.txt
+          grep -E "Signer #1 certificate (DN|SHA-256)" /tmp/apksigner.txt
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4

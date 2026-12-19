@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { RefreshCw, CheckCircle2, Download, Sparkles } from "lucide-react";
 import { GlassCard } from "../ui/GlassCard";
 import {
@@ -6,7 +6,9 @@ import {
   type AccentKey, type AppState, type NavKey, type ThemeMode,
 } from "../../lib/store";
 import { LANGUAGES, t, type TranslationKey } from "../../lib/i18n";
-import { checkForUpdate, openExternal, type UpdateInfo } from "../../lib/update";
+import { checkForUpdate, getInstallPermission, isNativeApp, openInstallSettings, type UpdateInfo } from "../../lib/update";
+import { useUpdateInstaller } from "../../lib/useUpdateInstaller";
+import { UpdateInstallStatus } from "../ui/UpdateInstallStatus";
 
 const THEME_MODES: ThemeMode[] = ["light", "dark", "auto"];
 const THEME_KEYS: Record<ThemeMode, TranslationKey> = {
@@ -40,6 +42,28 @@ export function SettingsPage({
   const p = state.profile!;
   const [check, setCheck] = useState<CheckState>("idle");
   const [latest, setLatest] = useState<UpdateInfo | null>(null);
+  const install = useUpdateInstaller();
+  const native = isNativeApp();
+  const [installAllowed, setInstallAllowed] = useState(false);
+
+  // Keep the "Install permission" row in sync when returning from Android settings.
+  useEffect(() => {
+    if (!native) return;
+    let alive = true;
+    const refresh = () => {
+      getInstallPermission().then((p) => {
+        if (alive) setInstallAllowed(p === "granted");
+      });
+    };
+    refresh();
+    document.addEventListener("visibilitychange", refresh);
+    window.addEventListener("focus", refresh);
+    return () => {
+      alive = false;
+      document.removeEventListener("visibilitychange", refresh);
+      window.removeEventListener("focus", refresh);
+    };
+  }, [native]);
 
   const runUpdateCheck = async () => {
     haptic(6);
@@ -226,6 +250,29 @@ export function SettingsPage({
               <span>{t(lang, "settings.currentVersion")}</span>
               <span className="mono">v{APP_VERSION}</span>
             </div>
+            {native && (
+              <div className="setting-row">
+                <span>{t(lang, "settings.installPermission")}</span>
+                <span className="update-perm">
+                  {installAllowed ? (
+                    <span className="with-icon update-perm-ok">
+                      <CheckCircle2 size={14} /> {t(lang, "settings.installPermissionOn")}
+                    </span>
+                  ) : (
+                    <>
+                      <span className="update-perm-off">{t(lang, "settings.installPermissionOff")}</span>
+                      <button
+                        type="button"
+                        className="pill ghost update-perm-btn"
+                        onClick={() => { haptic(6); void openInstallSettings(); }}
+                      >
+                        {t(lang, "settings.allow")}
+                      </button>
+                    </>
+                  )}
+                </span>
+              </div>
+            )}
             {check === "available" && latest && (
               <div className="notice update-available" role="status">
                 <Sparkles size={16} />
@@ -243,23 +290,24 @@ export function SettingsPage({
                 <span>{t(lang, "settings.checkError")}</span>
               </div>
             )}
+            <UpdateInstallStatus lang={lang} install={install} url={latest?.url} />
             <div className="timer-actions">
               <button
                 className="pill primary pressable with-icon"
                 type="button"
-                disabled={check === "checking"}
+                disabled={check === "checking" || install.busy}
                 onClick={runUpdateCheck}
               >
                 <RefreshCw size={15} className={check === "checking" ? "spin" : ""} />
                 {check === "checking" ? t(lang, "settings.checking") : t(lang, "settings.checkUpdates")}
               </button>
-              {check === "available" && latest && (
+              {check === "available" && latest && install.phase !== "downloading" && install.phase !== "installer" && (
                 <button
                   className="pill ghost with-icon"
                   type="button"
-                  onClick={() => { haptic(10); openExternal(latest.url || ""); }}
+                  onClick={() => { haptic(10); void install.start(latest.url || "", latest.version); }}
                 >
-                  <Download size={15} /> {t(lang, "update.now")}
+                  <Download size={15} /> {install.phase === "error" || install.phase === "permission" ? t(lang, "update.retry") : t(lang, "update.now")}
                 </button>
               )}
             </div>

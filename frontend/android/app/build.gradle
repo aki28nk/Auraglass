@@ -7,8 +7,8 @@ android {
         applicationId "com.akitoolkit.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 7
-        versionName "1.6.1"
+        versionCode 8
+        versionName "1.6.2"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -16,10 +16,27 @@ android {
             ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        // Stable signing key shared by every CI/local build. Android only installs an
+        // update over an existing app when both APKs are signed with the SAME key, so
+        // do not replace or regenerate this file without uninstalling the old app.
+        // This key is for personal sideloading; use a private keystore for Play Store.
+        release {
+            storeFile file("../keystore/akitoolkit-release.p12")
+            storeType "PKCS12"
+            storePassword "AkiToolkit2026!"
+            keyAlias "akitoolkit"
+            keyPassword "AkiToolkit2026!"
+        }
+    }
     buildTypes {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            signingConfig signingConfigs.release
+        }
+        debug {
+            signingConfig signingConfigs.release
         }
     }
 }

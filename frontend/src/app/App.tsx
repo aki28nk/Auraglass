@@ -18,7 +18,7 @@ import {
   type AppState, type NavKey, type Task, type Tx, type Note, type TodoItem, type Bill, type LedgerEntry,
   type AccentKey, type ThemeMode,
 } from "../lib/store";
-import { checkForUpdate, openExternal, type UpdateInfo } from "../lib/update";
+import { checkForUpdate, type UpdateInfo } from "../lib/update";
 
 type NewTx = Omit<Tx, "id" | "date"> & { date?: string };
 type NewNoteTag = Note["tag"];
@@ -420,13 +420,6 @@ export default function App() {
     if (updateInfo) setState((s) => ({ ...s, dismissedUpdate: updateInfo.version }));
     setUpdateInfo(null);
   };
-  const applyUpdate = () => {
-    if (!updateInfo) return;
-    haptic(10);
-    const target = updateInfo.url || "";
-    setUpdateInfo(null);
-    openExternal(target);
-  };
 
   return (
     <div className={themeClass} style={themeStyle}>
@@ -452,7 +445,6 @@ export default function App() {
           current={APP_VERSION}
           info={updateInfo}
           onLater={closeUpdate}
-          onUpdate={applyUpdate}
         />
       )}
     </div>
