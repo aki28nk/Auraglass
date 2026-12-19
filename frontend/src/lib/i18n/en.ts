@@ -69,6 +69,7 @@ const en = {
   "accent.thanjavur": "Thanjavur Gold",
   "accent.silambu": "Silambu Red",
   "accent.trichy": "Trichy Blue",
+  "accent.chennai": "Chennai Marina",
 
   "dash.eyebrow": "Your week",
   "dash.hello": "Hello, {name}",
@@ -394,6 +395,7 @@ const en = {
   "onboard.theme": "Theme",
   "onboard.accentLabel": "Accent",
   "onboard.finish": "Enter my workspace",
+  "onboard.avatar": "Make your avatar",
   "onboard.note": "No fake demo records — you'll start fresh. • v{version}",
 
   "update.title": "Update available",

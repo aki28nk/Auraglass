@@ -23,10 +23,101 @@ import { checkForUpdate, type UpdateInfo } from "../lib/update";
 type NewTx = Omit<Tx, "id" | "date"> & { date?: string };
 type NewNoteTag = Note["tag"];
 
-function LiquidBackground() {
+function PlaceArt({ accent }: { accent: string }) {
+  // Abstract art motifs inspired by Tamil Nadu places / theme names.
+  const common = { fill: "none", stroke: "currentColor", strokeWidth: 1.2, opacity: 0.55 };
+  return (
+    <div className="place-art" aria-hidden="true" style={{ color: "var(--accent)" }}>
+      <svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="pa-g1" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.22" />
+            <stop offset="100%" stopColor="var(--accent-2)" stopOpacity="0.06" />
+          </linearGradient>
+        </defs>
+        {accent === "chennai" && (
+          <g>
+            <path d="M0 560 C180 520 320 600 520 560 C720 520 860 600 1200 540 L1200 800 L0 800 Z" fill="url(#pa-g1)" />
+            <path d="M0 620 C200 590 340 650 560 620 C780 590 940 660 1200 610" {...common} />
+            <path d="M0 680 C220 650 360 700 580 670 C800 640 960 700 1200 660" {...common} opacity={0.35} />
+            <circle cx="980" cy="220" r="70" fill="var(--accent-2)" opacity="0.10" />
+            <path d="M880 320 L980 180 L1080 320 Z" fill="none" stroke="var(--accent-2)" strokeWidth="1" opacity="0.25" />
+          </g>
+        )}
+        {accent === "mylapore" && (
+          <g>
+            <circle cx="960" cy="260" r="140" fill="url(#pa-g1)" />
+            <path d="M960 120 L1015 240 L1140 240 L1040 315 L1075 430 L960 360 L845 430 L880 315 L780 240 L905 240 Z" fill="none" stroke="var(--accent)" strokeWidth="1" opacity="0.28" />
+            <path d="M150 620 C260 560 360 560 470 620 C580 680 680 680 790 620" {...common} />
+          </g>
+        )}
+        {accent === "maravali" && (
+          <g>
+            <path d="M200 700 C260 560 320 560 380 700" {...common} />
+            <path d="M320 700 C400 520 480 520 560 700" {...common} />
+            <path d="M480 700 C560 540 640 540 720 700" {...common} />
+            <path d="M640 700 C720 560 800 560 860 700" {...common} />
+            <ellipse cx="900" cy="260" rx="180" ry="120" fill="url(#pa-g1)" />
+          </g>
+        )}
+        {(accent === "temple" || accent === "thanjavur" || accent === "kumbakonam") && (
+          <g>
+            <path d="M820 560 L940 260 L1060 560 Z" fill="url(#pa-g1)" stroke="var(--accent)" strokeWidth="1" opacity="0.5" />
+            <path d="M860 560 L940 340 L1020 560" fill="none" stroke="var(--accent-2)" strokeWidth="1" opacity="0.35" />
+            <path d="M900 560 L940 420 L980 560" fill="none" stroke="var(--accent-3)" strokeWidth="1" opacity="0.35" />
+            <path d="M760 560 L1120 560" {...common} />
+            <path d="M740 600 L1140 600" {...common} opacity={0.25} />
+          </g>
+        )}
+        {accent === "chettinad" && (
+          <g>
+            {[0,1,2,3,4].map((i) => <rect key={i} x={700 + i*70} y={220 + (i%2)*30} width="46" height="46" rx="6" fill="none" stroke="var(--accent)" strokeWidth="1" opacity={0.28} transform={`rotate(${15+i*8} ${723+i*70} ${243+(i%2)*30})`} />)}
+            <path d="M100 640 L1100 640" {...common} opacity={0.2} />
+            <path d="M140 680 C300 640 420 700 600 660 C780 620 920 700 1080 660" {...common} />
+          </g>
+        )}
+        {accent === "silambu" && (
+          <g>
+            <circle cx="920" cy="320" r="160" fill="none" stroke="var(--accent)" strokeWidth="1" opacity="0.18" />
+            <circle cx="920" cy="320" r="110" fill="none" stroke="var(--accent-2)" strokeWidth="1" opacity="0.22" />
+            <circle cx="920" cy="320" r="60" fill="url(#pa-g1)" />
+            <path d="M860 320 C880 280 960 280 980 320 C960 360 880 360 860 320 Z" fill="none" stroke="var(--accent)" strokeWidth="1" opacity="0.3" />
+          </g>
+        )}
+        {accent === "palani" && (
+          <g>
+            <path d="M0 620 L180 420 L360 560 L560 340 L760 520 L980 300 L1200 460 L1200 800 L0 800 Z" fill="url(#pa-g1)" />
+            <path d="M0 620 L180 420 L360 560 L560 340 L760 520 L980 300 L1200 460" fill="none" stroke="var(--accent)" strokeWidth="1.2" opacity="0.3" />
+          </g>
+        )}
+        {accent === "trichy" && (
+          <g>
+            <path d="M700 640 L760 520 L820 640 Z M820 640 L880 500 L940 640 Z M940 640 L1000 520 L1060 640 Z" fill="url(#pa-g1)" stroke="var(--accent)" strokeWidth="1" opacity="0.45" />
+            <path d="M0 680 C200 650 380 700 600 660 C820 620 1000 700 1200 660" {...common} />
+          </g>
+        )}
+        {accent === "tamilsilk" && (
+          <g>
+            {[0,1,2,3,4,5,6].map((i) => <path key={i} d={`M${100+i*150} 120 C${160+i*150} 260 ${40+i*150} 420 ${120+i*150} 700`} fill="none" stroke="var(--accent)" strokeWidth="1" opacity={0.16 + (i%3)*0.04} />)}
+            <path d="M0 700 C300 660 600 740 900 680 C1000 660 1100 700 1200 690" fill="url(#pa-g1)" opacity="0.8" />
+          </g>
+        )}
+        {["lilac","rose","mint","amber","ocean"].includes(accent) && (
+          <g>
+            <circle cx="980" cy="260" r="180" fill="url(#pa-g1)" />
+            <circle cx="220" cy="620" r="140" fill="url(#pa-g1)" opacity="0.6" />
+          </g>
+        )}
+      </svg>
+    </div>
+  );
+}
+
+function LiquidBackground({ accent }: { accent: string }) {
   return (
     <div className="liquid-bg" aria-hidden="true">
       <span className="moving-gradient" />
+      <PlaceArt accent={accent} />
       <span className="liquid-blob blob-1" />
       <span className="liquid-blob blob-2" />
       <span className="liquid-blob blob-3" />
@@ -40,6 +131,8 @@ export default function App() {
   const [history, setHistory] = useState<NavKey[]>([]);
   const [systemDark, setSystemDark] = useState(() => !!window.matchMedia?.("(prefers-color-scheme: dark)").matches);
   const [updateInfo, setUpdateInfo] = useState<UpdateInfo | null>(null);
+  const [showSplash, setShowSplash] = useState(true);
+  useEffect(() => { const t = window.setTimeout(() => setShowSplash(false), 1400); return () => window.clearTimeout(t); }, []);
 
   // Debounced persistence keeps typing and navigation smooth.
   useEffect(() => {
@@ -329,7 +422,7 @@ export default function App() {
   if (!state.profile) {
     return (
       <div className={themeClass} style={themeStyle}>
-        <LiquidBackground />
+        <LiquidBackground accent={state.accent} />
         <OnboardingPage
           lang={state.language}
           themeMode={state.themeMode}
@@ -429,7 +522,14 @@ export default function App() {
 
   return (
     <div className={themeClass} style={themeStyle}>
-      <LiquidBackground />
+      <LiquidBackground accent={state.accent} />
+      <div className={`splash-screen ${showSplash ? "" : "hide"}`} aria-hidden={!showSplash}>
+        <div className="splash-inner">
+          <div className="splash-logo">AK</div>
+          <h1 className="splash-title">AkiToolkit</h1>
+          <p className="splash-sub">Your calm space to get things done.</p>
+        </div>
+      </div>
       <AppShell
         lang={state.language}
         active={active}
@@ -437,7 +537,6 @@ export default function App() {
         onBack={goBack}
         canBack={history.length > 0}
         profileName={state.profile.name}
-        profileAvatar={state.profile.avatar}
         profileHumation={state.profile.humation}
         themeMode={state.themeMode}
         onCycleThemeMode={api.cycleThemeMode}

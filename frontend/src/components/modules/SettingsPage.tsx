@@ -18,7 +18,7 @@ const THEME_KEYS: Record<ThemeMode, TranslationKey> = {
   amoled: "theme.amoled",
   auto: "theme.auto",
 };
-const ACCENT_KEYS: AccentKey[] = ["lilac", "rose", "mint", "amber", "ocean", "mylapore", "maravali", "temple", "chettinad", "tamilsilk", "kumbakonam", "palani", "thanjavur", "silambu", "trichy"];
+const ACCENT_KEYS: AccentKey[] = ["lilac", "rose", "mint", "amber", "ocean", "mylapore", "maravali", "temple", "chettinad", "tamilsilk", "kumbakonam", "palani", "thanjavur", "silambu", "trichy", "chennai"];
 const ACCENT_NAMES: Record<AccentKey, TranslationKey> = {
   lilac: "accent.lilac",
   rose: "accent.rose",
@@ -35,6 +35,7 @@ const ACCENT_NAMES: Record<AccentKey, TranslationKey> = {
   thanjavur: "accent.thanjavur",
   silambu: "accent.silambu",
   trichy: "accent.trichy",
+  chennai: "accent.chennai",
 };
 
 type CheckState = "idle" | "checking" | "uptodate" | "available" | "error";
@@ -55,6 +56,8 @@ export function SettingsPage({
   const p = state.profile!;
   const [check, setCheck] = useState<CheckState>("idle");
   const [showChangelog, setShowChangelog] = useState(false);
+  const [egg, setEgg] = useState(0);
+  const [eggMsg, setEggMsg] = useState("");
   const [latest, setLatest] = useState<UpdateInfo | null>(null);
   const install = useUpdateInstaller();
   const native = isNativeApp();
@@ -364,7 +367,8 @@ export function SettingsPage({
 
         <GlassCard title={t(lang, "settings.about")} subtitle={t(lang, "settings.aboutSub")} className="span-6">
           <div className="setting-row"><span>{t(lang, "settings.aboutApp")}</span><span className="mono">AkiToolkit</span></div>
-          <div className="setting-row"><span>{t(lang, "settings.aboutVersion")}</span><span className="mono">v{APP_VERSION}</span></div>
+          <div className="setting-row" onClick={() => { const n=egg+1; setEgg(n); if(n>=5){ setEggMsg("Made with love in Chennai 🌊 • Nandri!"); setEgg(0);} }} style={{cursor:"pointer"}}><span>{t(lang, "settings.aboutVersion")}</span><span className="mono">v{APP_VERSION}</span></div>
+          {eggMsg && <div className="notice" role="status"><span>{eggMsg}</span></div>}
           <div className="setting-row"><span>{t(lang, "settings.aboutHaptics")}</span><span className="mono">{t(lang, "settings.aboutHapticsOn")}</span></div>
           <div className="setting-row"><span>{t(lang, "settings.aboutData")}</span><span className="mono">{t(lang, "settings.aboutDataLocal")}</span></div>
           <button

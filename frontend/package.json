@@ -1,6 +1,6 @@
 {
   "name": "@akitoolkit/frontend",
-  "version": "1.6.5",
+  "version": "1.6.6",
   "private": true,
   "type": "module",
   "scripts": {
@@ -20,6 +20,7 @@
     "@capacitor/core": "^6.2.0",
     "@capacitor/haptics": "^6.0.3",
     "@humation/assets-humation-1": "1.0.3",
+    "@humation/core": "1.0.3",
     "@humation/react": "1.0.3",
     "lucide-react": "^0.460.0",
     "react": "^18.3.1",

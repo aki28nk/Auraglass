@@ -3,13 +3,16 @@ import {
   CheckSquare, NotebookPen, Wallet, Timer, Sparkles, ListChecks, Brain, Zap,
   ShieldCheck, Lock, Languages, Palette, ChevronRight, ChevronLeft, Check,
 } from "lucide-react";
+import { Avatar } from "@humation/react";
+import { humation1 } from "@humation/assets-humation-1";
+import { HumationAvatar, HUMATION_HEADS, HUMATION_BODIES, HUMATION_GLASSES } from "../ui/HumationAvatar";
 import {
-  APP_VERSION, ACCENTS, haptic,
-  type AccentKey, type ThemeMode, type Language,
+  APP_VERSION, ACCENTS, haptic, DEFAULT_HUMATION, normalizeHumation,
+  type AccentKey, type ThemeMode, type Language, type HumationConfig,
 } from "../../lib/store";
 import { LANGUAGES, t, type TranslationKey } from "../../lib/i18n";
 
-const ACCENT_KEYS: AccentKey[] = ["lilac", "rose", "mint", "amber", "ocean", "mylapore", "maravali", "temple", "chettinad", "tamilsilk", "kumbakonam", "palani", "thanjavur", "silambu", "trichy"];
+const ACCENT_KEYS: AccentKey[] = ["lilac", "rose", "mint", "amber", "ocean", "mylapore", "maravali", "temple", "chettinad", "tamilsilk", "kumbakonam", "palani", "thanjavur", "silambu", "trichy", "chennai"];
 const ACCENT_NAMES: Record<AccentKey, TranslationKey> = {
   lilac: "accent.lilac",
   rose: "accent.rose",
@@ -26,6 +29,7 @@ const ACCENT_NAMES: Record<AccentKey, TranslationKey> = {
   thanjavur: "accent.thanjavur",
   silambu: "accent.silambu",
   trichy: "accent.trichy",
+  chennai: "accent.chennai",
 };
 const THEME_MODES: ThemeMode[] = ["light", "dark", "amoled", "auto"];
 const THEME_NAMES: Record<ThemeMode, TranslationKey> = {
@@ -53,6 +57,10 @@ function LanguagePicker({ lang, onChange }: { lang: Language; onChange: (l: Lang
   );
 }
 
+function humationLabel(v: string) {
+  return v.replace(/-/g, " ").replace(/\b\w/g, (m) => m.toUpperCase());
+}
+
 export function OnboardingPage({
   lang, themeMode, accent, onLanguageChange, onThemeModeChange, onAccentChange, onComplete,
 }: {
@@ -62,13 +70,23 @@ export function OnboardingPage({
   onLanguageChange: (lang: Language) => void;
   onThemeModeChange: (mode: ThemeMode) => void;
   onAccentChange: (accent: AccentKey) => void;
-  onComplete: (name: string, currency: "INR" | "USD", focus: string) => void;
+  onComplete: (name: string, currency: "INR" | "USD", focus: string, humation?: HumationConfig) => void;
 }) {
   const [phase, setPhase] = useState<"intro" | "setup">("intro");
   const [slide, setSlide] = useState(0);
   const [name, setName] = useState("");
   const [focus, setFocus] = useState("");
   const [currency, setCurrency] = useState<"INR" | "USD">("INR");
+  const [humation, setHumation] = useState<HumationConfig>({ ...DEFAULT_HUMATION, active: true });
+
+  const patchHumation = (patch: Partial<HumationConfig>) => {
+    setHumation((h) => {
+      const next: HumationConfig = { ...h, ...patch, selections: { ...h.selections, ...(patch.selections || {}) }, colors: { ...h.colors, ...(patch.colors || {}) } };
+      return normalizeHumation(next);
+    });
+  };
+
+
 
   const slides: Array<{
     title: string;
@@ -272,12 +290,44 @@ export function OnboardingPage({
               ))}
             </div>
           </div>
+
+          <div className="field">
+            <span>{t(lang, "onboard.avatar")}</span>
+            <div style={{ display: "flex", gap: 16, alignItems: "flex-start", flexWrap: "wrap", marginTop: 8 }}>
+              <div style={{ flex: "0 0 auto" }}><HumationAvatar config={humation} size={120} /></div>
+              <div style={{ flex: "1 1 220px", minWidth: 0 }}>
+                <div className="avatar-group">
+                  <span className="avatar-group-label">{t(lang, "humation.head")}</span>
+                  <div className="chip-wrap avatar-visual-options">
+                    {HUMATION_HEADS.slice(0, 8).map((v) => (
+                      <button key={v} type="button" className={`chip chip-btn avatar-chip avatar-visual-chip ${humation.selections.head===v?"active":""}`} aria-pressed={humation.selections.head===v} title={humationLabel(v)} onClick={() => { haptic(6); patchHumation({ selections: { ...humation.selections, head: v } }); }}>
+                        <span className="avatar-option-img" aria-hidden="true"><Avatar assets={humation1} selections={{ head: v }} colors={humation.colors as any} background="transparent" size={44} /></span>
+                        <span className="avatar-option-label">{humationLabel(v)}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <div className="avatar-group" style={{ marginTop: 10 }}>
+                  <span className="avatar-group-label">{t(lang, "humation.top")}</span>
+                  <div className="chip-wrap avatar-visual-options">
+                    {HUMATION_BODIES.slice(0, 6).map((v) => (
+                      <button key={v} type="button" className={`chip chip-btn avatar-chip avatar-visual-chip ${humation.selections.body===v?"active":""}`} aria-pressed={humation.selections.body===v} title={humationLabel(v)} onClick={() => { haptic(6); patchHumation({ selections: { ...humation.selections, body: v } }); }}>
+                        <span className="avatar-option-img" aria-hidden="true"><Avatar assets={humation1} selections={{ body: v }} colors={humation.colors as any} background="transparent" size={44} /></span>
+                        <span className="avatar-option-label">{humationLabel(v)}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+                <button type="button" className="pill ghost" style={{ marginTop: 10 }} onClick={() => { haptic(8); patchHumation({ selections: { ...humation.selections, head: HUMATION_HEADS[Math.floor(Math.random()*HUMATION_HEADS.length)], body: HUMATION_BODIES[Math.floor(Math.random()*HUMATION_BODIES.length)], glasses: HUMATION_GLASSES[Math.floor(Math.random()*HUMATION_GLASSES.length)] } }); }}>{t(lang, "profile.avatarRandom")}</button>
+              </div>
+            </div>
+          </div>
         </div>
 
         <button
           className="pill primary with-icon setup-submit"
           type="button"
-          onClick={() => { haptic(12); onComplete(name, currency, focus); }}
+          onClick={() => { haptic(12); onComplete(name, currency, focus, { ...humation, active: true }); }}
         >
           <Check size={18} /> {t(lang, "onboard.finish")}
         </button>

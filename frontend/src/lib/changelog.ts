@@ -6,6 +6,11 @@ export type ChangelogEntry = {
 /** Version history shown by the "What's new" click box. Newest first. */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.6.6",
+    notes:
+      "Humation is now the primary avatar (doodle removed). Avatar making added to onboarding with visual part previews. Chennai Marina accent and place-inspired abstract art backgrounds. Theme icon matches accent color. App launch splash with logo. Small easter eggs.",
+  },
+  {
     version: "1.6.5",
     notes:
       "Extra Tamil-culture accent themes (Kumbakonam Yellow, Palani Green, Thanjavur Gold, Silambu Red, Trichy Blue); a moving gradient background; a pop-in animation for the Humation avatar; a What's new changelog box showing version changes, patches and new features.",

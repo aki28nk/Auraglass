@@ -3,10 +3,9 @@ import {
   LayoutDashboard, CheckSquare, Timer, NotebookPen, Table2, Wallet, Settings,
   Sparkles, UserRound, ChevronLeft, MoreHorizontal, X, Sun, Moon, Monitor, Users,
 } from "lucide-react";
-import type { AvatarConfig, HumationConfig, NavKey, ThemeMode, Language } from "../../lib/store";
+import type { HumationConfig, NavKey, ThemeMode, Language } from "../../lib/store";
 import { haptic } from "../../lib/store";
 import { t, type TranslationKey } from "../../lib/i18n";
-import { DoodleAvatar } from "../ui/DoodleAvatar";
 import { HumationAvatar } from "../ui/HumationAvatar";
 import "./shell.css";
 
@@ -50,7 +49,7 @@ const THEME_NAMES: Record<ThemeMode, TranslationKey> = {
 };
 
 export function AppShell({
-  lang, active, onNavigate, onBack, canBack, children, profileName, profileAvatar, profileHumation, themeMode, onCycleThemeMode,
+  lang, active, onNavigate, onBack, canBack, children, profileName, profileHumation, themeMode, onCycleThemeMode,
 }: PropsWithChildren<{
   lang: Language;
   active: NavKey;
@@ -58,7 +57,6 @@ export function AppShell({
   onBack: () => void;
   canBack: boolean;
   profileName: string;
-  profileAvatar?: AvatarConfig;
   profileHumation?: HumationConfig;
   themeMode: ThemeMode;
   onCycleThemeMode: () => void;
@@ -124,10 +122,11 @@ export function AppShell({
           </div>
           <div className="topbar-actions">
             <button
-              className="pill ghost icon-pill bump-3d"
+              className="pill ghost icon-pill bump-3d theme-accent-btn"
               onClick={onCycleThemeMode}
               title={t(lang, "theme.cycleHint")}
               aria-label={`${t(lang, "settings.theme")}: ${t(lang, THEME_NAMES[themeMode])}. ${t(lang, "theme.cycleHint")}`}
+              style={{ color: "var(--accent)" }}
             >
               <ThemeIcon size={18} />
             </button>
@@ -145,7 +144,7 @@ export function AppShell({
               aria-label={`${t(lang, "nav.profile")}: ${profileName}`}
               title={profileName}
             >
-              {profileHumation?.active ? <HumationAvatar config={profileHumation} size={34} /> : <DoodleAvatar avatar={profileAvatar} size={34} />}
+              <HumationAvatar config={{...(profileHumation || { active:true, seed:"aki", selections:{head:"fluffy-bob",body:"cropped-shirt",bottom:"wide-pants",item:"none",glasses:"none"}, colors:{stroke:"#221b2e",hair:"#3a2a56",skin:"#f2c9a8",clothes:"#8b6fd6",bottom:"#2f2942"}, background:"transparent"}), active:true}} size={34} />
             </button>
           </div>
         </header>

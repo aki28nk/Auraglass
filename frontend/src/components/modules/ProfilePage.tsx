@@ -1,39 +1,43 @@
 import { Shuffle, RotateCcw, Check } from "lucide-react";
 import { GlassCard } from "../ui/GlassCard";
-import { DoodleAvatar } from "../ui/DoodleAvatar";
+import { Avatar } from "@humation/react";
+import { humation1 } from "@humation/assets-humation-1";
 import { HumationAvatar, HUMATION_HEADS, HUMATION_BODIES, HUMATION_BOTTOMS, HUMATION_ITEMS, HUMATION_GLASSES } from "../ui/HumationAvatar";
 import {
-  APP_VERSION, DEFAULT_AVATAR, DEFAULT_HUMATION, fmtMoney, haptic, normalizeAvatar, normalizeHumation,
-  AVATAR_GENDERS, AVATAR_FACES, AVATAR_HAIRS, AVATAR_GLASSES, AVATAR_ACCESSORIES,
-  AVATAR_SKINS, AVATAR_HAIR_COLORS,
-  type AppState, type AvatarAccessory, type AvatarConfig, type AvatarFace, type AvatarGender,
-  type AvatarGlasses, type AvatarHair, type HumationConfig, type NavKey, type Profile,
+  APP_VERSION, DEFAULT_HUMATION, fmtMoney, haptic, normalizeHumation,
+  type AppState, type HumationConfig, type NavKey, type Profile,
 } from "../../lib/store";
-import { t, type TranslationKey } from "../../lib/i18n";
+import { t } from "../../lib/i18n";
 
-type ProfilePatch = Partial<Pick<Profile, "name" | "focus" | "role" | "bio" | "currency" | "avatar" | "humation">>;
+type ProfilePatch = Partial<Pick<Profile, "name" | "focus" | "role" | "bio" | "currency" | "humation">>;
 
 const pick = <T,>(list: readonly T[]): T => list[Math.floor(Math.random() * list.length)];
 
-function OptionChips({ label, value, options, onPick }: {
+function OptionChips({ label, value, options, slot, colors, onPick }: {
   label: string;
   value: string;
   options: Array<{ value: string; label: string }>;
+  slot: "head" | "body" | "bottom" | "item" | "glasses";
+  colors: HumationConfig["colors"];
   onPick: (value: string) => void;
 }) {
   return (
     <div className="avatar-group">
       <span className="avatar-group-label">{label}</span>
-      <div className="chip-wrap" role="group" aria-label={label}>
+      <div className="chip-wrap avatar-visual-options" role="group" aria-label={label}>
         {options.map((option) => (
           <button
             key={option.value}
             type="button"
-            className={`chip chip-btn avatar-chip ${value === option.value ? "active" : ""}`}
+            className={`chip chip-btn avatar-chip avatar-visual-chip ${value === option.value ? "active" : ""}`}
             aria-pressed={value === option.value}
+            title={option.label}
             onClick={() => { haptic(6); onPick(option.value); }}
           >
-            {option.label}
+            <span className="avatar-option-img" aria-hidden="true">
+              <Avatar assets={humation1} selections={{ [slot]: option.value }} colors={colors as any} background="transparent" size={44} />
+            </span>
+            <span className="avatar-option-label">{option.label}</span>
           </button>
         ))}
       </div>
@@ -84,54 +88,29 @@ export function ProfilePage({ state, onUpdateProfile, onNavigate }: {
   const lang = state.language;
   const p = state.profile!;
   const currency = p.currency;
-  const avatar = normalizeAvatar(p.avatar);
-  const humation = normalizeHumation(p.humation);
-  const humationOn = !!humation.active;
+  const humation = normalizeHumation({ ...(p.humation || DEFAULT_HUMATION), active: true });
   const done = state.tasks.filter((task) => task.done).length;
   const income = state.txs.filter((tx) => tx.type === "income").reduce((a, b) => a + b.amount, 0);
   const expense = state.txs.filter((tx) => tx.type === "expense").reduce((a, b) => a + b.amount, 0);
 
-  const patchAvatar = (patch: Partial<AvatarConfig>) => {
-    onUpdateProfile({ avatar: normalizeAvatar({ ...avatar, ...patch }) });
-  };
   const patchHumation = (patch: Partial<HumationConfig>) => {
     const next: HumationConfig = { ...humation, ...patch, selections: { ...humation.selections, ...(patch.selections || {}) }, colors: { ...humation.colors, ...(patch.colors || {}) } };
     onUpdateProfile({ humation: normalizeHumation(next) });
   };
   const randomizeAvatar = () => {
     haptic(10);
-    if (humationOn) {
-      patchHumation({
-        active: true,
-        selections: { head: pick(HUMATION_HEADS), body: pick(HUMATION_BODIES), bottom: pick(HUMATION_BOTTOMS), item: pick(HUMATION_ITEMS), glasses: pick(HUMATION_GLASSES) },
-        colors: { ...humation.colors, skin: pick(H_SKIN), hair: pick(H_HAIR), clothes: pick(H_CLOTHES), bottom: pick(H_BOTTOM) },
-      });
-      return;
-    }
-    onUpdateProfile({
-      avatar: {
-        gender: pick(AVATAR_GENDERS),
-        face: pick(AVATAR_FACES),
-        hair: pick(AVATAR_HAIRS),
-        glasses: pick(AVATAR_GLASSES),
-        accessory: pick(AVATAR_ACCESSORIES),
-        skin: pick(AVATAR_SKINS),
-        hairColor: pick(AVATAR_HAIR_COLORS),
-      },
+    patchHumation({
+      active: true,
+      selections: { head: pick(HUMATION_HEADS), body: pick(HUMATION_BODIES), bottom: pick(HUMATION_BOTTOMS), item: pick(HUMATION_ITEMS), glasses: pick(HUMATION_GLASSES) },
+      colors: { ...humation.colors, skin: pick(H_SKIN), hair: pick(H_HAIR), clothes: pick(H_CLOTHES), bottom: pick(H_BOTTOM) },
     });
   };
   const resetAvatar = () => {
     haptic(8);
-    if (humationOn) { onUpdateProfile({ humation: { ...DEFAULT_HUMATION, active: true } }); return; }
-    onUpdateProfile({ avatar: { ...DEFAULT_AVATAR } });
+    onUpdateProfile({ humation: { ...DEFAULT_HUMATION, active: true } });
   };
 
-  const opt = (key: TranslationKey) => t(lang, key);
-  const genderOptions = AVATAR_GENDERS.map((value) => ({ value, label: opt(`avatar.gender.${value}` as TranslationKey) }));
-  const faceOptions = AVATAR_FACES.map((value) => ({ value, label: opt(`avatar.face.${value}` as TranslationKey) }));
-  const hairOptions = AVATAR_HAIRS.map((value) => ({ value, label: opt(`avatar.hair.${value}` as TranslationKey) }));
-  const glassesOptions = AVATAR_GLASSES.map((value) => ({ value, label: opt(`avatar.glasses.${value}` as TranslationKey) }));
-  const accessoryOptions = AVATAR_ACCESSORIES.map((value) => ({ value, label: opt(`avatar.accessory.${value}` as TranslationKey) }));
+
 
   return (
     <div className="page-stack">
@@ -144,7 +123,7 @@ export function ProfilePage({ state, onUpdateProfile, onNavigate }: {
       </div>
       <div className="grid-cards">
         <GlassCard className="span-4 profile-hero">
-          {humationOn ? <HumationAvatar config={humation} size={150} className="profile-doodle" /> : <DoodleAvatar avatar={avatar} size={132} className="profile-doodle" />}
+          <HumationAvatar config={humation} size={150} className="profile-doodle" />
           <h2 className="profile-name">{p.name}</h2>
           {p.role ? <p className="muted profile-role">{p.role}</p> : null}
           <p className="muted profile-bio">{p.bio || t(lang, "profile.bioEmpty")}</p>
@@ -160,20 +139,10 @@ export function ProfilePage({ state, onUpdateProfile, onNavigate }: {
           subtitle={t(lang, "profile.avatarSub")}
           className="span-8"
         >
-          <div className="field" style={{ marginBottom: 14 }}>
-            <span className="avatar-group-label">Avatar style</span>
-            <div className="chip-wrap">
-              <button type="button" className={`chip chip-btn ${!humationOn ? "active" : ""}`} onClick={() => { haptic(6); patchHumation({ active: false }); }}>{t(lang, "humation.doodle")}</button>
-              <button type="button" className={`chip chip-btn ${humationOn ? "active" : ""}`} onClick={() => { haptic(6); patchHumation({ active: true }); }}>{t(lang, "humation.humation")}</button>
-            </div>
-          </div>
-
           <div className="avatar-studio">
             <div className="avatar-preview">
               <span className="avatar-preview-glow" aria-hidden="true" />
-              {humationOn
-                ? <HumationAvatar config={humation} size={150} className="avatar-preview-doodle" />
-                : <DoodleAvatar avatar={avatar} size={136} className="avatar-preview-doodle" />}
+              <HumationAvatar config={humation} size={150} className="avatar-preview-doodle" />
               <div className="avatar-preview-actions">
                 <button type="button" className="pill ghost with-icon pressable" onClick={randomizeAvatar}>
                   <Shuffle size={14} /> {t(lang, "profile.avatarRandom")}
@@ -184,41 +153,23 @@ export function ProfilePage({ state, onUpdateProfile, onNavigate }: {
               </div>
             </div>
 
-            {humationOn ? (
-              <div className="avatar-options">
-                <OptionChips label={t(lang, "humation.head")} value={humation.selections.head} options={HUMATION_HEADS.map((v) => ({ value: v, label: humationLabel(v) }))} onPick={(v) => patchHumation({ selections: { ...humation.selections, head: v } })} />
-                <OptionChips label={t(lang, "humation.top")} value={humation.selections.body} options={HUMATION_BODIES.map((v) => ({ value: v, label: humationLabel(v) }))} onPick={(v) => patchHumation({ selections: { ...humation.selections, body: v } })} />
-                <OptionChips label={t(lang, "humation.bottom")} value={humation.selections.bottom} options={HUMATION_BOTTOMS.map((v) => ({ value: v, label: humationLabel(v) }))} onPick={(v) => patchHumation({ selections: { ...humation.selections, bottom: v } })} />
-                <div className="avatar-group-pair">
-                  <OptionChips label={t(lang, "humation.glasses")} value={humation.selections.glasses} options={HUMATION_GLASSES.map((v) => ({ value: v, label: humationLabel(v) }))} onPick={(v) => patchHumation({ selections: { ...humation.selections, glasses: v } })} />
-                  <OptionChips label={t(lang, "humation.item")} value={humation.selections.item} options={HUMATION_ITEMS.map((v) => ({ value: v, label: humationLabel(v) }))} onPick={(v) => patchHumation({ selections: { ...humation.selections, item: v } })} />
-                </div>
-                <div className="avatar-group-pair">
-                  <Swatches label={t(lang, "humation.skin")} colors={H_SKIN} value={humation.colors.skin} onPick={(v) => patchHumation({ colors: { ...humation.colors, skin: v } })} />
-                  <Swatches label={t(lang, "humation.hairColor")} colors={H_HAIR} value={humation.colors.hair} onPick={(v) => patchHumation({ colors: { ...humation.colors, hair: v } })} />
-                </div>
-                <div className="avatar-group-pair">
-                  <Swatches label={t(lang, "humation.outfit")} colors={H_CLOTHES} value={humation.colors.clothes} onPick={(v) => patchHumation({ colors: { ...humation.colors, clothes: v } })} />
-                  <Swatches label={t(lang, "humation.bottomColor")} colors={H_BOTTOM} value={humation.colors.bottom} onPick={(v) => patchHumation({ colors: { ...humation.colors, bottom: v } })} />
-                </div>
+            <div className="avatar-options">
+              <OptionChips label={t(lang, "humation.head")} value={humation.selections.head} slot="head" colors={humation.colors} options={HUMATION_HEADS.map((v) => ({ value: v, label: humationLabel(v) }))} onPick={(v) => patchHumation({ selections: { ...humation.selections, head: v } })} />
+              <OptionChips label={t(lang, "humation.top")} value={humation.selections.body} slot="body" colors={humation.colors} options={HUMATION_BODIES.map((v) => ({ value: v, label: humationLabel(v) }))} onPick={(v) => patchHumation({ selections: { ...humation.selections, body: v } })} />
+              <OptionChips label={t(lang, "humation.bottom")} value={humation.selections.bottom} slot="bottom" colors={humation.colors} options={HUMATION_BOTTOMS.map((v) => ({ value: v, label: humationLabel(v) }))} onPick={(v) => patchHumation({ selections: { ...humation.selections, bottom: v } })} />
+              <div className="avatar-group-pair">
+                <OptionChips label={t(lang, "humation.glasses")} value={humation.selections.glasses} slot="glasses" colors={humation.colors} options={HUMATION_GLASSES.map((v) => ({ value: v, label: humationLabel(v) }))} onPick={(v) => patchHumation({ selections: { ...humation.selections, glasses: v } })} />
+                <OptionChips label={t(lang, "humation.item")} value={humation.selections.item} slot="item" colors={humation.colors} options={HUMATION_ITEMS.map((v) => ({ value: v, label: humationLabel(v) }))} onPick={(v) => patchHumation({ selections: { ...humation.selections, item: v } })} />
               </div>
-            ) : (
-              <div className="avatar-options">
-                <div className="avatar-group-pair">
-                  <OptionChips label={t(lang, "profile.avatarGender")} value={avatar.gender} options={genderOptions} onPick={(v) => patchAvatar({ gender: v as AvatarGender })} />
-                  <OptionChips label={t(lang, "profile.avatarFace")} value={avatar.face} options={faceOptions} onPick={(v) => patchAvatar({ face: v as AvatarFace })} />
-                </div>
-                <OptionChips label={t(lang, "profile.avatarHair")} value={avatar.hair} options={hairOptions} onPick={(v) => patchAvatar({ hair: v as AvatarHair })} />
-                <div className="avatar-group-pair">
-                  <OptionChips label={t(lang, "profile.avatarGlasses")} value={avatar.glasses} options={glassesOptions} onPick={(v) => patchAvatar({ glasses: v as AvatarGlasses })} />
-                  <OptionChips label={t(lang, "profile.avatarAccessory")} value={avatar.accessory} options={accessoryOptions} onPick={(v) => patchAvatar({ accessory: v as AvatarAccessory })} />
-                </div>
-                <div className="avatar-group-pair">
-                  <Swatches label={t(lang, "profile.avatarSkin")} colors={[...AVATAR_SKINS]} value={avatar.skin} onPick={(v) => patchAvatar({ skin: v })} />
-                  <Swatches label={t(lang, "profile.avatarHairColor")} colors={[...AVATAR_HAIR_COLORS]} value={avatar.hairColor} onPick={(v) => patchAvatar({ hairColor: v })} />
-                </div>
+              <div className="avatar-group-pair">
+                <Swatches label={t(lang, "humation.skin")} colors={H_SKIN} value={humation.colors.skin} onPick={(v) => patchHumation({ colors: { ...humation.colors, skin: v } })} />
+                <Swatches label={t(lang, "humation.hairColor")} colors={H_HAIR} value={humation.colors.hair} onPick={(v) => patchHumation({ colors: { ...humation.colors, hair: v } })} />
               </div>
-            )}
+              <div className="avatar-group-pair">
+                <Swatches label={t(lang, "humation.outfit")} colors={H_CLOTHES} value={humation.colors.clothes} onPick={(v) => patchHumation({ colors: { ...humation.colors, clothes: v } })} />
+                <Swatches label={t(lang, "humation.bottomColor")} colors={H_BOTTOM} value={humation.colors.bottom} onPick={(v) => patchHumation({ colors: { ...humation.colors, bottom: v } })} />
+              </div>
+            </div>
           </div>
         </GlassCard>
 

@@ -5,7 +5,7 @@ export type { Language };
 export type NavKey = "dashboard" | "tasks" | "time" | "notes" | "sheets" | "finance" | "ledger" | "ai" | "profile" | "settings";
 export type ThemePreset = "frosted-light" | "translucent-dark" | "amoled-glass" | "coloros-pastel";
 export type ThemeMode = "light" | "dark" | "amoled" | "auto";
-export type AccentKey = "lilac" | "rose" | "mint" | "amber" | "ocean" | "mylapore" | "maravali" | "temple" | "chettinad" | "tamilsilk" | "kumbakonam" | "palani" | "thanjavur" | "silambu" | "trichy";
+export type AccentKey = "lilac" | "rose" | "mint" | "amber" | "ocean" | "mylapore" | "maravali" | "temple" | "chettinad" | "tamilsilk" | "kumbakonam" | "palani" | "thanjavur" | "silambu" | "trichy" | "chennai";
 
 export type AvatarGender = "neutral" | "feminine" | "masculine";
 export type AvatarFace = "oval" | "round" | "square" | "heart";
@@ -67,7 +67,7 @@ const KEY = "akitoolkit_state_v1";
 const LEGACY_KEY = "auraglass_state_v1";
 const uid = () => Math.random().toString(36).slice(2,10);
 
-export const APP_VERSION = "1.6.5";
+export const APP_VERSION = "1.6.6";
 
 export const ACCENTS: Record<AccentKey, { accent: string; accent2: string; accent3: string }> = {
   lilac: { accent: "#83519c", accent2: "#cf7f74", accent3: "#b795cf" },
@@ -87,6 +87,8 @@ export const ACCENTS: Record<AccentKey, { accent: string; accent2: string; accen
   thanjavur: { accent: "#b8860b", accent2: "#d4a017", accent3: "#f2c14e" },
   silambu: { accent: "#b23a48", accent2: "#d05563", accent3: "#ef9aa5" },
   trichy: { accent: "#2f6db3", accent2: "#4a90d9", accent3: "#90c4f5" },
+  // Chennai (Marina / sea + sunrise) theme.
+  chennai: { accent: "#0ea5a4", accent2: "#f59e42", accent3: "#7dd3fc" },
 };
 
 /** Brighter accent ramp used by the pure-black AMOLED theme (violet / pink / blue). */
@@ -107,6 +109,7 @@ export const AMOLED_ACCENTS: Record<AccentKey, { accent: string; accent2: string
   thanjavur: { accent: "#ffe066", accent2: "#f2c14e", accent3: "#fff3bf" },
   silambu: { accent: "#ff8fa3", accent2: "#ef9aa5", accent3: "#ffc2cc" },
   trichy: { accent: "#64b5f6", accent2: "#90caf9", accent3: "#bbdefb" },
+  chennai: { accent: "#5eead4", accent2: "#fbbf77", accent3: "#93c5fd" },
 };
 
 export const AVATAR_GENDERS: AvatarGender[] = ["neutral", "feminine", "masculine"];
@@ -128,7 +131,7 @@ export const DEFAULT_AVATAR: AvatarConfig = {
 };
 
 export const DEFAULT_HUMATION: HumationConfig = {
-  active: false,
+  active: true,
   seed: "aki",
   selections: { head: "fluffy-bob", body: "cropped-shirt", bottom: "wide-pants", item: "none", glasses: "none" },
   colors: { stroke: "#221b2e", hair: "#3a2a56", skin: "#f2c9a8", clothes: "#8b6fd6", bottom: "#2f2942" },

@@ -71,6 +71,7 @@ const tanglish: Record<TranslationKey, string> = {
   "accent.thanjavur": "Thanjavur Gold",
   "accent.silambu": "Silambu Red",
   "accent.trichy": "Trichy Blue",
+  "accent.chennai": "Chennai Marina",
 
   "dash.eyebrow": "Unga vaaram",
   "dash.hello": "Vanakkam, {name}",
@@ -395,6 +396,7 @@ const tanglish: Record<TranslationKey, string> = {
   "onboard.theme": "Theme",
   "onboard.accentLabel": "Accent",
   "onboard.finish": "En workspace-ku enter pannu",
+  "onboard.avatar": "Unga avatar create pannunga",
   "onboard.note": "Fake demo records illa — fresh-a start pannuveenga. • v{version}",
 
   "update.title": "Update kidaikkudhu",

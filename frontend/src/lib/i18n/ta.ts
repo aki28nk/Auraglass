@@ -71,6 +71,7 @@ const ta: Record<TranslationKey, string> = {
   "accent.thanjavur": "தஞ்சாவூர் தங்கம்",
   "accent.silambu": "சிலம்பு சிவப்பு",
   "accent.trichy": "திருச்சி நீலம்",
+  "accent.chennai": "சென்னை மெரினா",
 
   "dash.eyebrow": "உங்கள் வாரம்",
   "dash.hello": "வணக்கம், {name}",
@@ -395,6 +396,7 @@ const ta: Record<TranslationKey, string> = {
   "onboard.theme": "தீம்",
   "onboard.accentLabel": "நிறம்",
   "onboard.finish": "என் பணியிடத்திற்குச் செல்",
+  "onboard.avatar": "உங்கள் அவதாரை உருவாக்குங்கள்",
   "onboard.note": "போலி டெமோ பதிவுகள் இல்லை — புதிதாகத் தொடங்குவீர்கள். • v{version}",
 
   "update.title": "புதுப்பிப்பு கிடைக்கிறது",
