@@ -77,6 +77,47 @@ input::placeholder, textarea::placeholder { color: color-mix(in oklab, var(--tex
 }
 .theme-amoled-glass .liquid-blob { filter: blur(18px); opacity: 0.16; }
 .theme-amoled-glass .blob-3 { opacity: 0.1; }
+
+/* Moving gradient wash behind the liquid blobs. */
+.moving-gradient {
+  position: absolute;
+  inset: -25%;
+  z-index: 0;
+  background: linear-gradient(100deg,
+    color-mix(in oklab, var(--accent) 9%, transparent) 0%,
+    color-mix(in oklab, var(--accent-2) 9%, transparent) 25%,
+    color-mix(in oklab, var(--accent-3) 9%, transparent) 50%,
+    color-mix(in oklab, var(--accent) 9%, transparent) 75%,
+    color-mix(in oklab, var(--accent-2) 9%, transparent) 100%);
+  background-size: 300% 300%;
+  animation: gradientPan 26s ease-in-out infinite alternate;
+  filter: blur(42px);
+  pointer-events: none;
+  opacity: 0.55;
+}
+@keyframes gradientPan {
+  from { background-position: 0% 50%; }
+  to { background-position: 100% 50%; }
+}
+.theme-amoled-glass .moving-gradient {
+  background: linear-gradient(100deg,
+    rgba(255,255,255,0.05) 0%,
+    rgba(255,255,255,0.05) 50%,
+    rgba(255,255,255,0.05) 100%);
+  opacity: 0.35;
+}
+
+/* Humation avatar pop-in (plays when the avatar mounts). */
+.humation-avatar {
+  animation: humationPop .6s var(--ease-bump) both;
+  transform-origin: 50% 100%;
+}
+@keyframes humationPop {
+  0% { transform: scale(.55) translateY(16px); opacity: 0; }
+  60% { transform: scale(1.07) translateY(-3px); opacity: 1; }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+
 @keyframes liquidDriftA {
   0% { transform: translate3d(0, 0, 0) scale(1); }
   50% { transform: translate3d(9vw, 7vh, 0) scale(1.08); }
@@ -884,4 +925,31 @@ select.input-glass { appearance: auto; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   .liquid-blob, .tp-orb, .hero-glow, .hero-ring, .hero-core, .hero-chip, .profile-doodle, .avatar-preview-glow { animation: none !important; }
+}
+
+/* ---------- Changelog ("What's new") box ---------- */
+.changelog-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 14px;
+  max-height: 46vh;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.changelog-entry {
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  padding: 12px 14px;
+  background: color-mix(in oklab, var(--glass-fill-strong) 55%, transparent);
+}
+.changelog-entry strong {
+  font-size: 13px;
+  letter-spacing: 0.02em;
+}
+.changelog-entry p {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  opacity: 0.85;
 }

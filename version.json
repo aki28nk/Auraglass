@@ -1,5 +1,5 @@
 {
-  "version": "1.6.4",
-  "notes": "Uses the official Humantion (humation) avatar project packages, adds Tamil-culture accent themes (Mylapore Orange, Maravali Green, Temple Gold, Chettinad Red, Tamilsilk), and includes i18n labels for the avatar studio.",
+  "version": "1.6.5",
+  "notes": "Extra Tamil-culture accents (Kumbakonam Yellow, Palani Green, Thanjavur Gold, Silambu Red, Trichy Blue), a moving gradient background, a pop-in animation for the Humation avatar, and a What's new changelog box showing version changes, patches and new features.",
   "url": "https://github.com/aki28nk/Auraglass/releases/latest/download/AkiToolkit.apk"
 }

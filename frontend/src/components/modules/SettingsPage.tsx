@@ -9,6 +9,7 @@ import { LANGUAGES, t, type TranslationKey } from "../../lib/i18n";
 import { checkForUpdate, getInstallPermission, isNativeApp, openInstallSettings, type UpdateInfo } from "../../lib/update";
 import { useUpdateInstaller } from "../../lib/useUpdateInstaller";
 import { UpdateInstallStatus } from "../ui/UpdateInstallStatus";
+import { ChangelogBox } from "../ui/ChangelogBox";
 
 const THEME_MODES: ThemeMode[] = ["light", "dark", "amoled", "auto"];
 const THEME_KEYS: Record<ThemeMode, TranslationKey> = {
@@ -17,7 +18,7 @@ const THEME_KEYS: Record<ThemeMode, TranslationKey> = {
   amoled: "theme.amoled",
   auto: "theme.auto",
 };
-const ACCENT_KEYS: AccentKey[] = ["lilac", "rose", "mint", "amber", "ocean", "mylapore", "maravali", "temple", "chettinad", "tamilsilk"];
+const ACCENT_KEYS: AccentKey[] = ["lilac", "rose", "mint", "amber", "ocean", "mylapore", "maravali", "temple", "chettinad", "tamilsilk", "kumbakonam", "palani", "thanjavur", "silambu", "trichy"];
 const ACCENT_NAMES: Record<AccentKey, TranslationKey> = {
   lilac: "accent.lilac",
   rose: "accent.rose",
@@ -29,6 +30,11 @@ const ACCENT_NAMES: Record<AccentKey, TranslationKey> = {
   temple: "accent.temple",
   chettinad: "accent.chettinad",
   tamilsilk: "accent.tamilsilk",
+  kumbakonam: "accent.kumbakonam",
+  palani: "accent.palani",
+  thanjavur: "accent.thanjavur",
+  silambu: "accent.silambu",
+  trichy: "accent.trichy",
 };
 
 type CheckState = "idle" | "checking" | "uptodate" | "available" | "error";
@@ -48,6 +54,7 @@ export function SettingsPage({
   const lang = state.language;
   const p = state.profile!;
   const [check, setCheck] = useState<CheckState>("idle");
+  const [showChangelog, setShowChangelog] = useState(false);
   const [latest, setLatest] = useState<UpdateInfo | null>(null);
   const install = useUpdateInstaller();
   const native = isNativeApp();
@@ -360,7 +367,16 @@ export function SettingsPage({
           <div className="setting-row"><span>{t(lang, "settings.aboutVersion")}</span><span className="mono">v{APP_VERSION}</span></div>
           <div className="setting-row"><span>{t(lang, "settings.aboutHaptics")}</span><span className="mono">{t(lang, "settings.aboutHapticsOn")}</span></div>
           <div className="setting-row"><span>{t(lang, "settings.aboutData")}</span><span className="mono">{t(lang, "settings.aboutDataLocal")}</span></div>
+          <button
+            type="button"
+            className="pill ghost"
+            style={{ marginTop: 14 }}
+            onClick={() => { setShowChangelog(true); }}
+          >
+            {t(lang, "changelog.title")}
+          </button>
         </GlassCard>
+        {showChangelog && <ChangelogBox lang={lang} onClose={() => setShowChangelog(false)} />}
       </div>
     </div>
   );

@@ -26,6 +26,7 @@ type NewNoteTag = Note["tag"];
 function LiquidBackground() {
   return (
     <div className="liquid-bg" aria-hidden="true">
+      <span className="moving-gradient" />
       <span className="liquid-blob blob-1" />
       <span className="liquid-blob blob-2" />
       <span className="liquid-blob blob-3" />

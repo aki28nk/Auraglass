@@ -66,6 +66,11 @@ const ta: Record<TranslationKey, string> = {
   "accent.temple": "கோயில் தங்கம்",
   "accent.chettinad": "செட்டிநாடு சிவப்பு",
   "accent.tamilsilk": "தமிழ்நெசவு பளபளப்பு",
+  "accent.kumbakonam": "கும்பகண்ண மஞ்சள்",
+  "accent.palani": "பலனி பச்சை",
+  "accent.thanjavur": "தஞ்சாவூர் தங்கம்",
+  "accent.silambu": "சிலம்பு சிவப்பு",
+  "accent.trichy": "திருச்சி நீலம்",
 
   "dash.eyebrow": "உங்கள் வாரம்",
   "dash.hello": "வணக்கம், {name}",
@@ -343,6 +348,9 @@ const ta: Record<TranslationKey, string> = {
   "settings.aboutHapticsOn": "இயக்கத்தில் (சாதனம் ஆதரிக்கிறது)",
   "settings.aboutData": "தரவு",
   "settings.aboutDataLocal": "இந்த சாதனத்தில் சேமிக்கப்பட்டது",
+  "changelog.title": "என்ன மாற்றம்",
+  "changelog.sub": "பதிப்பு மாற்றங்கள், பாட்ஸ் மற்றும் புதிய அம்சங்கள்",
+  "changelog.close": "மூடு",
 
   "profile.eyebrow": "உங்கள் சுயவிவரம்",
   "profile.title": "சுயவிவரம்",

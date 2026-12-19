@@ -9,7 +9,7 @@ import {
 } from "../../lib/store";
 import { LANGUAGES, t, type TranslationKey } from "../../lib/i18n";
 
-const ACCENT_KEYS: AccentKey[] = ["lilac", "rose", "mint", "amber", "ocean", "mylapore", "maravali", "temple", "chettinad", "tamilsilk"];
+const ACCENT_KEYS: AccentKey[] = ["lilac", "rose", "mint", "amber", "ocean", "mylapore", "maravali", "temple", "chettinad", "tamilsilk", "kumbakonam", "palani", "thanjavur", "silambu", "trichy"];
 const ACCENT_NAMES: Record<AccentKey, TranslationKey> = {
   lilac: "accent.lilac",
   rose: "accent.rose",
@@ -21,6 +21,11 @@ const ACCENT_NAMES: Record<AccentKey, TranslationKey> = {
   temple: "accent.temple",
   chettinad: "accent.chettinad",
   tamilsilk: "accent.tamilsilk",
+  kumbakonam: "accent.kumbakonam",
+  palani: "accent.palani",
+  thanjavur: "accent.thanjavur",
+  silambu: "accent.silambu",
+  trichy: "accent.trichy",
 };
 const THEME_MODES: ThemeMode[] = ["light", "dark", "amoled", "auto"];
 const THEME_NAMES: Record<ThemeMode, TranslationKey> = {

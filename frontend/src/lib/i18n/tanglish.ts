@@ -66,6 +66,11 @@ const tanglish: Record<TranslationKey, string> = {
   "accent.temple": "Temple Gold",
   "accent.chettinad": "Chettinad Red",
   "accent.tamilsilk": "Tamilsilk Cream",
+  "accent.kumbakonam": "Kumbakonam Yellow",
+  "accent.palani": "Palani Green",
+  "accent.thanjavur": "Thanjavur Gold",
+  "accent.silambu": "Silambu Red",
+  "accent.trichy": "Trichy Blue",
 
   "dash.eyebrow": "Unga vaaram",
   "dash.hello": "Vanakkam, {name}",
@@ -343,6 +348,9 @@ const tanglish: Record<TranslationKey, string> = {
   "settings.aboutHapticsOn": "On (device support pannum)",
   "settings.aboutData": "Data",
   "settings.aboutDataLocal": "Indha device-la save aagirukku",
+  "changelog.title": "What's new",
+  "changelog.sub": "Version changes, patches and new features",
+  "changelog.close": "Close",
 
   "profile.eyebrow": "Unga profile",
   "profile.title": "Profile",

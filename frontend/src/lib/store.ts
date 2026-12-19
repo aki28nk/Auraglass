@@ -5,7 +5,7 @@ export type { Language };
 export type NavKey = "dashboard" | "tasks" | "time" | "notes" | "sheets" | "finance" | "ledger" | "ai" | "profile" | "settings";
 export type ThemePreset = "frosted-light" | "translucent-dark" | "amoled-glass" | "coloros-pastel";
 export type ThemeMode = "light" | "dark" | "amoled" | "auto";
-export type AccentKey = "lilac" | "rose" | "mint" | "amber" | "ocean" | "mylapore" | "maravali" | "temple" | "chettinad" | "tamilsilk";
+export type AccentKey = "lilac" | "rose" | "mint" | "amber" | "ocean" | "mylapore" | "maravali" | "temple" | "chettinad" | "tamilsilk" | "kumbakonam" | "palani" | "thanjavur" | "silambu" | "trichy";
 
 export type AvatarGender = "neutral" | "feminine" | "masculine";
 export type AvatarFace = "oval" | "round" | "square" | "heart";
@@ -67,7 +67,7 @@ const KEY = "akitoolkit_state_v1";
 const LEGACY_KEY = "auraglass_state_v1";
 const uid = () => Math.random().toString(36).slice(2,10);
 
-export const APP_VERSION = "1.6.4";
+export const APP_VERSION = "1.6.5";
 
 export const ACCENTS: Record<AccentKey, { accent: string; accent2: string; accent3: string }> = {
   lilac: { accent: "#83519c", accent2: "#cf7f74", accent3: "#b795cf" },
@@ -81,6 +81,12 @@ export const ACCENTS: Record<AccentKey, { accent: string; accent2: string; accen
   temple: { accent: "#b8860b", accent2: "#d4a017", accent3: "#f2c14e" },
   chettinad: { accent: "#a61e1e", accent2: "#c92a2a", accent3: "#ff8787" },
   tamilsilk: { accent: "#8b6f47", accent2: "#b08968", accent3: "#f0dcc4" },
+  // More Tamil-culture inspired accents.
+  kumbakonam: { accent: "#c98a04", accent2: "#e3b341", accent3: "#f5d67b" },
+  palani: { accent: "#2e7d32", accent2: "#43a047", accent3: "#81c784" },
+  thanjavur: { accent: "#b8860b", accent2: "#d4a017", accent3: "#f2c14e" },
+  silambu: { accent: "#b23a48", accent2: "#d05563", accent3: "#ef9aa5" },
+  trichy: { accent: "#2f6db3", accent2: "#4a90d9", accent3: "#90c4f5" },
 };
 
 /** Brighter accent ramp used by the pure-black AMOLED theme (violet / pink / blue). */
@@ -96,6 +102,11 @@ export const AMOLED_ACCENTS: Record<AccentKey, { accent: string; accent2: string
   temple: { accent: "#ffd43b", accent2: "#f2c14e", accent3: "#ffe066" },
   chettinad: { accent: "#ff8787", accent2: "#ff6b6b", accent3: "#ffa8a8" },
   tamilsilk: { accent: "#e9c8a9", accent2: "#f0dcc4", accent3: "#fff3e0" },
+  kumbakonam: { accent: "#ffd43b", accent2: "#f5d67b", accent3: "#fff3bf" },
+  palani: { accent: "#66bb6a", accent2: "#81c784", accent3: "#c8e6c9" },
+  thanjavur: { accent: "#ffe066", accent2: "#f2c14e", accent3: "#fff3bf" },
+  silambu: { accent: "#ff8fa3", accent2: "#ef9aa5", accent3: "#ffc2cc" },
+  trichy: { accent: "#64b5f6", accent2: "#90caf9", accent3: "#bbdefb" },
 };
 
 export const AVATAR_GENDERS: AvatarGender[] = ["neutral", "feminine", "masculine"];

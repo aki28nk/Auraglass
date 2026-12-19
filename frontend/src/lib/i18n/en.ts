@@ -64,6 +64,11 @@ const en = {
   "accent.temple": "Temple Gold",
   "accent.chettinad": "Chettinad Red",
   "accent.tamilsilk": "Tamilsilk Cream",
+  "accent.kumbakonam": "Kumbakonam Yellow",
+  "accent.palani": "Palani Green",
+  "accent.thanjavur": "Thanjavur Gold",
+  "accent.silambu": "Silambu Red",
+  "accent.trichy": "Trichy Blue",
 
   "dash.eyebrow": "Your week",
   "dash.hello": "Hello, {name}",
@@ -342,6 +347,9 @@ const en = {
   "settings.aboutHapticsOn": "On (device supported)",
   "settings.aboutData": "Data",
   "settings.aboutDataLocal": "Saved on this device",
+  "changelog.title": "What's new",
+  "changelog.sub": "Version changes, patches and new features",
+  "changelog.close": "Close",
 
   "profile.eyebrow": "Your profile",
   "profile.title": "Profile",
