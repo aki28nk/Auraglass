@@ -1,5 +1,5 @@
 {
-  "version": "1.6.0",
-  "notes": "Blue glass transparency slider in Settings, rebuilt Aki AI that reliably adds/removes/lists tasks, notes, to-dos, expenses, income and gives richer summaries, doodle profile avatar maker (gender, face shape, hairstyle, glasses, accessories, skin and hair colours), floating capsule menu bar, and upgraded Pomodoro ring timer page.",
-  "url": "https://github.com/aki28nk/Auraglass/actions/workflows/android-debug-apk.yml"
+  "version": "1.6.1",
+  "notes": "Auto-update fixed: Update now now opens the system browser and downloads the new APK directly from GitHub Releases, and the app re-checks when it resumes or comes back online. Includes everything from v1.6.0: blue transparency slider in Settings, rebuilt Aki AI for notes, tasks, to-dos, expenses, income and summaries, doodle avatar studio, Pomodoro ring timer and floating capsule menu.",
+  "url": "https://github.com/aki28nk/Auraglass/releases/latest/download/akitoolkit-debug.apk"
 }

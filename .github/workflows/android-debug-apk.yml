@@ -5,6 +5,9 @@ on:
   push:
     branches: [ main ]
 
+permissions:
+  contents: write
+
 jobs:
   build-apk:
     runs-on: ubuntu-latest
@@ -71,7 +74,9 @@ jobs:
         working-directory: .
         run: |
           VERSION_NAME=$(sed -n 's/.*versionName "\(.*\)"/\1/p' frontend/android/app/build.gradle | head -n1)
-          cp frontend/android/app/build/outputs/apk/debug/app-debug.apk "frontend/android/app/build/outputs/apk/debug/akitoolkit-v${VERSION_NAME}-debug.apk"
+          OUT="frontend/android/app/build/outputs/apk/debug"
+          cp "$OUT/app-debug.apk" "$OUT/akitoolkit-v${VERSION_NAME}-debug.apk"
+          cp "$OUT/app-debug.apk" "$OUT/akitoolkit-debug.apk"
           echo "APK version: ${VERSION_NAME}"
 
       - name: Upload APK artifact
@@ -79,3 +84,25 @@ jobs:
         with:
           name: akitoolkit-debug-apk
           path: frontend/android/app/build/outputs/apk/debug/akitoolkit-v*-debug.apk
+
+      # Publishes the APK to GitHub Releases so the in-app auto-update button can
+      # download it directly from:
+      #   https://github.com/<owner>/<repo>/releases/latest/download/akitoolkit-debug.apk
+      - name: Publish GitHub Release with APK
+        if: github.ref == 'refs/heads/main'
+        working-directory: .
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          VERSION_NAME=$(sed -n 's/.*versionName "\(.*\)"/\1/p' frontend/android/app/build.gradle | head -n1)
+          TAG="v${VERSION_NAME}"
+          APK="frontend/android/app/build/outputs/apk/debug/akitoolkit-debug.apk"
+          NOTES=$(python3 -c "import json; print(json.load(open('version.json')).get('notes', 'Bug fixes and improvements.'))")
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK" --clobber
+            gh release edit "$TAG" --title "AkiToolkit ${TAG}" --notes "$NOTES" --latest
+          else
+            gh release create "$TAG" "$APK" --title "AkiToolkit ${TAG}" --notes "$NOTES" --latest
+          fi
+          echo "Release ${TAG} published: https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/akitoolkit-debug.apk"

@@ -39,7 +39,6 @@ export default function App() {
   const [history, setHistory] = useState<NavKey[]>([]);
   const [systemDark, setSystemDark] = useState(() => !!window.matchMedia?.("(prefers-color-scheme: dark)").matches);
   const [updateInfo, setUpdateInfo] = useState<UpdateInfo | null>(null);
-  const updateChecked = useRef(false);
 
   // Debounced persistence keeps typing and navigation smooth.
   useEffect(() => {
@@ -79,19 +78,40 @@ export default function App() {
     document.documentElement.lang = state.language === "ta" ? "ta" : "en";
   }, [state.language]);
 
-  // Check once per launch for a newer published version.
+  // Check for a newer published version on launch, on resume and when back online.
   useEffect(() => {
-    if (!state.profile || updateChecked.current) return;
-    updateChecked.current = true;
     let alive = true;
-    checkForUpdate()
-      .then((info) => {
-        if (!alive || !info) return;
-        if (compareVersions(info.version, APP_VERSION) > 0) setUpdateInfo(info);
-      })
-      .catch(() => {});
-    return () => { alive = false; };
-  }, [state.profile]);
+    let inFlight = false;
+    let lastSuccess = 0;
+
+    const run = () => {
+      if (inFlight) return;
+      if (lastSuccess && Date.now() - lastSuccess < 30_000) return;
+      inFlight = true;
+      checkForUpdate()
+        .then((info) => {
+          inFlight = false;
+          if (!info) return;
+          lastSuccess = Date.now();
+          if (alive && compareVersions(info.version, APP_VERSION) > 0) setUpdateInfo(info);
+        })
+        .catch(() => {
+          inFlight = false;
+        });
+    };
+
+    run();
+    const onVisible = () => {
+      if (document.visibilityState === "visible") run();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("online", run);
+    return () => {
+      alive = false;
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("online", run);
+    };
+  }, []);
 
   const navigate = (next: NavKey) => {
     if (active === next) return;
@@ -403,8 +423,9 @@ export default function App() {
   const applyUpdate = () => {
     if (!updateInfo) return;
     haptic(10);
-    openExternal(updateInfo.url || "");
-    closeUpdate();
+    const target = updateInfo.url || "";
+    setUpdateInfo(null);
+    openExternal(target);
   };
 
   return (
