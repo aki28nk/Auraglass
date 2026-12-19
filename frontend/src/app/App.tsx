@@ -14,7 +14,7 @@ import { AiPage } from "../components/modules/AiPage";
 import { UpdateModal } from "../components/modules/UpdateModal";
 import {
   loadState, saveState, accentVars, APP_VERSION, compareVersions, resolveTheme, haptic,
-  id, todayISO, round2,
+  id, todayISO, round2, DEFAULT_AVATAR,
   type AppState, type NavKey, type Task, type Tx, type Note, type TodoItem, type Bill, type LedgerEntry,
   type AccentKey, type ThemeMode,
 } from "../lib/store";
@@ -141,16 +141,23 @@ export default function App() {
     },
     setLanguage: (language: AppState["language"]) => setState((s) => ({ ...s, language })),
     setAccent: (accent: AccentKey) => setState((s) => ({ ...s, accent })),
+    setTransparency: (transparency: number) => setState((s) => ({
+      ...s,
+      transparency: Math.max(0, Math.min(100, Number.isFinite(transparency) ? Math.round(transparency) : s.transparency)),
+    })),
     completeOnboarding: (name: string, currency: "INR" | "USD", focus: string) =>
       setState((s) => ({
         ...s,
         introSeen: true,
-        profile: { name: name.trim() || "Friend", currency, focus: focus.trim(), role: "", bio: "" },
+        profile: { name: name.trim() || "Friend", currency, focus: focus.trim(), role: "", bio: "", avatar: { ...DEFAULT_AVATAR } },
       })),
     updateProfile: (patch: Partial<NonNullable<AppState["profile"]>>) =>
       setState((s) => ({
         ...s,
-        profile: { ...(s.profile ?? { name: "Friend", currency: "INR" as const, focus: "", role: "", bio: "" }), ...patch },
+        profile: {
+          ...(s.profile ?? { name: "Friend", currency: "INR" as const, focus: "", role: "", bio: "", avatar: { ...DEFAULT_AVATAR } }),
+          ...patch,
+        },
       })),
     addTask: (title: string, priority: Task["priority"], due: string, tag: string) =>
       setState((s) => ({ ...s, tasks: [{ id: id(), title, priority, due, tag, done: false, createdAt: new Date().toISOString() }, ...s.tasks] })),
@@ -292,7 +299,7 @@ export default function App() {
     [state.themeMode, state.theme, systemDark],
   );
   const themeClass = `theme-root theme-${resolvedTheme}`;
-  const themeStyle = accentVars(state.accent);
+  const themeStyle = accentVars(state.accent, state.transparency);
 
   if (!state.profile) {
     return (
@@ -354,6 +361,7 @@ export default function App() {
             onThemeModeChange={api.setThemeMode}
             onLanguageChange={api.setLanguage}
             onAccentChange={api.setAccent}
+            onTransparencyChange={api.setTransparency}
             onUpdateProfile={api.updateProfile}
             onNavigate={navigate}
           />
@@ -379,6 +387,8 @@ export default function App() {
             onDeleteMemory={api.deleteMemory}
             onSetTimer={api.setTimerSeconds}
             onStartTimer={api.startTimer}
+            onPauseTimer={api.pauseTimer}
+            onResetTimer={api.resetTimer}
           />
         );
       default:
@@ -407,6 +417,7 @@ export default function App() {
         onBack={goBack}
         canBack={history.length > 0}
         profileName={state.profile.name}
+        profileAvatar={state.profile.avatar}
         themeMode={state.themeMode}
         onCycleThemeMode={api.cycleThemeMode}
       >

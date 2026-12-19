@@ -1,5 +1,5 @@
 {
-  "version": "1.5.0",
-  "notes": "Liquid animated background, 5 accent colours, English / Tamil / Tanglish, animated intro + setup, notes with to-do checkboxes, smarter Aki AI (add/remove/list tasks, notes, to-dos, money and memories), fixed graph & pie charts, glowing bars, 3D tab bump, people ledger with contra net-off, recurring bills, and an in-app update check.",
+  "version": "1.6.0",
+  "notes": "Blue glass transparency slider in Settings, rebuilt Aki AI that reliably adds/removes/lists tasks, notes, to-dos, expenses, income and gives richer summaries, doodle profile avatar maker (gender, face shape, hairstyle, glasses, accessories, skin and hair colours), floating capsule menu bar, and upgraded Pomodoro ring timer page.",
   "url": "https://github.com/aki28nk/Auraglass/actions/workflows/android-debug-apk.yml"
 }

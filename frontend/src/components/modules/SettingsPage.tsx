@@ -26,12 +26,13 @@ const ACCENT_NAMES: Record<AccentKey, TranslationKey> = {
 type CheckState = "idle" | "checking" | "uptodate" | "available" | "error";
 
 export function SettingsPage({
-  state, onThemeModeChange, onLanguageChange, onAccentChange, onUpdateProfile, onNavigate,
+  state, onThemeModeChange, onLanguageChange, onAccentChange, onTransparencyChange, onUpdateProfile, onNavigate,
 }: {
   state: AppState;
   onThemeModeChange: (m: ThemeMode) => void;
   onLanguageChange: (lang: AppState["language"]) => void;
   onAccentChange: (accent: AccentKey) => void;
+  onTransparencyChange: (value: number) => void;
   onUpdateProfile: (p: { name?: string; focus?: string; currency?: "INR" | "USD" }) => void;
   onNavigate: (k: NavKey) => void;
 }) {
@@ -110,6 +111,41 @@ export function SettingsPage({
                   </button>
                 ))}
               </div>
+            </div>
+
+            <div className="field transparency-field">
+              <div className="transparency-head">
+                <span>{t(lang, "settings.transparency")}</span>
+                <span className="transparency-value mono">{state.transparency}%</span>
+              </div>
+              <input
+                type="range"
+                className="transparency-slider"
+                min={0}
+                max={100}
+                step={1}
+                value={state.transparency}
+                aria-label={t(lang, "settings.transparency")}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={state.transparency}
+                aria-valuetext={`${state.transparency}%`}
+                onChange={(e) => onTransparencyChange(Number(e.target.value))}
+                onPointerUp={() => haptic(6)}
+                onKeyUp={() => haptic(5)}
+              />
+              <div className="transparency-scale" aria-hidden="true">
+                <span>{t(lang, "settings.transparencySolid")}</span>
+                <span>{t(lang, "settings.transparencyClear")}</span>
+              </div>
+              <div className="transparency-preview" aria-hidden="true">
+                <span className="tp-orb tp-orb-a" />
+                <span className="tp-orb tp-orb-b" />
+                <span className="tp-pane glass-panel">
+                  <Sparkles size={14} /> {t(lang, "settings.transparencyPreview")}
+                </span>
+              </div>
+              <p className="muted hint-text">{t(lang, "settings.transparencyHint")}</p>
             </div>
 
             <div className="field" style={{ marginBottom: 0 }}>

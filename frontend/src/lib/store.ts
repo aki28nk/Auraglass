@@ -7,7 +7,21 @@ export type ThemePreset = "frosted-light" | "translucent-dark" | "amoled-glass" 
 export type ThemeMode = "light" | "dark" | "auto";
 export type AccentKey = "lilac" | "rose" | "mint" | "amber" | "ocean";
 
-export type Profile = { name: string; currency: "INR" | "USD"; focus: string; role: string; bio: string; };
+export type AvatarGender = "neutral" | "feminine" | "masculine";
+export type AvatarFace = "oval" | "round" | "square" | "heart";
+export type AvatarHair = "short" | "bob" | "bun" | "long" | "curly" | "spiky" | "bald";
+export type AvatarGlasses = "none" | "round" | "square" | "sun";
+export type AvatarAccessory = "none" | "earrings" | "cap" | "headphones";
+export type AvatarConfig = {
+  gender: AvatarGender;
+  face: AvatarFace;
+  hair: AvatarHair;
+  glasses: AvatarGlasses;
+  accessory: AvatarAccessory;
+  skin: string;
+  hairColor: string;
+};
+export type Profile = { name: string; currency: "INR" | "USD"; focus: string; role: string; bio: string; avatar: AvatarConfig; };
 export type Task = { id: string; title: string; due: string; tag: string; priority: "Low"|"Medium"|"High"; done: boolean; createdAt: string; };
 export type Tx = { id: string; title: string; type: "income"|"expense"; account: string; category: string; amount: number; date: string; };
 export type TodoItem = { id: string; text: string; done: boolean; };
@@ -23,6 +37,7 @@ export type AppState = {
   theme: ThemePreset;
   themeMode: ThemeMode;
   accent: AccentKey;
+  transparency: number;
   language: Language;
   introSeen: boolean;
   tasks: Task[];
@@ -42,7 +57,7 @@ const KEY = "akitoolkit_state_v1";
 const LEGACY_KEY = "auraglass_state_v1";
 const uid = () => Math.random().toString(36).slice(2,10);
 
-export const APP_VERSION = "1.5.0";
+export const APP_VERSION = "1.6.0";
 
 export const ACCENTS: Record<AccentKey, { accent: string; accent2: string; accent3: string }> = {
   lilac: { accent: "#83519c", accent2: "#cf7f74", accent3: "#b795cf" },
@@ -52,9 +67,47 @@ export const ACCENTS: Record<AccentKey, { accent: string; accent2: string; accen
   ocean: { accent: "#315fb5", accent2: "#5e97da", accent3: "#9fc2ef" },
 };
 
-export function accentVars(key: AccentKey): CSSProperties {
+export const AVATAR_GENDERS: AvatarGender[] = ["neutral", "feminine", "masculine"];
+export const AVATAR_FACES: AvatarFace[] = ["oval", "round", "square", "heart"];
+export const AVATAR_HAIRS: AvatarHair[] = ["short", "bob", "bun", "long", "curly", "spiky", "bald"];
+export const AVATAR_GLASSES: AvatarGlasses[] = ["none", "round", "square", "sun"];
+export const AVATAR_ACCESSORIES: AvatarAccessory[] = ["none", "earrings", "cap", "headphones"];
+export const AVATAR_SKINS = ["#f6d7bd", "#efc29f", "#d99b72", "#b5764e", "#8a5637", "#5f3d2a"];
+export const AVATAR_HAIR_COLORS = ["#2a2024", "#5b3625", "#a35f2e", "#d6a14a", "#e8d6c0", "#c44f6a", "#5d58a6", "#3f8c82"];
+
+export const DEFAULT_AVATAR: AvatarConfig = {
+  gender: "neutral",
+  face: "oval",
+  hair: "short",
+  glasses: "none",
+  accessory: "none",
+  skin: AVATAR_SKINS[0],
+  hairColor: AVATAR_HAIR_COLORS[0],
+};
+
+export function normalizeAvatar(input: unknown): AvatarConfig {
+  const raw = (input && typeof input === "object" ? input : {}) as Partial<AvatarConfig>;
+  return {
+    gender: AVATAR_GENDERS.includes(raw.gender as AvatarGender) ? raw.gender as AvatarGender : DEFAULT_AVATAR.gender,
+    face: AVATAR_FACES.includes(raw.face as AvatarFace) ? raw.face as AvatarFace : DEFAULT_AVATAR.face,
+    hair: AVATAR_HAIRS.includes(raw.hair as AvatarHair) ? raw.hair as AvatarHair : DEFAULT_AVATAR.hair,
+    glasses: AVATAR_GLASSES.includes(raw.glasses as AvatarGlasses) ? raw.glasses as AvatarGlasses : DEFAULT_AVATAR.glasses,
+    accessory: AVATAR_ACCESSORIES.includes(raw.accessory as AvatarAccessory) ? raw.accessory as AvatarAccessory : DEFAULT_AVATAR.accessory,
+    skin: typeof raw.skin === "string" && raw.skin ? raw.skin : DEFAULT_AVATAR.skin,
+    hairColor: typeof raw.hairColor === "string" && raw.hairColor ? raw.hairColor : DEFAULT_AVATAR.hairColor,
+  };
+}
+
+export function accentVars(key: AccentKey, transparency = 16): CSSProperties {
   const a = ACCENTS[key] || ACCENTS.lilac;
-  return { "--accent": a.accent, "--accent-2": a.accent2, "--accent-3": a.accent3 } as CSSProperties;
+  const clear = Math.max(0, Math.min(100, Number.isFinite(transparency) ? transparency : 16));
+  return {
+    "--accent": a.accent,
+    "--accent-2": a.accent2,
+    "--accent-3": a.accent3,
+    "--glass-keep": `${(100 - clear * 0.45).toFixed(1)}%`,
+    "--glass-keep-strong": `${(100 - clear * 0.38).toFixed(1)}%`,
+  } as CSSProperties;
 }
 
 export const defaultState = (): AppState => ({
@@ -62,6 +115,7 @@ export const defaultState = (): AppState => ({
   theme: "frosted-light",
   themeMode: "auto",
   accent: "lilac",
+  transparency: 16,
   language: "en",
   introSeen: false,
   tasks: [],
@@ -91,11 +145,21 @@ export function loadState(): AppState {
     const timerLabel = typeof rawTimer.label === "string" && rawTimer.label && rawTimer.label !== "Focus session"
       ? rawTimer.label
       : "time.session";
+    const rawTransparency = Number((parsed as Partial<AppState>).transparency);
+    const transparency = Number.isFinite(rawTransparency) ? Math.max(0, Math.min(100, rawTransparency)) : base.transparency;
     return {
       ...base,
       ...parsed,
-      profile: parsed.profile ? { name: parsed.profile.name || "Friend", currency: (parsed.profile.currency==="USD"?"USD":"INR"), focus: parsed.profile.focus || "", role: (parsed.profile as any).role || "", bio: (parsed.profile as any).bio || "" } : null,
+      profile: parsed.profile ? {
+        name: parsed.profile.name || "Friend",
+        currency: (parsed.profile.currency === "USD" ? "USD" : "INR"),
+        focus: parsed.profile.focus || "",
+        role: (parsed.profile as any).role || "",
+        bio: (parsed.profile as any).bio || "",
+        avatar: normalizeAvatar((parsed.profile as any).avatar),
+      } : null,
       accent: (parsed.accent as AccentKey) || "lilac",
+      transparency,
       language: (parsed.language as Language) || "en",
       introSeen: parsed.profile ? (parsed.introSeen ?? true) : false,
       timer: { running: false, secondsLeft: Math.min(timerLeft, timerTotal), totalSeconds: timerTotal, label: timerLabel },

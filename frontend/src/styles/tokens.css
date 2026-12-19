@@ -27,8 +27,8 @@
   --accent: #83519c;
   --accent-2: #cf7f74;
   --accent-3: #b795cf;
-  --glass-fill: rgba(255, 250, 252, 0.78);
-  --glass-fill-strong: rgba(255, 252, 253, 0.94);
+  --glass-fill-base: rgba(255, 250, 252, 0.78);
+  --glass-fill-strong-base: rgba(255, 252, 253, 0.94);
   --glass-border: rgba(255, 255, 255, 0.82);
   --glass-border-inner: rgba(255, 255, 255, 0.5);
   --danger: #bf4558;
@@ -52,8 +52,8 @@
   --accent: #83519c;
   --accent-2: #cf7f74;
   --accent-3: #b795cf;
-  --glass-fill: rgba(255, 250, 252, 0.78);
-  --glass-fill-strong: rgba(255, 252, 253, 0.94);
+  --glass-fill-base: rgba(255, 250, 252, 0.78);
+  --glass-fill-strong-base: rgba(255, 252, 253, 0.94);
   --glass-border: rgba(255, 255, 255, 0.84);
   --glass-border-inner: rgba(255, 255, 255, 0.54);
   --income: #177a57;
@@ -72,8 +72,8 @@
   --accent: #d2b4e1;
   --accent-2: #f3c0b1;
   --accent-3: #6f5f86;
-  --glass-fill: rgba(46, 40, 52, 0.72);
-  --glass-fill-strong: rgba(54, 46, 62, 0.9);
+  --glass-fill-base: rgba(46, 40, 52, 0.72);
+  --glass-fill-strong-base: rgba(54, 46, 62, 0.9);
   --glass-border: rgba(255, 255, 255, 0.16);
   --glass-border-inner: rgba(255, 255, 255, 0.12);
   --shadow-glass: 0 12px 34px rgba(0, 0, 0, 0.28), 0 2px 7px rgba(0, 0, 0, 0.18);
@@ -94,8 +94,8 @@
   --accent: #d9bce8;
   --accent-2: #f1bda9;
   --accent-3: #5a4868;
-  --glass-fill: rgba(30, 27, 34, 0.7);
-  --glass-fill-strong: rgba(39, 34, 45, 0.92);
+  --glass-fill-base: rgba(30, 27, 34, 0.7);
+  --glass-fill-strong-base: rgba(39, 34, 45, 0.92);
   --glass-border: rgba(222, 198, 235, 0.2);
   --glass-border-inner: rgba(255, 255, 255, 0.1);
   --shadow-glass: 0 12px 34px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(200, 170, 220, 0.07);
@@ -116,8 +116,8 @@
   --accent: #83519c;
   --accent-2: #cf7f74;
   --accent-3: #b795cf;
-  --glass-fill: rgba(255, 251, 249, 0.8);
-  --glass-fill-strong: rgba(255, 252, 250, 0.95);
+  --glass-fill-base: rgba(255, 251, 249, 0.8);
+  --glass-fill-strong-base: rgba(255, 252, 250, 0.95);
   --glass-border: rgba(255, 255, 255, 0.86);
   --glass-border-inner: rgba(255, 255, 255, 0.56);
   --income: #177a57;

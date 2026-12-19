@@ -21,31 +21,81 @@ type AiApi = {
   onDeleteMemory: (id: string) => void;
   onSetTimer: (s: number) => void;
   onStartTimer: () => void;
+  onPauseTimer: () => void;
+  onResetTimer: (seconds?: number, label?: string) => void;
 };
 
 const CHIPS: Array<{ label: TranslationKey; command: string }> = [
   { label: "ai.chipProgress", command: "summarize my progress" },
   { label: "ai.chipAddTask", command: "add task revise DSA tomorrow" },
-  { label: "ai.chipExpense", command: "spent 250 on food" },
-  { label: "ai.chipTodo", command: "add todo buy milk" },
-  { label: "ai.chipRemember", command: "remember I prefer morning study" },
   { label: "ai.chipList", command: "list tasks" },
+  { label: "ai.chipNote", command: "add note Physics formulas" },
+  { label: "ai.chipTodo", command: "add todo buy milk" },
+  { label: "ai.chipExpense", command: "spent 250 on food" },
+  { label: "ai.chipIncome", command: "income 5000 salary" },
+  { label: "ai.chipListExpense", command: "list expenses" },
+  { label: "ai.chipRemember", command: "remember I prefer morning study" },
 ];
 
 const norm = (s: string) => s.toLowerCase().replace(/[“”"'?!.,:;]/g, " ").replace(/\s+/g, " ").trim();
 const cap = (s: string) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 
-function matches(text: string, query: string) {
-  const a = norm(text);
+// Pick the strongest match so "call bank" never silently edits "call mom".
+function findBest<T>(items: T[], getText: (item: T) => string, query: string): T | undefined {
   const q = norm(query);
-  if (!q) return false;
-  if (a.includes(q) || q.includes(a)) return true;
-  return q.split(" ").some((word) => word.length > 2 && a.includes(word));
+  if (!q) return undefined;
+  let best: T | undefined;
+  let bestScore = 0;
+  for (const item of items) {
+    const text = norm(getText(item));
+    if (!text) continue;
+    let score = 0;
+    if (text === q) score = 100;
+    else if (` ${text} `.includes(` ${q} `)) score = 90;
+    else if (text.includes(q)) score = 80;
+    else if (q.includes(text)) score = 60;
+    else {
+      const queryWords = q.split(" ").filter((word) => word.length > 2);
+      const textWords = text.split(" ").filter((word) => word.length > 2);
+      if (queryWords.length && queryWords.every((word) => text.includes(word))) score = 40;
+      else if (queryWords.length) {
+        const hits = queryWords.filter((word) => textWords.some((tw) => tw.includes(word) || word.includes(tw))).length;
+        if (hits > 0) score = Math.round((hits / queryWords.length) * 30);
+      }
+    }
+    if (score > bestScore) {
+      best = item;
+      bestScore = score;
+    }
+  }
+  return bestScore >= 30 ? best : undefined;
+}
+
+function cleanCategory(rest: string, fallback: string) {
+  const value = (rest || "")
+    .replace(/^(?:(?:on|for|towards|to|at|in|from|as|via|of|about|ku|kku|la|a|an|the|my|some)\s+)+/i, "")
+    .replace(/[.!?]+$/g, "")
+    .trim();
+  return value || fallback;
+}
+
+function stripWakeWords(text: string) {
+  let out = text.trim();
+  let prev = "";
+  while (out && out !== prev) {
+    prev = out;
+    out = out.replace(
+      /^(?:hey|hi|hello|ok|okay|please|pls|can you|could you|would you|will you|i want you to|i want to|i need to|i need|help me to|help me|enna|aki ai|aki|konjam|seri)\b[\s,:-]*/i,
+      "",
+    ).trim();
+  }
+  return out;
 }
 
 export function AiPage({
   state, onAddChat, onClear, onAddTask, onToggleTask, onDeleteTask, onAddNote, onDeleteNote,
-  onAddTodo, onRemoveTodo, onAddTx, onDeleteTx, onAddMemory, onDeleteMemory, onSetTimer, onStartTimer,
+  onAddTodo, onRemoveTodo, onAddTx, onDeleteTx, onAddMemory, onDeleteMemory, onSetTimer,
+  onStartTimer, onPauseTimer, onResetTimer,
 }: {
   state: AppState;
   onAddChat: (role: "user" | "assistant", text: string) => void;
@@ -63,6 +113,8 @@ export function AiPage({
   onDeleteMemory: AiApi["onDeleteMemory"];
   onSetTimer: AiApi["onSetTimer"];
   onStartTimer: AiApi["onStartTimer"];
+  onPauseTimer: AiApi["onPauseTimer"];
+  onResetTimer: AiApi["onResetTimer"];
 }) {
   const lang = state.language;
   const [input, setInput] = useState("");
@@ -79,7 +131,7 @@ export function AiPage({
     haptic(8);
     const api: AiApi = {
       onAddTask, onToggleTask, onDeleteTask, onAddNote, onDeleteNote, onAddTodo, onRemoveTodo,
-      onAddTx, onDeleteTx, onAddMemory, onDeleteMemory, onSetTimer, onStartTimer,
+      onAddTx, onDeleteTx, onAddMemory, onDeleteMemory, onSetTimer, onStartTimer, onPauseTimer, onResetTimer,
     };
     const reply = handleCommand(raw, state, api, currency, lang);
     onAddChat("user", raw);
@@ -123,7 +175,7 @@ export function AiPage({
           </div>
           <div className="chip-wrap ai-prompts">
             {CHIPS.map((chip) => (
-              <button key={chip.command} className="chip chip-btn" onClick={() => send(chip.command)}>
+              <button key={chip.command} type="button" className="chip chip-btn" onClick={() => send(chip.command)}>
                 {t(lang, chip.label)}
               </button>
             ))}
@@ -173,8 +225,7 @@ export function AiPage({
 }
 
 export function handleCommand(rawInput: string, state: AppState, api: AiApi, currency: "INR" | "USD", lang: AppState["language"]): string {
-  const clean = rawInput.trim().replace(/[.!?]+$/g, "");
-  const lower = clean.toLowerCase();
+  const clean = rawInput.trim().replace(/[.!?]+$/g, "").replace(/\s+/g, " ");
   const reply = (key: TranslationKey, vars?: Record<string, string | number>) => t(lang, key, vars);
   const name = state.profile?.name || "there";
 
@@ -187,76 +238,102 @@ export function handleCommand(rawInput: string, state: AppState, api: AiApi, cur
     return reply("ai.r.help");
   }
 
+  const c = stripWakeWords(clean) || clean;
+  const lower = c.toLowerCase();
+  const wantsList = /\b(list|show|view|display|see|what(?:'s|s)?|which|all|my|pending|open|remaining|incomplete|count|how many|how much|enna|engal|paar|kattu|irukka)\b/i.test(lower);
+
   // ---- Add task ----
-  const addTask =
-    clean.match(/^(?:add|create|new|make|seru|sethu|podhu)\s+(?:a\s+|new\s+|oru\s+)?(?:task|vela|velai)\s*[:\-]?\s*(.+)$/i) ||
-    clean.match(/^(?:task|vela|velai)\s+(?:add|seru|sethu|podhu)\s*[:\-]?\s*(.+)$/i) ||
-    clean.match(/^(?:add|create|new)\s+(.+?)\s+(?:as\s+)?(?:a\s+)?task$/i);
-  if (addTask) {
-    const due = /\b(tomorrow|naalai|naalaiku)\b/i.test(clean) ? "Tomorrow" : "Today";
-    const title = addTask[1]
-      .replace(/\b(today|tomorrow|naalai|naalaiku|innu|indru)\b/gi, "")
+  const taskCore =
+    c.match(/^(?:add|create|make|new|set|put|log|seru|sethu|podhu)\s+(?:me\s+|a\s+|an\s+|new\s+|one\s+|oru\s+|urgent\s+|important\s+|high(?:[-\s]+priority)?\s+|low(?:[-\s]+priority)?\s+)*(?:task|vela|velai)\s*(?:to\s+|called\s+|titled\s+|named\s+)?[:\-]?\s*(.+)$/i) ||
+    c.match(/^(?:task|vela|velai)\s*[:\-]\s*(.+)$/i) ||
+    c.match(/^(?:add|create|make|new|seru)\s+(.+?)\s+(?:as\s+|to\s+|into\s+)?(?:my\s+|the\s+|a\s+)?(?:tasks?|to-?do\s+list|velaigal)\s*$/i) ||
+    c.match(/^(?:remind\s+me\s+to|remember\s+to)\s+(.+)$/i) ||
+    c.match(/^(?:task|vela|velai)\s+(?:add|create|new|seru|sethu)\s*[:\-]?\s*(.+)$/i);
+  if (taskCore) {
+    const rawTitle = taskCore[1].trim();
+    const due = /\b(tomorrow|naalai|naalaiku)\b/i.test(clean)
+      ? "Tomorrow"
+      : /\b(next week|adutha vaaram)\b/i.test(clean)
+        ? "Next week"
+        : "Today";
+    const title = rawTitle
+      .replace(/\b(by|on|before|for)?\s*(today|tomorrow|tonight|evening|morning|next week|naalai|naalaiku|innu|indru|adutha vaaram)\b/gi, "")
       .replace(/\s+/g, " ")
       .replace(/^[,\-:\s]+|[,\-:\s]+$/g, "")
       .trim() || "New task";
-    const priority: Task["priority"] = /\b(urgent|high|important|mukkiyam)\b/i.test(clean) ? "High" : "Medium";
+    const priority: Task["priority"] = /\b(urgent|high(?:[-\s]+priority)?|important|mukkiyam)\b/i.test(clean)
+      ? "High"
+      : /\b(low(?:[-\s]+priority)?|later|someday|kuraivu)\b/i.test(clean)
+        ? "Low"
+        : "Medium";
     api.onAddTask(title, priority, due, "ai");
     return reply("ai.r.addedTask", { title, due });
   }
 
-  // ---- Add note ----
-  const addNote =
-    clean.match(/^(?:add|create|make|new|save|seru)\s+(?:a\s+|new\s+|oru\s+)?(?:note|kurippu)\s*[:\-]?\s*(.+)$/i) ||
-    clean.match(/^(?:note|kurippu)\s+(?:add|create|seru|save)\s*[:\-]?\s*(.+)$/i);
-  if (addNote) {
-    const content = addNote[1].trim();
-    const title = content.length > 42 ? `${content.slice(0, 42).trim()}…` : content;
-    api.onAddNote(title, content, "All");
-    return reply("ai.r.addedNote", { title });
-  }
-
   // ---- Add to-do ----
   const addTodo =
-    clean.match(/^(?:add|create|new|seru|sethu|podhu)\s+(?:a\s+|new\s+|oru\s+)?(?:to-?do)\s*[:\-]?\s*(.+)$/i) ||
-    clean.match(/^(?:to-?do)\s+(?:add|seru|sethu|podhu)\s*[:\-]?\s*(.+)$/i);
+    c.match(/^(?:add|create|make|new|put|log|seru|sethu|podhu)\s+(?:me\s+|a\s+|an\s+|new\s+|one\s+|oru\s+)?(?:to-?do|todo|checklist\s+item)\s*(?:item\s+)?(?:to\s+|in\s+|called\s+|titled\s+|named\s+)?[:\-]?\s*(.+)$/i) ||
+    c.match(/^(?:to-?do|todo)\s*[:\-]\s*(.+)$/i) ||
+    c.match(/^(?:add|create|make|new|seru)\s+(.+?)\s+(?:as\s+|to\s+|into\s+)?(?:my\s+|the\s+|a\s+)?(?:to-?dos?|todo\s+list)\s*$/i) ||
+    c.match(/^(?:to-?do|todo)\s+(?:add|create|seru|sethu)\s*[:\-]?\s*(.+)$/i);
   if (addTodo) {
-    const text = addTodo[1].trim();
-    api.onAddTodo(text);
-    return reply("ai.r.addedTodo", { text });
+    const text = addTodo[1].replace(/^[,\-:\s]+|[,\-:\s]+$/g, "").trim();
+    if (text) {
+      api.onAddTodo(text);
+      return reply("ai.r.addedTodo", { text });
+    }
+  }
+
+  // ---- Add note ----
+  const addNote =
+    c.match(/^(?:add|create|make|new|save|write|take|seru|ezhudu)\s+(?:me\s+|a\s+|an\s+|new\s+|one\s+|oru\s+)?(?:note|kurippu)\s*(?:called\s+|titled\s+|named\s+|about\s+|of\s+|on\s+|for\s+)?[:\-]?\s*(.+)$/i) ||
+    c.match(/^(?:note|kurippu)\s*[:\-]\s*(.+)$/i) ||
+    c.match(/^(?:note|kurippu)\s+(?:add|create|save|seru|ezhudu)\s*[:\-]?\s*(.+)$/i);
+  if (addNote) {
+    const content = addNote[1].trim();
+    const parts = content.split(/\s*\|\s*|\s+[-–—]\s+/);
+    const rawTitle = (parts[0] || content).replace(/^[,\-:\s]+|[,\-:\s]+$/g, "").trim();
+    const body = parts.length > 1 ? parts.slice(1).join(" - ").trim() : content;
+    const title = rawTitle.length > 48 ? `${rawTitle.slice(0, 48).trim()}…` : (rawTitle || "Note");
+    api.onAddNote(title, body, "All");
+    return reply("ai.r.addedNote", { title });
   }
 
   // ---- Remove task ----
   const delTask =
-    clean.match(/^(?:remove|delete|neeku|cancel)\s+(?:the\s+|a\s+)?(?:task|vela|velai)\s*[:\-]?\s*(.+)$/i) ||
-    clean.match(/^(?:remove|delete|cancel)\s+(.+?)\s+(?:task|vela|velai)$/i) ||
-    clean.match(/^(?:task|vela|velai)\s+(.+?)\s+(?:remove|delete|neeku)$/i);
+    c.match(/^(?:remove|delete|drop|clear|neeku|neekidu)\s+(?:the\s+|my\s+|a\s+|an\s+|that\s+|this\s+)?(?:task|vela|velai)\s*[:\-]?\s*(.+)$/i) ||
+    c.match(/^(?:remove|delete|drop|neeku|neekidu)\s+(.+?)\s+(?:from\s+)?(?:my\s+|the\s+)?(?:tasks?|vela|velai)(?:\s+list)?$/i) ||
+    c.match(/^(?:task|vela|velai)\s+(.+?)\s+(?:remove|delete|neeku|neekidu)(?:\s+pannu)?$/i);
   if (delTask) {
     const query = delTask[1].trim();
-    const found = state.tasks.find((task) => matches(task.title, query));
+    const found = findBest(state.tasks, (task) => task.title, query);
     if (!found) return reply("ai.r.taskNotFound", { query });
     api.onDeleteTask(found.id);
     return reply("ai.r.removedTask", { title: found.title });
   }
 
   // ---- Complete task ----
-  const doneTask = clean.match(/^(?:complete|finish|done|mudichu|mudikku|mudikkavum)\s+(?:the\s+|a\s+)?(?:task|vela|velai)?\s*[:\-]?\s*(.+)$/i);
+  const doneTask =
+    c.match(/^(?:complete|finish|done|tick|mudichu|mudikku|mudikkavum)\s+(?:off\s+|as\s+done\s+|done\s+|the\s+|my\s+|a\s+|this\s+)?(?:task|vela|velai)?\s*[:\-]?\s*(.+)$/i) ||
+    c.match(/^(?:mark|set)\s+(.+?)\s+(?:as\s+)?(?:done|complete|completed|finished)$/i);
   if (doneTask) {
-    const query = doneTask[1].trim();
-    const found = state.tasks.find((task) => matches(task.title, query));
+    const query = doneTask[1].replace(/\b(as\s+)?(done|complete|completed|finished)\b/gi, "").trim();
+    const found = query ? findBest(state.tasks, (task) => task.title, query) : undefined;
     if (found) {
       if (!found.done) api.onToggleTask(found.id);
       return reply("ai.r.taskDone", { title: found.title });
     }
-    if (/\b(task|vela|velai)\b/i.test(clean)) return reply("ai.r.taskNotFound", { query });
+    return reply("ai.r.taskNotFound", { query });
   }
 
   // ---- Remove note ----
   const delNote =
-    clean.match(/^(?:remove|delete|neeku)\s+(?:the\s+|a\s+)?(?:note|kurippu)\s*[:\-]?\s*(.+)$/i) ||
-    clean.match(/^(?:note|kurippu)\s+(.+?)\s+(?:remove|delete|neeku)$/i);
+    c.match(/^(?:remove|delete|drop|neeku|neekidu)\s+(?:the\s+|my\s+|a\s+|an\s+|that\s+)?(?:note|kurippu)\s*[:\-]?\s*(.+)$/i) ||
+    c.match(/^(?:remove|delete|drop|neeku|neekidu)\s+(.+?)\s+(?:from\s+)?(?:my\s+|the\s+)?(?:notes?|kurippugal|kurippu)$/i) ||
+    c.match(/^(?:note|kurippu)\s+(.+?)\s+(?:remove|delete|neeku|neekidu)(?:\s+pannu)?$/i);
   if (delNote) {
     const query = delNote[1].trim();
-    const found = state.notes.find((note) => matches(note.title, query) || (note.body && matches(note.body, query)));
+    const found = findBest(state.notes, (note) => `${note.title} ${note.body}`, query);
     if (!found) return reply("ai.r.noteNotFound", { query });
     api.onDeleteNote(found.id);
     return reply("ai.r.removedNote", { title: found.title });
@@ -264,34 +341,33 @@ export function handleCommand(rawInput: string, state: AppState, api: AiApi, cur
 
   // ---- Remove to-do ----
   const delTodo =
-    clean.match(/^(?:remove|delete|neeku)\s+(?:the\s+|a\s+)?(?:to-?do)\s*[:\-]?\s*(.+)$/i) ||
-    clean.match(/^(?:remove|delete)\s+(.+?)\s+(?:to-?do)$/i) ||
-    clean.match(/^(?:to-?do)\s+(.+?)\s+(?:remove|delete|neeku)$/i);
+    c.match(/^(?:remove|delete|drop|neeku|neekidu)\s+(?:the\s+|my\s+|a\s+|an\s+|that\s+)?(?:to-?do|todo)\s*[:\-]?\s*(.+)$/i) ||
+    c.match(/^(?:remove|delete|drop|neeku|neekidu)\s+(.+?)\s+(?:from\s+)?(?:my\s+|the\s+)?(?:to-?dos?|todo\s+list)$/i) ||
+    c.match(/^(?:to-?do|todo)\s+(.+?)\s+(?:remove|delete|neeku|neekidu)(?:\s+pannu)?$/i);
   if (delTodo) {
     const query = delTodo[1].trim();
     const allTodos = state.notes.flatMap((note) => note.todos);
-    const found = allTodos.find((todo) => matches(todo.text, query));
+    const found = findBest(allTodos, (todo) => todo.text, query);
     if (!found) return reply("ai.r.todoNotFound", { query });
     api.onRemoveTodo(found.text);
     return reply("ai.r.removedTodo", { text: found.text });
   }
 
   // ---- Remove transaction ----
-  const delTx =
-    clean.match(/^(?:remove|delete|neeku)\s+(?:the\s+|last\s+|a\s+)?(?:expense|income|transaction)\s*[:\-]?\s*(.+)$/i) ||
-    clean.match(/^(?:remove|delete|neeku)\s+(?:the\s+|last\s+|a\s+)?(?:expense|income|transaction)$/i);
+  const delTx = c.match(/^(?:remove|delete|undo|drop|neeku|neekidu)\s+(?:the\s+|my\s+|a\s+|an\s+|last\s+|that\s+|this\s+)?(?:expense|income|transaction|entry)\s*[:\-]?\s*(.*)$/i);
   if (delTx) {
-    const query = delTx[1] ? delTx[1].trim() : "";
+    const query = delTx[1].trim();
+    const kind = /\b(expense|selavu)\b/i.test(c) ? "expense" : /\b(income|varumanam|sambalam)\b/i.test(c) ? "income" : null;
     const found = query
-      ? state.txs.find((tx) => matches(tx.title, query) || matches(tx.category, query) || String(tx.amount) === query)
-      : state.txs[0];
-    if (!found) return reply("ai.r.txNotFound", { query });
+      ? findBest(state.txs.filter((tx) => !kind || tx.type === kind), (tx) => `${tx.title} ${tx.category} ${tx.amount}`, query)
+      : (kind ? state.txs.find((tx) => tx.type === kind) : state.txs[0]);
+    if (!found) return reply("ai.r.txNotFound", { query: query || (kind === "income" ? "income" : kind === "expense" ? "expense" : "transaction") });
     api.onDeleteTx(found.id);
     return reply("ai.r.removedTx", { title: found.title });
   }
 
   // ---- Remember ----
-  const remember = clean.match(/^(?:remember|note\s+down|keep\s+in\s+mind|nyabagam\s+vai|nyabagathula\s+vai|gnyabagam\s+vai)\b[:,]?\s*(.+)$/i);
+  const remember = c.match(/^(?:remember|note\s+down|keep\s+in\s+mind|nyabagam\s+vai|nyabagathula\s+vai|gnyabagam\s+vai)\b[:,]?\s*(?:that\s+)?(.+)$/i);
   if (remember) {
     const text = remember[1].trim();
     api.onAddMemory(text);
@@ -300,30 +376,92 @@ export function handleCommand(rawInput: string, state: AppState, api: AiApi, cur
 
   // ---- Forget ----
   const forget =
-    clean.match(/^(?:forget|marandhu\s+vidu|marakka)\s+(?:the\s+|memory\s+)?(.+)$/i) ||
-    clean.match(/^(?:remove|delete)\s+(?:the\s+)?memory\s*[:\-]?\s*(.+)$/i);
+    c.match(/^(?:forget|marandhu\s+vidu|marakka)\s+(?:the\s+|memory\s+|about\s+)?(.+)$/i) ||
+    c.match(/^(?:remove|delete)\s+(?:the\s+)?memory\s*[:\-]?\s*(.+)$/i);
   if (forget) {
     const query = forget[1].trim();
-    const found = state.memories.find((memory) => matches(memory.text, query));
+    const found = findBest(state.memories, (memory) => memory.text, query);
     if (!found) return reply("ai.r.memoryNotFound", { query });
     api.onDeleteMemory(found.id);
     return reply("ai.r.memoryRemoved", { text: found.text });
   }
 
   // ---- List memories ----
-  const wantsList = /\b(list|show|view|display|what|whats|which|all|my|enna|engal|paar|kattu)\b/i.test(lower);
   if (
     /\bmemor(?:y|ies)\b/i.test(lower) ||
     (/^(what|ennala)\b/i.test(lower) && /\b(remember|nyabagam)\b/i.test(lower)) ||
-    /^nyabagangal\b/i.test(lower)
+    /^nyabagangal\b/i.test(lower) ||
+    /\bwhat\s+do\s+you\s+(remember|know)\b/i.test(lower)
   ) {
     if (state.memories.length === 0) return reply("ai.r.noMemories");
     const items = state.memories.map((memory) => `• ${memory.text}`).join("\n");
     return reply("ai.r.memoriesList", { items });
   }
 
+  // ---- Focus timer ----
+  if (/^(?:pause|stop|hold)\s+(?:the\s+|my\s+)?(?:timer|pomodoro|pomo|focus|neram)(?:\s+timer)?$/i.test(c)) {
+    api.onPauseTimer();
+    return reply("ai.r.timerPaused");
+  }
+  if (/^(?:reset|restart|cancel)\s+(?:the\s+|my\s+)?(?:timer|pomodoro|pomo|focus|neram)(?:\s+timer)?(?:\s+to\s+25(?:\s*min(?:ute)?s?)?)?$/i.test(c)) {
+    api.onResetTimer();
+    return reply("ai.r.timerReset");
+  }
+  if (/^(?:start|resume|run|continue|go)\s+(?:the\s+|my\s+)?(?:timer|pomodoro|pomo|focus|neram)(?:\s+timer)?$/i.test(c)) {
+    api.onStartTimer();
+    return reply("ai.r.timerStarted");
+  }
+  const timer =
+    c.match(/^(?:set|start|begin|open|run|do)?\s*(?:a\s+|an\s+|my\s+|the\s+|focus\s+|pomodoro\s+|pomo\s+)?(?:timer|pomodoro|pomo|focus|neram)\s*(?:for|to|of|at|ku)?\s*(\d{1,3})\s*(?:min(?:ute)?s?|mins?|nimisham|nim)?(?:\s+.*)?$/i) ||
+    c.match(/^(?:set|start|begin)\s+(?:a\s+|an\s+|my\s+|the\s+)?(\d{1,3})\s*(?:min(?:ute)?s?|mins?|nimisham|nim)\s*(?:focus\s+|pomodoro\s+|pomo\s+)?(?:timer|pomodoro|pomo|focus|neram)$/i) ||
+    c.match(/^(\d{1,3})\s*(?:min(?:ute)?s?|mins?|nimisham|nim)\s*(?:focus\s+|pomodoro\s+)?(?:timer|pomodoro|focus|neram)$/i) ||
+    c.match(/^(?:set|start|begin)\s+(?:a\s+|an\s+|my\s+|the\s+)?(?:timer|pomodoro|pomo|focus|neram)(?:\s+for)?\s*(\d{1,3})\s*(?:min(?:ute)?s?|mins?|nimisham|nim)?$/i);
+  if (timer) {
+    const mins = Math.min(180, Math.max(1, Number(timer[1])));
+    api.onSetTimer(mins * 60);
+    api.onStartTimer();
+    return reply("ai.r.timerSet", { mins });
+  }
+  if (/^(?:set|start|begin|open)\s+(?:a\s+|the\s+|my\s+)?(?:pomodoro|focus\s+timer|timer|focus|neram)(?:\s+timer)?$/i.test(c)) {
+    api.onStartTimer();
+    return reply("ai.r.timerStarted");
+  }
+
+  // ---- Summary ----
+  if (/\b(summarize|summary|progress|overview|report|munnettram|munnettra)\b/i.test(lower)) {
+    const open = state.tasks.filter((task) => !task.done).length;
+    const done = state.tasks.filter((task) => task.done).length;
+    const allTodos = state.notes.flatMap((note) => note.todos);
+    const todoDone = allTodos.filter((todo) => todo.done).length;
+    const openLedger = state.ledger.filter((entry) => entry.status !== "settled");
+    const receivable = openLedger.filter((entry) => entry.type === "receivable").reduce((sum, entry) => sum + entry.amount, 0);
+    const payable = openLedger.filter((entry) => entry.type === "payable").reduce((sum, entry) => sum + entry.amount, 0);
+    const incomeTxs = state.txs.filter((tx) => tx.type === "income");
+    const expenseTxs = state.txs.filter((tx) => tx.type === "expense");
+    const totalIncome = incomeTxs.reduce((sum, tx) => sum + tx.amount, 0);
+    const totalExpense = expenseTxs.reduce((sum, tx) => sum + tx.amount, 0);
+    const priorityRank: Record<Task["priority"], number> = { High: 0, Medium: 1, Low: 2 };
+    const topTask = [...state.tasks]
+      .filter((task) => !task.done)
+      .sort((a, b) => priorityRank[a.priority] - priorityRank[b.priority])[0];
+    const expenseByCategory = new Map<string, number>();
+    for (const tx of expenseTxs) {
+      const key = tx.category || "General";
+      expenseByCategory.set(key, (expenseByCategory.get(key) ?? 0) + tx.amount);
+    }
+    const topExpense = [...expenseByCategory.entries()].sort((a, b) => b[1] - a[1])[0];
+    return reply("ai.r.summary", {
+      done, open, notes: state.notes.length, todoDone, todoTotal: allTodos.length,
+      receivable: fmtMoney(receivable, currency), payable: fmtMoney(payable, currency),
+      income: fmtMoney(totalIncome, currency), expense: fmtMoney(totalExpense, currency),
+      balance: fmtMoney(totalIncome - totalExpense, currency),
+      topCategory: topExpense ? `${cap(topExpense[0])} ${fmtMoney(topExpense[1], currency)}` : "—",
+      topTask: topTask ? topTask.title : "—",
+    });
+  }
+
   // ---- List to-dos ----
-  if (/\b(to-?dos?)\b/i.test(lower) && wantsList) {
+  if (/\b(to-?dos?|todo)\b/i.test(lower) && wantsList) {
     const allTodos = state.notes.flatMap((note) => note.todos);
     if (allTodos.length === 0) return reply("ai.r.noTodos");
     const items = allTodos.map((todo) => `• ${todo.done ? "✓" : "☐"} ${todo.text}`).join("\n");
@@ -349,29 +487,48 @@ export function handleCommand(rawInput: string, state: AppState, api: AiApi, cur
   }
 
   // ---- Log expense ----
-  const spent = clean.match(/(?:spent|spend|expense|paid|pay|selavu|selavittu)\s*(?:rs\.?|₹|\$)?\s*(\d+(?:\.\d+)?)(?:\s+(?:on|for|towards|to|ku|kku|la|in)?\s*(.*))?$/i);
-  if (spent) {
-    const amount = Number(spent[1]);
-    if (Number.isFinite(amount) && amount > 0) {
-      const category = (spent[2] || "General").replace(/^(?:on|for|towards|to|ku|kku|la|in)\s+/i, "").trim() || "General";
-      api.onAddTx({ title: cap(category), amount, type: "expense", account: "Cash", category, date: todayISO() });
-      return reply("ai.r.addedExpense", { category, amount: fmtMoney(amount, currency) });
-    }
+  const expenseMatchers: RegExp[] = [
+    /^(?:i\s+)?(?:spent|spend|paid|pay|gave)\s+(?:rs\.?|inr|₹|\$)?\s*(\d+(?:\.\d+)?)\s*(?:rs\.?|rupees?|inr|dollars?)?\s*(.*)$/i,
+    /^(?:expense|spent|selavu|selavittu)\s*(?:of\s+|rs\.?|inr|₹|\$)?\s*(\d+(?:\.\d+)?)\s*(?:rs\.?|rupees?|inr|dollars?)?\s*(.*)$/i,
+    /^(?:add|log|record|create|new|seru|note\s+down)\s+(?:an?\s+|new\s+|my\s+|oru\s+)?(?:expense|spend|spending|selavu)\s*(?:of\s+|for\s+|rs\.?|inr|₹|\$)?\s*(\d+(?:\.\d+)?)\s*(?:rs\.?|rupees?|inr|dollars?)?\s*(.*)$/i,
+    /^(?:add|log|record|create|new|seru)\s+(?:an?\s+|new\s+|my\s+|oru\s+)?(?:rs\.?|inr|₹|\$)?\s*(\d+(?:\.\d+)?)\s*(?:rs\.?|rupees?|inr|dollars?)?\s+(?:on|for|towards|to)\s+(.+)$/i,
+    /^(?:rs\.?|inr|₹|\$)?\s*(\d+(?:\.\d+)?)\s*(?:rs\.?|rupees?|inr|dollars?)?\s+(?:on|for|towards|to)\s+(.+)$/i,
+  ];
+  for (const matcher of expenseMatchers) {
+    const match = c.match(matcher);
+    if (!match) continue;
+    const amount = Number(match[1]);
+    if (!Number.isFinite(amount) || amount <= 0) continue;
+    const category = cleanCategory(match[2] || "", "General");
+    api.onAddTx({ title: cap(category), amount, type: "expense", account: "Cash", category, date: todayISO() });
+    return reply("ai.r.addedExpense", { category: cap(category), amount: fmtMoney(amount, currency) });
   }
 
   // ---- Log income ----
-  const income = clean.match(/(?:income|earned|earn|received|receive|got|varumanam|sambalam)\s*(?:rs\.?|₹|\$)?\s*(\d+(?:\.\d+)?)(?:\s+(?:from|for|as|via|la|ku)?\s*(.*))?$/i);
-  if (income) {
-    const amount = Number(income[1]);
-    if (Number.isFinite(amount) && amount > 0) {
-      const category = (income[2] || "Income").trim() || "Income";
+  const incomeMatchers: RegExp[] = [
+    /^(?:i\s+)?(?:earned|earn|received|receive|got|get|gained)\s+(?:rs\.?|inr|₹|\$)?\s*(\d+(?:\.\d+)?)\s*(?:rs\.?|rupees?|inr|dollars?)?\s*(.*)$/i,
+    /^(?:income|varumanam|sambalam|salary)\s*(?:of\s+|rs\.?|inr|₹|\$)?\s*(\d+(?:\.\d+)?)\s*(?:rs\.?|rupees?|inr|dollars?)?\s*(.*)$/i,
+    /^(?:add|log|record|create|new|seru)\s+(?:an?\s+|new\s+|my\s+|oru\s+)?(?:income|earning|salary|varumanam|sambalam)\s*(?:of\s+|from\s+|for\s+|rs\.?|inr|₹|\$)?\s*(\d+(?:\.\d+)?)\s*(?:rs\.?|rupees?|inr|dollars?)?\s*(.*)$/i,
+    /^(?:add|log|record|create|new|seru)\s+(?:an?\s+|new\s+|my\s+|oru\s+)?(?:rs\.?|inr|₹|\$)?\s*(\d+(?:\.\d+)?)\s*(?:rs\.?|rupees?|inr|dollars?)?\s+(?:as|from)\s+(.+?)\s*(?:income|salary|sambalam)?$/i,
+  ];
+  if (!/\b(expense|expenses|selavu|spend|spent)\b/i.test(lower)) {
+    for (const matcher of incomeMatchers) {
+      const match = c.match(matcher);
+      if (!match) continue;
+      const amount = Number(match[1]);
+      if (!Number.isFinite(amount) || amount <= 0) continue;
+      let category = cleanCategory(match[2] || "", "");
+      if (!category) category = /\b(salary|sambalam)\b/i.test(c) ? "Salary" : "Income";
       api.onAddTx({ title: cap(category), amount, type: "income", account: "Bank", category, date: todayISO() });
-      return reply("ai.r.addedIncome", { amount: fmtMoney(amount, currency), category });
+      return reply("ai.r.addedIncome", { amount: fmtMoney(amount, currency), category: cap(category) });
     }
   }
 
   // ---- List transactions ----
-  if (/\b(transactions?|expenses?|income|money|panam|selavu|varumanam)\b/i.test(lower) && wantsList) {
+  if (
+    (/\b(transactions?|expenses?|spendings?|spent|spend|income|earnings?|money|balance|panam|selavu|varumanam|sambalam)\b/i.test(lower) && wantsList) ||
+    /^(?:transactions?|expenses?|income|money|balance|panam|selavu|varumanam)$/i.test(c)
+  ) {
     if (state.txs.length === 0) return reply("ai.r.txEmpty");
     const totalIncome = state.txs.filter((tx) => tx.type === "income").reduce((sum, tx) => sum + tx.amount, 0);
     const totalExpense = state.txs.filter((tx) => tx.type === "expense").reduce((sum, tx) => sum + tx.amount, 0);
@@ -382,34 +539,6 @@ export function handleCommand(rawInput: string, state: AppState, api: AiApi, cur
       items,
       income: fmtMoney(totalIncome, currency),
       expense: fmtMoney(totalExpense, currency),
-      balance: fmtMoney(totalIncome - totalExpense, currency),
-    });
-  }
-
-  // ---- Focus timer ----
-  const timer = clean.match(/(?:set\s+(?:a\s+)?timer|timer|focus|neram|nneram)\s*(?:for|to|ku)?\s*(\d{1,3})\s*(?:min(?:ute)?s?|nimisham|nim)?\b/i);
-  if (timer) {
-    const mins = Math.min(180, Math.max(1, Number(timer[1])));
-    api.onSetTimer(mins * 60);
-    api.onStartTimer();
-    return reply("ai.r.timerSet", { mins });
-  }
-
-  // ---- Summary ----
-  if (/\b(summarize|summary|progress|munnettram|munnettra)\b/i.test(lower)) {
-    const open = state.tasks.filter((task) => !task.done).length;
-    const done = state.tasks.filter((task) => task.done).length;
-    const allTodos = state.notes.flatMap((note) => note.todos);
-    const todoDone = allTodos.filter((todo) => todo.done).length;
-    const openLedger = state.ledger.filter((entry) => entry.status !== "settled");
-    const receivable = openLedger.filter((entry) => entry.type === "receivable").reduce((sum, entry) => sum + entry.amount, 0);
-    const payable = openLedger.filter((entry) => entry.type === "payable").reduce((sum, entry) => sum + entry.amount, 0);
-    const totalIncome = state.txs.filter((tx) => tx.type === "income").reduce((sum, tx) => sum + tx.amount, 0);
-    const totalExpense = state.txs.filter((tx) => tx.type === "expense").reduce((sum, tx) => sum + tx.amount, 0);
-    return reply("ai.r.summary", {
-      done, open, notes: state.notes.length, todoDone, todoTotal: allTodos.length,
-      receivable: fmtMoney(receivable, currency), payable: fmtMoney(payable, currency),
-      income: fmtMoney(totalIncome, currency), expense: fmtMoney(totalExpense, currency),
       balance: fmtMoney(totalIncome - totalExpense, currency),
     });
   }

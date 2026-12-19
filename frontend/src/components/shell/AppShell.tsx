@@ -3,9 +3,10 @@ import {
   LayoutDashboard, CheckSquare, Timer, NotebookPen, Table2, Wallet, Settings,
   Sparkles, UserRound, ChevronLeft, MoreHorizontal, X, Sun, Moon, Monitor, Users,
 } from "lucide-react";
-import type { NavKey, ThemeMode, Language } from "../../lib/store";
+import type { AvatarConfig, NavKey, ThemeMode, Language } from "../../lib/store";
 import { haptic } from "../../lib/store";
 import { t, type TranslationKey } from "../../lib/i18n";
+import { DoodleAvatar } from "../ui/DoodleAvatar";
 import "./shell.css";
 
 type NavItem = { key: NavKey; label: TranslationKey; icon: typeof LayoutDashboard };
@@ -47,7 +48,7 @@ const THEME_NAMES: Record<ThemeMode, TranslationKey> = {
 };
 
 export function AppShell({
-  lang, active, onNavigate, onBack, canBack, children, profileName, themeMode, onCycleThemeMode,
+  lang, active, onNavigate, onBack, canBack, children, profileName, profileAvatar, themeMode, onCycleThemeMode,
 }: PropsWithChildren<{
   lang: Language;
   active: NavKey;
@@ -55,6 +56,7 @@ export function AppShell({
   onBack: () => void;
   canBack: boolean;
   profileName: string;
+  profileAvatar?: AvatarConfig;
   themeMode: ThemeMode;
   onCycleThemeMode: () => void;
 }>) {
@@ -137,9 +139,10 @@ export function AppShell({
             <button
               className="avatar-pill bump-3d"
               onClick={() => tap("profile")}
-              aria-label={t(lang, "nav.profile")}
+              aria-label={`${t(lang, "nav.profile")}: ${profileName}`}
+              title={profileName}
             >
-              {profileName.slice(0, 1).toUpperCase()}
+              <DoodleAvatar avatar={profileAvatar} size={34} />
             </button>
           </div>
         </header>
