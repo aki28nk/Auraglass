@@ -6,6 +6,11 @@ export type ChangelogEntry = {
 /** Version history shown by the "What's new" click box. Newest first. */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.6.9",
+    notes:
+      "Place abstract backgrounds now appear only for selected Tamil place themes; base themes return to the original moving gradient. The mini menu opens with a fresh random smooth flowing gradient instead of circular shapes.",
+  },
+  {
     version: "1.6.8",
     notes:
       "Tamil place themes refined with iconic-spot abstract art (Marina/Chennai, Kapaleeshwarar Mylapore, Brihadeeswarar Thanjavur, Kumbakonam kumbha, Palani hill, Trichy Rockfort, Chettinad mansion/Athangudi, Silambu, Kanjeevaram silk). Thanjavur Gold, Kumbakonam Yellow, Temple Gold now distinct accents. Menu bar restored to curvy pill with flowing gradient; more menu matches. Extra easter eggs.",

@@ -1,4 +1,4 @@
-import { useState, type PropsWithChildren } from "react";
+import { useMemo, useState, type PropsWithChildren } from "react";
 import {
   LayoutDashboard, CheckSquare, Timer, NotebookPen, Table2, Wallet, Settings,
   Sparkles, UserRound, ChevronLeft, MoreHorizontal, X, Sun, Moon, Monitor, Users,
@@ -64,6 +64,22 @@ export function AppShell({
   onCycleThemeMode: () => void;
 }>) {
   const [moreOpen, setMoreOpen] = useState(false);
+  // Random smooth gradient for the mini menu each time it opens.
+  const moreSheetStyle = useMemo(() => {
+    const angle = Math.floor(Math.random() * 360);
+    const hue = Math.floor(Math.random() * 40) - 20;
+    return {
+      background: [
+        `linear-gradient(${angle}deg, color-mix(in oklab, var(--accent) 22%, var(--glass-fill-strong)), transparent 46%)`,
+        `linear-gradient(${angle + 120}deg, color-mix(in oklab, var(--accent-2) 20%, var(--glass-fill)), transparent 50%)`,
+        `linear-gradient(${angle + 240}deg, color-mix(in oklab, var(--accent-3) 22%, var(--glass-fill-strong)), transparent 54%)`,
+        `linear-gradient(180deg, color-mix(in oklab, white 10%, transparent), transparent 30%, color-mix(in oklab, black 6%, transparent))`,
+        `linear-gradient(180deg, var(--glass-fill-strong), var(--glass-fill))`,
+      ].join(", "),
+      backgroundSize: "220% 220%, 220% 220%, 220% 220%, 100% 100%, 100% 100%",
+      filter: hue === 0 ? undefined : `hue-rotate(${hue}deg)`,
+    } as React.CSSProperties;
+  }, [moreOpen]);
   const [eggCount, setEggCount] = useState(0);
   const [eggMsg, setEggMsg] = useState("");
   const onTitleTap = () => {
@@ -213,7 +229,8 @@ export function AppShell({
       {moreOpen && (
         <div className="more-overlay" onClick={() => setMoreOpen(false)}>
           <div
-            className="more-sheet glass-panel"
+            className="more-sheet glass-panel more-sheet-flow"
+            style={moreSheetStyle}
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-label={t(lang, "more.title")}

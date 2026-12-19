@@ -263,3 +263,15 @@
 @media (prefers-reduced-motion: reduce) {
   .more-overlay, .more-sheet, .ai-orb { animation: none; }
 }
+
+/* ---------- Mini menu: random smooth flowing gradient (no circles) ---------- */
+.more-sheet.more-sheet-flow {
+  animation: moreUp .26s var(--ease-bump), sheetFlow 9s ease-in-out infinite alternate;
+}
+@keyframes sheetFlow {
+  0%   { background-position: 0% 0%, 100% 0%, 0% 100%, 0 0, 0 0; }
+  50%  { background-position: 100% 60%, 0% 40%, 60% 0%, 0 0, 0 0; }
+  100% { background-position: 60% 100%, 40% 100%, 100% 60%, 0 0, 0 0; }
+}
+.theme-root.motion-calm .more-sheet.more-sheet-flow { animation: moreUp .26s var(--ease-bump); }
+

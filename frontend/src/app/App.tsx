@@ -24,6 +24,8 @@ import { checkForUpdate, type UpdateInfo } from "../lib/update";
 type NewTx = Omit<Tx, "id" | "date"> & { date?: string };
 type NewNoteTag = Note["tag"];
 
+const PLACE_ART_ACCENTS = ["chennai","mylapore","maravali","temple","thanjavur","kumbakonam","palani","trichy","chettinad","silambu","tamilsilk"];
+
 function PlaceArt({ accent }: { accent: string }) {
   // Abstract art motifs inspired by Tamil Nadu places / theme names.
   const common = { fill: "none", stroke: "currentColor", strokeWidth: 1.2, opacity: 0.55 };
@@ -177,12 +179,7 @@ function PlaceArt({ accent }: { accent: string }) {
             <path d="M0 700 C300 660 600 740 900 680 C1000 660 1100 700 1200 690" fill="url(#pa-g1)" opacity="0.8" />
           </g>
         )}
-        {["lilac","rose","mint","amber","ocean"].includes(accent) && (
-          <g>
-            <circle cx="980" cy="260" r="180" fill="url(#pa-g1)" />
-            <circle cx="220" cy="620" r="140" fill="url(#pa-g1)" opacity="0.6" />
-          </g>
-        )}
+
       </svg>
     </div>
   );
@@ -192,7 +189,7 @@ function LiquidBackground({ accent }: { accent: string }) {
   return (
     <div className="liquid-bg" aria-hidden="true">
       <span className="moving-gradient" />
-      <PlaceArt accent={accent} />
+      {PLACE_ART_ACCENTS.includes(accent) && <PlaceArt accent={accent} />}
       <span className="liquid-blob blob-1" />
       <span className="liquid-blob blob-2" />
       <span className="liquid-blob blob-3" />

@@ -1,5 +1,5 @@
 {
-  "version": "1.6.8",
-  "notes": "Singara Chennai and Tamil place themes now show iconic spot abstract art (Chennai, Mylapore, Thanjavur Big Temple, Kumbakonam, Palani, Trichy Rockfort, Chettinad, Silambu, Silk). Temple/Kumbakonam/Thanjavur accents differentiated. Menu bar back to pill shape with flowing gradient; more menu matched. More easter eggs.",
+  "version": "1.6.9",
+  "notes": "Place-themed abstract backgrounds now only for selected Tamil themes; base themes use the original 1.6.6 moving gradient. Mini menu now opens with a random smooth flowing gradient instead of circular blobs.",
   "url": "https://github.com/aki28nk/Auraglass/releases/latest/download/AkiToolkit.apk"
 }
