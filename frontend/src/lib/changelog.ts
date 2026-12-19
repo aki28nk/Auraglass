@@ -6,6 +6,11 @@ export type ChangelogEntry = {
 /** Version history shown by the "What's new" click box. Newest first. */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.6.7",
+    notes:
+      "New logo mark (app icon + in-app). Animated splash launch art. Singara Chennai theme with day/night/AMOLED accents, iconic Chennai abstract background, and selection sparkle. Bottom menu uses a flowing gradient (circle UI removed) with motion setting. Avatar moved to its own page from Settings to simplify Profile.",
+  },
+  {
     version: "1.6.6",
     notes:
       "Humation is now the primary avatar (doodle removed). Avatar making added to onboarding with visual part previews. Chennai Marina accent and place-inspired abstract art backgrounds. Theme icon matches accent color. App launch splash with logo. Small easter eggs.",

@@ -2,10 +2,11 @@ import type { CSSProperties } from "react";
 import type { Language } from "./i18n";
 export type { Language };
 
-export type NavKey = "dashboard" | "tasks" | "time" | "notes" | "sheets" | "finance" | "ledger" | "ai" | "profile" | "settings";
+export type NavKey = "dashboard" | "tasks" | "time" | "notes" | "sheets" | "finance" | "ledger" | "ai" | "avatar" | "profile" | "settings";
 export type ThemePreset = "frosted-light" | "translucent-dark" | "amoled-glass" | "coloros-pastel";
 export type ThemeMode = "light" | "dark" | "amoled" | "auto";
 export type AccentKey = "lilac" | "rose" | "mint" | "amber" | "ocean" | "mylapore" | "maravali" | "temple" | "chettinad" | "tamilsilk" | "kumbakonam" | "palani" | "thanjavur" | "silambu" | "trichy" | "chennai";
+export type MenuMotion = "flow-vertical" | "flow-horizontal" | "calm";
 
 export type AvatarGender = "neutral" | "feminine" | "masculine";
 export type AvatarFace = "oval" | "round" | "square" | "heart";
@@ -61,13 +62,14 @@ export type AppState = {
   timer: { running: boolean; secondsLeft: number; totalSeconds: number; label: string; };
   selectedDay: number;
   dismissedUpdate: string;
+  menuMotion: MenuMotion;
 };
 
 const KEY = "akitoolkit_state_v1";
 const LEGACY_KEY = "auraglass_state_v1";
 const uid = () => Math.random().toString(36).slice(2,10);
 
-export const APP_VERSION = "1.6.6";
+export const APP_VERSION = "1.6.7";
 
 export const ACCENTS: Record<AccentKey, { accent: string; accent2: string; accent3: string }> = {
   lilac: { accent: "#83519c", accent2: "#cf7f74", accent3: "#b795cf" },
@@ -179,7 +181,17 @@ export function normalizeAvatar(input: unknown): AvatarConfig {
 
 export function accentVars(key: AccentKey, transparency = 16, blur = 50, theme?: ThemePreset): CSSProperties {
   const pal = theme === "amoled-glass" ? AMOLED_ACCENTS : ACCENTS;
-  const a = pal[key] || pal.lilac;
+  let a = pal[key] || pal.lilac;
+  // Chennai (Singara Chennai): specific night/dark palette; AMOLED uses the dark palette.
+  if (key === "chennai") {
+    if (theme === "amoled-glass") {
+      a = { accent: "#4dd6c8", accent2: "#f2a65a", accent3: "#7ec8ff" }; // dark-only for AMOLED
+    } else if (theme === "translucent-dark") {
+      a = { accent: "#35c9b8", accent2: "#f0a45a", accent3: "#7cc4ff" }; // night/dark
+    } else {
+      a = { accent: "#0ea5a4", accent2: "#f59e42", accent3: "#4fb3ff" }; // day/light
+    }
+  }
   const clear = Math.max(0, Math.min(100, Number.isFinite(transparency) ? transparency : 16));
   const soft = Math.max(0, Math.min(100, Number.isFinite(blur) ? blur : 50));
   const blurPx = Math.round(soft * 0.32 * 10) / 10;
@@ -216,6 +228,7 @@ export const defaultState = (): AppState => ({
   timer: { running: false, secondsLeft: 25*60, totalSeconds: 25*60, label: "time.session" },
   selectedDay: new Date().getDate(),
   dismissedUpdate: "",
+  menuMotion: "flow-vertical",
 });
 
 export function loadState(): AppState {
@@ -266,6 +279,7 @@ export function loadState(): AppState {
       themeMode,
       selectedDay: parsed.selectedDay || new Date().getDate(),
       dismissedUpdate: parsed.dismissedUpdate || "",
+      menuMotion: (["flow-vertical","flow-horizontal","calm"].includes((parsed as any).menuMotion) ? (parsed as any).menuMotion : "flow-vertical") as MenuMotion,
     };
   } catch { return defaultState(); }
 }

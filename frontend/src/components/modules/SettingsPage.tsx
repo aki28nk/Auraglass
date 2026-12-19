@@ -41,10 +41,11 @@ const ACCENT_NAMES: Record<AccentKey, TranslationKey> = {
 type CheckState = "idle" | "checking" | "uptodate" | "available" | "error";
 
 export function SettingsPage({
-  state, onThemeModeChange, onLanguageChange, onAccentChange, onTransparencyChange, onGlassBlurChange, onUpdateProfile, onNavigate,
+  state, onThemeModeChange, onMenuMotionChange, onLanguageChange, onAccentChange, onTransparencyChange, onGlassBlurChange, onUpdateProfile, onNavigate,
 }: {
   state: AppState;
   onThemeModeChange: (m: ThemeMode) => void;
+  onMenuMotionChange: (m: "flow-vertical" | "flow-horizontal" | "calm") => void;
   onLanguageChange: (lang: AppState["language"]) => void;
   onAccentChange: (accent: AccentKey) => void;
   onTransparencyChange: (value: number) => void;
@@ -223,6 +224,18 @@ export function SettingsPage({
               <p className="muted hint-text">{t(lang, "settings.transparencyHint")}</p>
             </div>
 
+            <div className="field">
+              <span>{t(lang, "settings.menuMotion")}</span>
+              <div className="chip-wrap">
+                {(["flow-vertical","flow-horizontal","calm"] as const).map((m) => (
+                  <button key={m} type="button" className={`chip chip-btn ${state.menuMotion === m ? "active" : ""}`} onClick={() => { haptic(6); onMenuMotionChange(m); }}>
+                    {t(lang, m === "flow-vertical" ? "motion.flowVertical" : m === "flow-horizontal" ? "motion.flowHorizontal" : "motion.calm")}
+                  </button>
+                ))}
+              </div>
+              <div className="muted small">{t(lang, "settings.menuMotionSub")}</div>
+            </div>
+
             <div className="field" style={{ marginBottom: 0 }}>
               <span>{t(lang, "settings.language")}</span>
               <div className="lang-picker" role="group" aria-label={t(lang, "settings.language")}>
@@ -241,6 +254,17 @@ export function SettingsPage({
               <p className="muted hint-text">{t(lang, "settings.languageSub")}</p>
             </div>
           </div>
+        </GlassCard>
+
+        <GlassCard
+          title={t(lang, "settings.avatarStudio")}
+          subtitle={t(lang, "settings.avatarStudioSub")}
+          className="span-6"
+        >
+          <p className="muted small">{t(lang, "profile.avatarSub")}</p>
+          <button className="pill primary" type="button" style={{ marginTop: 12 }} onClick={() => { haptic(8); onNavigate("avatar"); }}>
+            {t(lang, "settings.avatarStudio")}
+          </button>
         </GlassCard>
 
         <GlassCard

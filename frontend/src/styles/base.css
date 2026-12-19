@@ -1022,3 +1022,45 @@ select.input-glass { appearance: auto; }
   opacity: 0.55;
 }
 .place-art svg { width: 100%; height: 100%; display: block; }
+
+/* ---------- Splash art animation ---------- */
+.splash-art { position: absolute; inset: 0; pointer-events: none; }
+.splash-orb {
+  position: absolute; border-radius: 50%; filter: blur(10px);
+  background: radial-gradient(circle at 30% 30%, var(--accent-2), color-mix(in oklab, var(--accent) 40%, transparent));
+  opacity: 0.45;
+}
+.splash-orb-a { width: 220px; height: 220px; top: 12%; left: -40px; animation: splashFloat 6s ease-in-out infinite alternate; }
+.splash-orb-b { width: 180px; height: 180px; bottom: 14%; right: -30px; animation: splashFloat 7s ease-in-out infinite alternate-reverse; background: radial-gradient(circle at 30% 30%, var(--accent-3), color-mix(in oklab, var(--accent) 30%, transparent)); }
+.splash-ring {
+  position: absolute; border-radius: 50%; border: 1px solid color-mix(in oklab, var(--accent) 28%, transparent);
+  left: 50%; top: 42%; transform: translate(-50%, -50%);
+}
+.splash-ring-a { width: 180px; height: 180px; animation: splashRing 2.8s ease-out infinite; }
+.splash-ring-b { width: 180px; height: 180px; animation: splashRing 2.8s ease-out 1.2s infinite; }
+.splash-bar { width: 140px; height: 4px; border-radius: 999px; background: color-mix(in oklab, var(--glass-border) 70%, transparent); margin: 18px auto 0; overflow: hidden; }
+.splash-bar-fill { display: block; height: 100%; width: 40%; border-radius: 999px; background: linear-gradient(90deg, var(--accent-2), var(--accent)); animation: splashBar 1.2s ease-in-out infinite; }
+@keyframes splashFloat { from { transform: translate3d(0,0,0) scale(1); } to { transform: translate3d(20px,-18px,0) scale(1.06); } }
+@keyframes splashRing { 0% { transform: translate(-50%, -50%) scale(0.7); opacity: 0.55; } 100% { transform: translate(-50%, -50%) scale(2.2); opacity: 0; } }
+@keyframes splashBar { 0% { transform: translateX(-120%); } 100% { transform: translateX(320%); } }
+
+/* ---------- Chennai special selection effect ---------- */
+.chennai-sparkle {
+  position: fixed; inset: 0; pointer-events: none; z-index: 120;
+  background:
+    radial-gradient(600px 300px at 50% 20%, rgba(255, 210, 140, 0.28), transparent 70%),
+    radial-gradient(400px 240px at 20% 70%, rgba(14, 165, 164, 0.18), transparent 70%),
+    radial-gradient(400px 240px at 80% 75%, rgba(125, 211, 252, 0.16), transparent 70%);
+  animation: chennaiSparkle 1.4s ease-out forwards;
+}
+.chennai-sparkle::before, .chennai-sparkle::after {
+  content: "✦"; position: absolute; color: rgba(255, 220, 150, 0.9); font-size: 22px;
+  animation: sparkleFloat 1.4s ease-out forwards;
+}
+.chennai-sparkle::before { top: 18%; left: 18%; }
+.chennai-sparkle::after { top: 26%; right: 20%; animation-delay: .1s; }
+@keyframes chennaiSparkle { 0% { opacity: 0; } 15% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes sparkleFloat { 0% { transform: translateY(10px) scale(0.6); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(-30px) scale(1.2); opacity: 0; } }
+
+/* make accent swatch for chennai pop */
+.accent-swatch.active .accent-dot { box-shadow: 0 0 0 2px color-mix(in oklab, var(--accent) 25%, transparent), 0 6px 14px color-mix(in oklab, var(--accent) 35%, transparent); }

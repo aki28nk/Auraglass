@@ -190,17 +190,19 @@
   .ai-orb { right: 15px; bottom: calc(96px + env(safe-area-inset-bottom)); width: 50px; height: 50px; }
   .more-overlay { padding: 12px 12px calc(98px + env(safe-area-inset-bottom)); }
 
-  /* Floating capsule menu bar */
+  /* Floating menu bar (gradient flow, no circular bubbles) */
   nav.mobile-nav {
     display: flex; position: fixed; left: 50%; right: auto;
     bottom: calc(12px + env(safe-area-inset-bottom));
     transform: translateX(-50%);
     width: min(calc(100vw - 24px), 430px);
-    padding: 8px 10px 6px; border-radius: 999px; z-index: 30;
+    padding: 8px 10px 6px; border-radius: 26px; z-index: 30;
     align-items: center; justify-content: space-between; gap: 4px;
     background:
-      linear-gradient(180deg, rgba(255,255,255,0.22), rgba(255,255,255,0.02) 42%, rgba(0,0,0,0.04) 100%),
-      linear-gradient(180deg, color-mix(in oklab, var(--glass-fill-strong) 94%, transparent), color-mix(in oklab, var(--glass-fill) 88%, transparent));
+      linear-gradient(180deg, rgba(255,255,255,0.18), rgba(255,255,255,0.02) 42%, rgba(0,0,0,0.04) 100%),
+      linear-gradient(180deg, color-mix(in oklab, var(--accent) 10%, var(--glass-fill-strong)) 0%, color-mix(in oklab, var(--accent-2) 8%, var(--glass-fill)) 50%, color-mix(in oklab, var(--accent-3) 10%, var(--glass-fill-strong)) 100%);
+    background-size: 100% 220%;
+    animation: capsuleIn .5s var(--ease-bump) both, menuFlowV 8s ease-in-out infinite alternate;
     border: 1px solid color-mix(in oklab, var(--glass-border) 92%, white);
     backdrop-filter: blur(20px) saturate(150%);
     -webkit-backdrop-filter: blur(20px) saturate(150%);
@@ -210,11 +212,14 @@
       0 0 0 1px color-mix(in oklab, var(--accent) 8%, transparent),
       inset 0 1px 0 rgba(255,255,255,0.72),
       inset 0 -1px 0 rgba(0,0,0,0.10);
-    perspective: 900px;
-    animation: capsuleIn .5s var(--ease-bump) both;
   }
+  .theme-root.motion-flow-horizontal nav.mobile-nav { background-size: 220% 100%; animation: capsuleIn .5s var(--ease-bump) both, menuFlowH 8s ease-in-out infinite alternate; }
+  .theme-root.motion-calm nav.mobile-nav { animation: capsuleIn .5s var(--ease-bump) both; background-size: 100% 100%; }
+  @keyframes menuFlowV { from { background-position: 0% 0%; } to { background-position: 0% 100%; } }
+  @keyframes menuFlowH { from { background-position: 0% 0%; } to { background-position: 100% 0%; } }
   .theme-amoled-glass nav.mobile-nav {
-    background: linear-gradient(180deg, rgba(255,255,255,0.10), rgba(255,255,255,0.01) 40%, rgba(0,0,0,0.28) 100%), linear-gradient(180deg, rgba(28,28,34,0.94), rgba(10,10,12,0.96));
+    background: linear-gradient(180deg, rgba(255,255,255,0.10), rgba(255,255,255,0.01) 40%, rgba(0,0,0,0.28) 100%), linear-gradient(180deg, color-mix(in oklab, var(--accent) 14%, rgba(28,28,34,0.96)), color-mix(in oklab, var(--accent-2) 10%, rgba(10,10,12,0.98)));
+    background-size: 100% 220%;
     box-shadow: 0 28px 60px rgba(0,0,0,0.72), 0 0 0 1px rgba(255,255,255,0.06), inset 0 1px 0 rgba(255,255,255,0.16), inset 0 -10px 20px rgba(0,0,0,0.35);
     border-color: rgba(255,255,255,0.10);
   }
@@ -232,25 +237,20 @@
   }
   .mobile-nav-item > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
   .mobile-icon-bubble {
-    width: 42px; height: 36px; border-radius: 999px; display: grid; place-items: center;
-    transition: transform .24s var(--ease-bump), background .18s ease, color .18s ease, box-shadow .22s ease;
+    width: 42px; height: 34px; border-radius: 12px; display: grid; place-items: center;
+    transition: transform .22s var(--ease-bump), background .18s ease, color .18s ease, box-shadow .22s ease;
     transform: translateZ(0);
+    background: transparent;
   }
   .mobile-nav-item.active { color: var(--text); }
   .mobile-nav-item.active .mobile-icon-bubble {
-    background: linear-gradient(180deg, color-mix(in oklab, var(--accent) 58%, white), color-mix(in oklab, var(--accent) 88%, #000 0%));
+    background: linear-gradient(180deg, color-mix(in oklab, var(--accent) 42%, white), color-mix(in oklab, var(--accent-2) 48%, var(--accent)));
     color: white;
-    box-shadow:
-      0 14px 24px color-mix(in oklab, var(--accent) 34%, transparent),
-      0 5px 0 color-mix(in oklab, var(--accent) 45%, #24132e),
-      0 2px 3px rgba(0,0,0,0.18),
-      inset 0 1px 0 rgba(255,255,255,0.62),
-      inset 0 -2px 6px rgba(0,0,0,0.14);
-    transform: translateY(-10px) perspective(520px) translateZ(22px) rotateX(-14deg) scale(1.05);
+    box-shadow: 0 10px 20px color-mix(in oklab, var(--accent) 28%, transparent), inset 0 1px 0 rgba(255,255,255,0.55);
+    transform: translateY(-4px) scale(1.04);
   }
   .mobile-nav-item:active .mobile-icon-bubble {
-    transform: translateY(-4px) perspective(520px) translateZ(16px) rotateX(8deg) scale(1.08);
-    box-shadow: 0 10px 18px color-mix(in oklab, var(--accent) 32%, transparent), 0 2px 0 color-mix(in oklab, var(--accent) 45%, #24132e), inset 0 1px 0 rgba(255,255,255,0.55);
+    transform: translateY(-1px) scale(0.98);
   }
   .mobile-nav-item:active > span:last-child { transform: translateY(1px) scale(.95); }
   .more-grid { grid-template-columns: 1fr 1fr; }

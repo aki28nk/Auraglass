@@ -10,6 +10,7 @@ import { LedgerPage } from "../components/modules/LedgerPage";
 import { SettingsPage } from "../components/modules/SettingsPage";
 import { OnboardingPage } from "../components/modules/OnboardingPage";
 import { ProfilePage } from "../components/modules/ProfilePage";
+import { AvatarPage } from "../components/modules/AvatarPage";
 import { AiPage } from "../components/modules/AiPage";
 import { UpdateModal } from "../components/modules/UpdateModal";
 import {
@@ -37,11 +38,29 @@ function PlaceArt({ accent }: { accent: string }) {
         </defs>
         {accent === "chennai" && (
           <g>
-            <path d="M0 560 C180 520 320 600 520 560 C720 520 860 600 1200 540 L1200 800 L0 800 Z" fill="url(#pa-g1)" />
-            <path d="M0 620 C200 590 340 650 560 620 C780 590 940 660 1200 610" {...common} />
-            <path d="M0 680 C220 650 360 700 580 670 C800 640 960 700 1200 660" {...common} opacity={0.35} />
-            <circle cx="980" cy="220" r="70" fill="var(--accent-2)" opacity="0.10" />
-            <path d="M880 320 L980 180 L1080 320 Z" fill="none" stroke="var(--accent-2)" strokeWidth="1" opacity="0.25" />
+            {/* Marina beach waves */}
+            <path d="M0 600 C160 560 300 640 480 590 C660 540 820 640 1000 590 C1100 560 1160 580 1200 570 L1200 800 L0 800 Z" fill="url(#pa-g1)" />
+            <path d="M0 640 C180 610 320 670 500 630 C700 590 860 670 1040 630 C1120 610 1170 620 1200 615" {...common} />
+            <path d="M0 690 C200 660 360 710 560 680 C760 650 920 710 1100 680 L1200 670" {...common} opacity={0.35} />
+            <path d="M0 735 C220 710 380 750 600 725 C820 700 980 745 1200 720" {...common} opacity={0.2} />
+            {/* Sunrise/sunset */}
+            <circle cx="860" cy="260" r="78" fill="var(--accent-2)" opacity="0.12">
+              <animate attributeName="r" values="78;86;78" dur="8s" repeatCount="indefinite" />
+            </circle>
+            {/* Lighthouse (Marina) */}
+            <path d="M840 520 L860 360 L900 360 L920 520 Z" fill="url(#pa-g1)" stroke="var(--accent)" strokeWidth="1" opacity="0.55" />
+            <rect x="855" y="340" width="50" height="26" rx="4" fill="none" stroke="var(--accent-2)" strokeWidth="1" opacity="0.5" />
+            <path d="M852 340 L908 340 L900 320 L860 320 Z" fill="none" stroke="var(--accent)" strokeWidth="1" opacity="0.5" />
+            {/* Napier Bridge arch */}
+            <path d="M140 540 C220 430 360 430 440 540" fill="none" stroke="var(--accent)" strokeWidth="1.4" opacity="0.35" />
+            <path d="M170 540 C240 455 340 455 410 540" fill="none" stroke="var(--accent-2)" strokeWidth="1" opacity="0.25" />
+            <path d="M120 540 L460 540" stroke="var(--accent)" strokeWidth="1" opacity="0.3" />
+            {/* Central station-esque silhouette */}
+            <path d="M980 520 L980 430 L1015 400 L1050 430 L1050 390 L1095 360 L1140 390 L1140 520 Z" fill="url(#pa-g1)" stroke="var(--accent)" strokeWidth="1" opacity="0.35" />
+            <circle cx="1095" cy="420" r="16" fill="none" stroke="var(--accent-2)" strokeWidth="1" opacity="0.3" />
+            {/* Flying gulls */}
+            <path d="M620 260 C640 245 660 245 680 260" fill="none" stroke="var(--accent)" strokeWidth="1" opacity="0.25"><animateTransform attributeName="transform" type="translate" values="0 0; 20 -10; 0 0" dur="10s" repeatCount="indefinite"/></path>
+            <path d="M700 300 C715 290 730 290 745 300" fill="none" stroke="var(--accent)" strokeWidth="1" opacity="0.2"><animateTransform attributeName="transform" type="translate" values="0 0; -15 -8; 0 0" dur="12s" repeatCount="indefinite"/></path>
           </g>
         )}
         {accent === "mylapore" && (
@@ -132,7 +151,16 @@ export default function App() {
   const [systemDark, setSystemDark] = useState(() => !!window.matchMedia?.("(prefers-color-scheme: dark)").matches);
   const [updateInfo, setUpdateInfo] = useState<UpdateInfo | null>(null);
   const [showSplash, setShowSplash] = useState(true);
+  const [chennaiSparkle, setChennaiSparkle] = useState(false);
   useEffect(() => { const t = window.setTimeout(() => setShowSplash(false), 1400); return () => window.clearTimeout(t); }, []);
+  useEffect(() => {
+    if (state.accent === "chennai") {
+      setChennaiSparkle(true);
+      const t = window.setTimeout(() => setChennaiSparkle(false), 1400);
+      return () => window.clearTimeout(t);
+    }
+    setChennaiSparkle(false);
+  }, [state.accent]);
 
   // Debounced persistence keeps typing and navigation smooth.
   useEffect(() => {
@@ -249,6 +277,7 @@ export default function App() {
 
   const api = useMemo(() => ({
     setThemeMode: (themeMode: ThemeMode) => setState((s) => ({ ...s, themeMode })),
+    setMenuMotion: (menuMotion: "flow-vertical" | "flow-horizontal" | "calm") => setState((s) => ({ ...s, menuMotion })),
     cycleThemeMode: () => {
       haptic(6);
       setState((s) => ({ ...s, themeMode: s.themeMode === "light" ? "dark" : s.themeMode === "dark" ? "amoled" : s.themeMode === "amoled" ? "auto" : "light" }));
@@ -416,7 +445,7 @@ export default function App() {
     () => resolveTheme(state.themeMode, state.theme, systemDark),
     [state.themeMode, state.theme, systemDark],
   );
-  const themeClass = `theme-root theme-${resolvedTheme}`;
+  const themeClass = `theme-root theme-${resolvedTheme} accent-${state.accent} motion-${state.menuMotion || 'flow-vertical'}`;
   const themeStyle = accentVars(state.accent, state.transparency, state.glassBlur, resolvedTheme);
 
   if (!state.profile) {
@@ -477,6 +506,7 @@ export default function App() {
           <SettingsPage
             state={state}
             onThemeModeChange={api.setThemeMode}
+            onMenuMotionChange={api.setMenuMotion}
             onLanguageChange={api.setLanguage}
             onAccentChange={api.setAccent}
             onTransparencyChange={api.setTransparency}
@@ -485,6 +515,8 @@ export default function App() {
             onNavigate={navigate}
           />
         );
+      case "avatar":
+        return <AvatarPage state={state} onUpdateProfile={api.updateProfile} onNavigate={navigate} />;
       case "profile":
         return <ProfilePage state={state} onUpdateProfile={api.updateProfile} onNavigate={navigate} />;
       case "ai":
@@ -523,11 +555,25 @@ export default function App() {
   return (
     <div className={themeClass} style={themeStyle}>
       <LiquidBackground accent={state.accent} />
+      {chennaiSparkle && <div className="chennai-sparkle" aria-hidden="true" />}
       <div className={`splash-screen ${showSplash ? "" : "hide"}`} aria-hidden={!showSplash}>
+        <div className="splash-art" aria-hidden="true">
+          <span className="splash-orb splash-orb-a" />
+          <span className="splash-orb splash-orb-b" />
+          <span className="splash-ring splash-ring-a" />
+          <span className="splash-ring splash-ring-b" />
+        </div>
         <div className="splash-inner">
-          <div className="splash-logo">AK</div>
+          <div className="splash-logo">
+            <svg width="52" height="52" viewBox="0 0 64 64" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+              <path d="M22 44 L30 20 L34 20 L42 44" fill="none" stroke="#fff" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M26.5 36 L37.5 36" fill="none" stroke="rgba(255,255,255,0.8)" strokeWidth="2.8" strokeLinecap="round" />
+              <circle cx="32" cy="16.5" r="2.4" fill="#fff" opacity="0.95" />
+            </svg>
+          </div>
           <h1 className="splash-title">AkiToolkit</h1>
           <p className="splash-sub">Your calm space to get things done.</p>
+          <div className="splash-bar"><span className="splash-bar-fill" /></div>
         </div>
       </div>
       <AppShell

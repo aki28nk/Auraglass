@@ -99,7 +99,7 @@ export function OnboardingPage({
       title: t(lang, "intro.s0Title"),
       body: t(lang, "intro.s0Body"),
       tone: "a",
-      core: <span className="hero-monogram">AK</span>,
+      core: <span className="hero-monogram" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 64 64" fill="none"><path d="M22 44 L30 20 L34 20 L42 44" stroke="currentColor" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round"/><path d="M26.5 36 L37.5 36" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" opacity="0.85"/><circle cx="32" cy="16.5" r="2.4" fill="currentColor"/></svg></span>,
       icons: [CheckSquare, NotebookPen, Wallet, Timer],
     },
     {
@@ -125,7 +125,7 @@ export function OnboardingPage({
       <div className="intro-wrap">
         <div className="intro-top">
           <div className="intro-brand">
-            <span className="brand-mark small">AK</span>
+            <span className="brand-mark small" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 64 64" fill="none"><path d="M22 44 L30 20 L34 20 L42 44" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/><path d="M26.5 36 L37.5 36" stroke="currentColor" strokeWidth="3" strokeLinecap="round" opacity="0.85"/><circle cx="32" cy="16.5" r="2.8" fill="currentColor"/></svg></span>
             <span>AkiToolkit</span>
           </div>
           <button
@@ -197,7 +197,7 @@ export function OnboardingPage({
     <div className="onboard-wrap setup-wrap">
       <div className="onboard-card glass-panel onboard-enter setup-card">
         <div className="setup-head">
-          <div className="brand-mark">AK</div>
+          <div className="brand-mark" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 64 64" fill="none"><path d="M22 44 L30 20 L34 20 L42 44" stroke="currentColor" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round"/><path d="M26.5 36 L37.5 36" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" opacity="0.85"/><circle cx="32" cy="16.5" r="2.4" fill="currentColor"/></svg></div>
           <button
             className="pill ghost small with-icon"
             type="button"

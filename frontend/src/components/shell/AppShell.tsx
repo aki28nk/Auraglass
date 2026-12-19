@@ -23,6 +23,7 @@ const PRIMARY_NAV: NavItem[] = [
 const TOOL_NAV: NavItem[] = [
   { key: "time", label: "nav.time", icon: Timer },
   { key: "sheets", label: "nav.budget", icon: Table2 },
+  { key: "avatar", label: "nav.avatar", icon: UserRound },
   { key: "profile", label: "nav.profile", icon: UserRound },
   { key: "settings", label: "nav.settings", icon: Settings },
 ];
@@ -37,6 +38,7 @@ const MORE_ITEMS: MoreItem[] = [
   { key: "time", label: "more.time", hint: "more.timeHint", icon: Timer },
   { key: "sheets", label: "more.budget", hint: "more.budgetHint", icon: Table2 },
   { key: "ledger", label: "more.ledger", hint: "more.ledgerHint", icon: Users },
+  { key: "avatar", label: "more.avatar", hint: "more.avatarHint", icon: UserRound },
   { key: "profile", label: "more.profile", hint: "more.profileHint", icon: UserRound },
   { key: "settings", label: "more.settings", hint: "more.settingsHint", icon: Settings },
 ];
@@ -68,7 +70,7 @@ export function AppShell({
     onNavigate(key);
   };
   const ThemeIcon = themeMode === "light" ? Sun : themeMode === "dark" ? Moon : Monitor;
-  const moreActive = ["ai", "time", "sheets", "ledger", "profile", "settings"].includes(active);
+  const moreActive = ["ai", "time", "sheets", "ledger", "avatar", "profile", "settings"].includes(active);
 
   const renderRailItem = (item: NavItem) => {
     const Icon = item.icon;
@@ -91,7 +93,13 @@ export function AppShell({
   return (
     <div className="app-shell">
       <aside className="rail glass-panel">
-        <div className="brand-mark rail-brand" aria-hidden="true">AK</div>
+        <div className="brand-mark rail-brand" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M22 44 L30 20 L34 20 L42 44" stroke="currentColor" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round"/>
+            <path d="M26.5 36 L37.5 36" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" opacity="0.85"/>
+            <circle cx="32" cy="16.5" r="2.4" fill="currentColor" opacity="0.95"/>
+          </svg>
+        </div>
         <p className="rail-section">{t(lang, "nav.primary")}</p>
         <nav className="rail-nav" aria-label={t(lang, "nav.primary")}>
           {PRIMARY_NAV.map(renderRailItem)}

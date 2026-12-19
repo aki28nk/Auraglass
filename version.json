@@ -1,5 +1,5 @@
 {
-  "version": "1.6.6",
-  "notes": "Humation is now the primary avatar (doodle removed). Avatar creation added to onboarding with visual part previews. Chennai Marina accent + place-inspired abstract background art. Theme icon matches accent color. Splash launch screen with logo. Easter egg included.",
+  "version": "1.6.7",
+  "notes": "New logo mark across app and Android icon. Splash launch art animated. Singara Chennai theme with night/AMOLED accents, iconic Chennai abstract background and selection sparkle. Menu bar now gradient-flow (circle UI removed) with motion setting. Avatar moved to its own settings page for simpler profile.",
   "url": "https://github.com/aki28nk/Auraglass/releases/latest/download/AkiToolkit.apk"
 }
