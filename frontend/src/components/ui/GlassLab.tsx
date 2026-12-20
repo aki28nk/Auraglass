@@ -165,7 +165,7 @@ export function GlassLab({ onClose, transparency, blur, resonance, onChange, the
   } as React.CSSProperties;
 
   return (
-    <div className="glasslab">
+    <div className="glasslab" data-tab={tab}>
       <div className="glasslab-wash" aria-hidden="true" />
 
       <header className="glasslab-head">

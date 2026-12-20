@@ -13,6 +13,8 @@ import { ProfilePage } from "../components/modules/ProfilePage";
 import { AvatarPage } from "../components/modules/AvatarPage";
 import { ThanjavurPainting } from "../components/ui/ThanjavurPainting";
 import { GlassLab } from "../components/ui/GlassLab";
+import { Capacitor } from "@capacitor/core";
+import { StatusBar, Style } from "@capacitor/status-bar";
 import { discoverEgg } from "../lib/eggs";
 import { AiPage } from "../components/modules/AiPage";
 import { UpdateModal } from "../components/modules/UpdateModal";
@@ -990,6 +992,20 @@ export default function App() {
     ...accentVars(state.accent, state.transparency, state.glassBlur, resolvedTheme),
     "--glass-sat": `${state.glassResonance}%`,
   } as React.CSSProperties;
+
+  // Keep the native status/navigation bar in sync with the app theme.
+  useEffect(() => {
+    const el = document.querySelector(".theme-root") as HTMLElement | null;
+    const cssBg = el ? getComputedStyle(el).getPropertyValue("--bg").trim() : "";
+    const color = cssBg || (resolvedTheme === "frosted-light" ? "#f6f1f4" : "#18151c");
+    const isDark = resolvedTheme !== "frosted-light";
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", color);
+    if (Capacitor.isNativePlatform()) {
+      StatusBar.setBackgroundColor({ color }).catch(() => undefined);
+      StatusBar.setStyle({ style: isDark ? Style.Dark : Style.Light }).catch(() => undefined);
+    }
+  }, [resolvedTheme, state.accent]);
 
   if (!state.profile) {
     return (

@@ -2037,3 +2037,73 @@ select.input-glass { appearance: auto; }
   .glasslab-body.with-phase { grid-template-columns: minmax(0, 1fr) 82px; }
   .glasslab-stage { min-height: 0; }
 }
+
+/* ---------- Glass Lab: edge-to-edge bleeding background ---------- */
+.glasslab { padding: 0; gap: 0; }
+.glasslab-head { padding: calc(12px + env(safe-area-inset-top)) 18px 0; }
+.glasslab-back { margin: 10px 18px 0; }
+.glasslab-meta { padding: 10px 18px 0; }
+.glasslab-tabs { padding: 8px 18px 4px; }
+.glasslab-body { padding: 0; }
+.glasslab-foot { padding: 8px 18px calc(12px + env(safe-area-inset-bottom)); }
+.glasslab-stage { background: transparent !important; }
+
+.glasslab[data-tab="refraction"] {
+  background:
+    radial-gradient(90% 60% at 92% 100%, color-mix(in oklab, var(--accent) 36%, transparent), transparent 70%),
+    linear-gradient(180deg, color-mix(in oklab, var(--bg) 97%, white), var(--bg));
+}
+.glasslab[data-tab="distortion"] {
+  background:
+    radial-gradient(120% 70% at 50% -4%, color-mix(in oklab, var(--accent) 58%, transparent), transparent 62%),
+    linear-gradient(180deg,
+      color-mix(in oklab, var(--accent) 44%, #6f8fe8) 0%,
+      color-mix(in oklab, var(--accent-3) 32%, #dfe9ff) 48%,
+      color-mix(in oklab, var(--bg) 78%, white) 78%,
+      var(--bg) 100%);
+}
+.glasslab[data-tab="resonance"] {
+  background:
+    radial-gradient(92% 80% at 4% 58%, color-mix(in oklab, var(--accent) 72%, #1c2f8a), transparent 72%),
+    linear-gradient(180deg, color-mix(in oklab, var(--accent) 18%, var(--bg)), var(--bg) 66%);
+}
+.glasslab[data-tab="distortion"] .glasslab-wash,
+.glasslab[data-tab="resonance"] .glasslab-wash { animation: none; opacity: 0.3; }
+.glasslab-phase {
+  background: color-mix(in oklab, var(--bg) 76%, transparent);
+  backdrop-filter: blur(16px) saturate(var(--glass-sat));
+  -webkit-backdrop-filter: blur(16px) saturate(var(--glass-sat));
+}
+
+/* Over the blue wash the top chrome turns light, like the reference */
+.glasslab[data-tab="distortion"] .glasslab-head,
+.glasslab[data-tab="distortion"] .glasslab-back,
+.glasslab[data-tab="distortion"] .glasslab-meta,
+.glasslab[data-tab="distortion"] .glasslab-tabs { color: #ffffff; }
+.glasslab[data-tab="distortion"] .glasslab-meta { color: rgba(255,255,255,0.8); }
+.glasslab[data-tab="distortion"] .glasslab-menu { color: #ffffff; border-color: rgba(255,255,255,0.5); background: rgba(255,255,255,0.14); }
+.glasslab[data-tab="distortion"] .glasslab-back { color: #ffffff; border-color: rgba(255,255,255,0.45); }
+.glasslab[data-tab="distortion"] .glasslab-tab { color: rgba(255,255,255,0.72); }
+.glasslab[data-tab="distortion"] .glasslab-tab.active {
+  color: #142a6e;
+  background: rgba(255,255,255,0.92);
+  border-color: rgba(255,255,255,0.9);
+  box-shadow: 0 8px 20px rgba(10, 30, 90, 0.25);
+}
+.glasslab[data-tab="distortion"] .glasslab-pane { border-color: rgba(255,255,255,0.55); background: transparent; }
+.glasslab[data-tab="distortion"] .glasslab-pane-title,
+.glasslab[data-tab="distortion"] .glasslab-caption { color: #ffffff; }
+.glasslab[data-tab="distortion"] .glasslab-title-corner { border-color: rgba(255,255,255,0.85); background: transparent; }
+
+/* Origin Layer: content sits on the deep blue wash */
+.glasslab[data-tab="resonance"] .screen-origin { color: #ffffff; }
+.glasslab[data-tab="resonance"] .glasslab-origin-sub,
+.glasslab[data-tab="resonance"] .glasslab-log { color: rgba(255,255,255,0.86); }
+.glasslab[data-tab="resonance"] .glasslab-label { color: rgba(255,255,255,0.75); }
+.glasslab[data-tab="resonance"] .glasslab-log strong { color: #ffffff; }
+.glasslab[data-tab="resonance"] .origin-marker {
+  color: #23305a;
+  background: color-mix(in oklab, var(--bg) 82%, white);
+  border-color: color-mix(in oklab, var(--text) 30%, transparent);
+}
+.glasslab[data-tab="resonance"] .origin-marker strong { color: #1a2340; }

@@ -59,6 +59,9 @@ importers:
       '@capacitor/haptics':
         specifier: ^6.0.3
         version: 6.0.3(@capacitor/core@6.2.4)
+      '@capacitor/status-bar':
+        specifier: ^6.0.3
+        version: 6.0.3(@capacitor/core@6.2.4)
       '@humation/assets-humation-1':
         specifier: 1.0.3
         version: 1.0.3
@@ -211,6 +214,11 @@ packages:
 
   '@capacitor/haptics@6.0.3':
     resolution: {integrity: sha512-6yKF0+lRUZEEx1GDFWgnKHia974np7o1OgmRl/btL9cSMZh0TSDZTyDMH/qcy4AM39CfuIeLs4N4h5lwixXLuQ==}
+    peerDependencies:
+      '@capacitor/core': ^6.0.0
+
+  '@capacitor/status-bar@6.0.3':
+    resolution: {integrity: sha512-nFlgSmtx6Zwaw0tEvZgQsWHBeOfWWB/AvEoCApopLT4mHkBVoSrwkLvy2PjZs5wxCbsmqvQczr3XCyTwaDZVQg==}
     peerDependencies:
       '@capacitor/core': ^6.0.0
 
@@ -1650,6 +1658,10 @@ snapshots:
       tslib: 2.9.1
 
   '@capacitor/haptics@6.0.3(@capacitor/core@6.2.4)':
+    dependencies:
+      '@capacitor/core': 6.2.4
+
+  '@capacitor/status-bar@6.0.3(@capacitor/core@6.2.4)':
     dependencies:
       '@capacitor/core': 6.2.4
 
