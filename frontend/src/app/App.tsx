@@ -26,6 +26,12 @@ type NewNoteTag = Note["tag"];
 
 const PLACE_ART_ACCENTS = ["chennai","mylapore","maravali","temple","thanjavur","kumbakonam","palani","trichy","chettinad","silambu","tamilsilk"];
 
+const TAMIL_WORDS = [
+  "முருகா", "வெற்றிவேல்", "ஓம் சரவணபவ", "பழனி", "மயில் வாகனம்", "கந்த சஷ்டி",
+  "தைப்பூசம்", "காவடி", "அபயம்", "திருச்செந்தூர்", "சுவாமிமலை", "குமரன்",
+  "ஷண்முகா", "ஆறுமுகா", "வள்ளி தெய்வானை", "வேலவன்", "குகன்", "சரவணன்",
+];
+
 function PlaceArt({ accent }: { accent: string }) {
   // Abstract art motifs inspired by Tamil Nadu places / theme names.
   const common = { fill: "none", stroke: "currentColor", strokeWidth: 1.2, opacity: 0.55 };
@@ -227,13 +233,156 @@ function PlaceArt({ accent }: { accent: string }) {
           </g>
         )}
         {accent === "palani" && (
-          <g>
-            {/* Palani hill + steps + hill temple */}
-            <path d="M0 660 L200 460 L420 600 L620 360 L860 560 L1040 380 L1200 500 L1200 800 L0 800 Z" fill="url(#pa-g1)" />
-            <path d="M0 660 L200 460 L420 600 L620 360 L860 560 L1040 380 L1200 500" fill="none" stroke="var(--accent)" strokeWidth="1.2" opacity="0.32" />
-            {/* steps */}
-            {Array.from({length:8}).map((_,i)=> <path key={i} d={`M${560-i*10} ${520+i*22} L${680+i*10} ${520+i*22}`} stroke="var(--accent-2)" strokeWidth="0.9" opacity={0.22} />)}
-            <path d="M600 420 L620 360 L640 420 Z" fill="none" stroke="var(--accent-2)" strokeWidth="1" opacity="0.4" />
+          <g className="palani-art">
+            <defs>
+              <linearGradient id="pa-palani-bg" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#0b2418" />
+                <stop offset="55%" stopColor="#0e3a24" />
+                <stop offset="100%" stopColor="#071a10" />
+              </linearGradient>
+              <linearGradient id="pa-palani-gold" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stopColor="#c9a24a" stopOpacity="0.35" />
+                <stop offset="50%" stopColor="#e8c96a" stopOpacity="0.95" />
+                <stop offset="100%" stopColor="#c9a24a" stopOpacity="0.35" />
+              </linearGradient>
+              <radialGradient id="pa-palani-mask" cx="50%" cy="48%" r="62%">
+                <stop offset="0%" stopColor="#fff" stopOpacity="1" />
+                <stop offset="72%" stopColor="#fff" stopOpacity="0.55" />
+                <stop offset="100%" stopColor="#fff" stopOpacity="0" />
+              </radialGradient>
+              <mask id="pa-palani-fade"><rect width="1200" height="800" fill="url(#pa-palani-mask)" /></mask>
+            </defs>
+            <rect width="1200" height="800" fill="url(#pa-palani-bg)" opacity="0.55" />
+            <g mask="url(#pa-palani-fade)" stroke="#d9b45a" fill="none" strokeWidth="1" opacity="0.5">
+              {/* far hills */}
+              <path d="M0 560 L120 470 L240 540 L380 430 L520 530 L660 450 L800 540 L940 440 L1080 530 L1200 460" strokeWidth="0.9" opacity="0.7" />
+              <path d="M0 600 L140 520 L280 580 L420 490 L560 570 L700 500 L840 580 L980 500 L1120 570 L1200 520" strokeWidth="0.7" opacity="0.5" />
+              {/* waterfall */}
+              <path d="M690 520 C700 560 688 600 700 640" strokeWidth="0.8" opacity="0.6" />
+              <path d="M706 530 C716 566 704 600 716 636" strokeWidth="0.5" opacity="0.4" />
+              {/* Palani hill with temple + steps */}
+              <path d="M120 700 L260 500 L360 590 L470 420 L580 560 L640 700" strokeWidth="1.2" opacity="0.9" />
+              <path d="M447 470 L470 420 L493 470 L470 500 Z" opacity="0.9" />
+              <path d="M452 470 L470 440 L488 470" strokeWidth="0.7" />
+              {Array.from({length:10}).map((_,i)=> <path key={`st${i}`} d={`M${440-i*6} ${500+i*17} L${500+i*6} ${500+i*17}`} strokeWidth="0.6" opacity={0.5} />)}
+              {/* rope car */}
+              <path d="M180 440 C260 420 380 430 440 460" strokeWidth="0.7" opacity="0.6" />
+              <rect x="270" y="426" width="22" height="12" rx="3" strokeWidth="0.7" />
+              <path d="M281 426 L281 418" strokeWidth="0.6" />
+              <circle cx="281" cy="416" r="2" strokeWidth="0.6" />
+              {/* small temple left */}
+              <path d="M30 640 L30 580 L60 560 L90 580 L90 640 Z M40 640 L40 596 L80 596 L80 640" strokeWidth="0.8" opacity="0.8" />
+              <path d="M55 560 L60 540 L65 560" strokeWidth="0.6" />
+              {/* palm trees */}
+              <path d="M640 640 L640 580 M640 580 C620 560 610 570 604 580 M640 580 C660 558 670 570 676 582 M640 580 C630 550 620 556 618 566 M640 580 C652 552 662 558 664 568" strokeWidth="0.7" opacity="0.7" />
+              <path d="M760 660 L760 610 M760 610 C744 594 736 602 732 610 M760 610 C776 592 784 602 788 612 M760 610 C752 586 744 590 742 598" strokeWidth="0.6" opacity="0.6" />
+              {/* vel (spear) */}
+              <g className="palani-vel">
+                <path d="M380 300 L394 360 L386 360 L386 560 L374 560 L374 360 L366 360 Z" strokeWidth="1.3" fill="url(#pa-palani-gold)" fillOpacity="0.25" />
+                <path d="M356 350 C366 340 394 340 404 350" strokeWidth="1" />
+                <path d="M362 368 C372 358 388 358 398 368" strokeWidth="0.7" opacity="0.7" />
+                <circle cx="380" cy="290" r="4" strokeWidth="0.8" />
+              </g>
+              {/* peacock standing */}
+              <g className="palani-peacock">
+                <path d="M470 610 C450 590 452 560 470 548 C478 542 492 544 496 554 C504 546 518 550 520 562 C522 580 506 604 490 612 Z" strokeWidth="1" />
+                <path d="M470 610 L462 640 M474 612 L474 640 M486 610 L496 636" strokeWidth="0.8" />
+                <circle cx="482" cy="552" r="2.2" strokeWidth="0.7" />
+                <path d="M520 562 C536 556 544 562 548 570 C538 574 528 572 520 566" strokeWidth="0.8" />
+                {[0,1,2,3,4].map(i => <path key={`pf${i}`} d={`M${452-i*7} ${600+i*9} C${430-i*7} ${580+i*9} ${430-i*7} ${550+i*9} ${452-i*7} ${540+i*9}`} strokeWidth="0.6" opacity="0.55" />)}
+              </g>
+              {/* Murugan group with flag */}
+              <g className="palani-murugan">
+                <path d="M540 640 L540 560 M520 640 L520 580 M560 640 L560 580" strokeWidth="1" />
+                <circle cx="540" cy="545" r="6" strokeWidth="0.8" />
+                <path d="M530 560 C536 552 544 552 550 560 L552 600 L528 600 Z" strokeWidth="0.8" />
+                <path d="M580 640 L580 540 M580 540 L600 550 L580 560" strokeWidth="0.9" />
+                <path d="M600 550 L610 570" strokeWidth="0.7" opacity="0.7" />
+                {[0,1,2,3].map(i => <g key={`mg${i}`}><circle cx={620+i*26} cy={600} r="4" strokeWidth="0.6" /><path d={`M${620+i*26} 604 L${620+i*26} 630`} strokeWidth="0.6" /></g>)}
+              </g>
+              {/* offerings: pots, bananas, drum */}
+              <g className="palani-offerings">
+                <path d="M800 640 C790 610 794 590 812 580 C830 590 834 610 824 640 Z" strokeWidth="1" />
+                <path d="M812 580 L812 566" strokeWidth="0.7" />
+                <path d="M844 640 C834 616 838 600 852 592 C866 600 870 616 860 640 Z" strokeWidth="0.9" />
+                <path d="M760 640 C754 620 758 606 770 600 C782 606 786 620 780 640 Z" strokeWidth="0.8" />
+                <path d="M880 620 C880 600 900 590 912 600 L908 640 L884 640 Z" strokeWidth="0.9" />
+                <path d="M890 590 C896 580 906 580 912 590" strokeWidth="0.6" />
+                <path d="M700 640 C700 620 716 610 730 618 C742 624 744 640 740 648 L704 648 Z" strokeWidth="0.8" />
+                <path d="M716 612 L716 600 M726 614 L730 602" strokeWidth="0.6" />
+              </g>
+              {/* temple gopuram right */}
+              <g className="palani-gopuram">
+                <path d="M980 640 L980 560 L1010 540 L1040 560 L1040 640 Z" strokeWidth="1" />
+                <path d="M990 640 L990 574 L1030 574 L1030 640" strokeWidth="0.7" />
+                <path d="M1005 540 L1010 520 L1015 540" strokeWidth="0.7" />
+                <path d="M960 640 L1060 640" strokeWidth="0.8" />
+              </g>
+              {/* cow */}
+              <g className="palani-cow">
+                <path d="M1080 620 C1090 600 1110 598 1122 608 C1132 616 1134 630 1126 640 L1090 640 C1080 636 1074 630 1080 620 Z" strokeWidth="0.9" />
+                <path d="M1122 608 C1132 600 1140 604 1142 612" strokeWidth="0.7" />
+                <path d="M1092 640 L1092 650 M1116 640 L1116 650" strokeWidth="0.7" />
+              </g>
+              {/* kolam border */}
+              {[0,1,2,3,4,5,6,7,8,9].map((i) => (
+                <path key={`pk${i}`} d={`M${60 + i * 120} 730 L${110 + i * 120} 700 L${160 + i * 120} 730 L${110 + i * 120} 760 Z`} strokeWidth="0.7" opacity="0.45" />
+              ))}
+              {/* paisley + flowers */}
+              {[0,1,2,3,4].map((i) => (
+                <path key={`pp${i}`} d={`M${560 + i * 130} ${200 + (i % 2) * 50} c 16 -20 38 -6 30 12 c -8 18 -32 22 -40 8 c -6 -8 0 -16 8 -16`} strokeWidth="0.7" opacity="0.55" />
+              ))}
+              {[0,1,2,3,4,5,6,7].map((i) => (
+                <g key={`fl${i}`} opacity="0.5" transform={`translate(${120 + i * 145} ${160 + (i % 3) * 26})`}>
+                  {[0,1,2,3,4].map((k) => <ellipse key={k} cx="0" cy="-6" rx="2.2" ry="5" strokeWidth="0.5" transform={`rotate(${k * 72})`} />)}
+                  <circle cx="0" cy="0" r="1.4" strokeWidth="0.5" />
+                </g>
+              ))}
+              {/* moon + birds */}
+              <path d="M1080 170 C1096 170 1104 184 1096 196 C1092 202 1082 204 1076 198 C1086 194 1088 180 1080 170 Z" strokeWidth="0.8" opacity="0.7" />
+              <path d="M900 150 C910 142 922 142 932 150" strokeWidth="0.6" opacity="0.5" />
+              <path d="M940 175 C948 168 958 168 966 175" strokeWidth="0.5" opacity="0.4" />
+            </g>
+            {/* glowing gold wave */}
+            <path
+              className="palani-wave"
+              d="M-60 520 C120 440 220 620 400 540 C580 460 680 640 860 560 C1040 480 1140 620 1260 540"
+              fill="none" stroke="url(#pa-palani-gold)" strokeWidth="2.2" strokeLinecap="round"
+              style={{ filter: "drop-shadow(0 0 6px #d9b45a)" }}
+            />
+            {/* Tamil words woven into the art */}
+            <g fill="#d9b45a" stroke="none" opacity="0.4" fontFamily="sans-serif" fontWeight="700">
+              <text x="120" y="380" fontSize="26">முருகா</text>
+              <text x="560" y="220" fontSize="20" opacity="0.8">வெற்றிவேல்</text>
+              <text x="880" y="360" fontSize="24" opacity="0.7">பழனி</text>
+              <text x="1020" y="600" fontSize="18" opacity="0.6">ஓம்</text>
+            </g>
+            {/* Murugan flying on peacock vahana */}
+            <g className="palani-vahanam">
+              <g>
+                {/* peacock body */}
+                <path d="M0 0 C-14 -6 -18 -22 -8 -30 C-2 -35 8 -34 12 -26 C18 -30 28 -26 28 -18 C28 -6 16 4 6 6 Z" fill="none" stroke="#e8c96a" strokeWidth="1.1" opacity="0.95" />
+                {/* wings */}
+                <g className="palani-wing">
+                  <path d="M-6 -24 C-28 -40 -46 -30 -46 -12 C-30 -14 -18 -18 -6 -24 Z" fill="none" stroke="#e8c96a" strokeWidth="0.9" opacity="0.8" />
+                  <path d="M-8 -20 C-30 -28 -40 -18 -40 -2 C-26 -8 -16 -14 -8 -20 Z" fill="none" stroke="#d9b45a" strokeWidth="0.7" opacity="0.6" />
+                </g>
+                {/* tail feathers */}
+                {[0,1,2,3].map(i => (
+                  <path key={`vt${i}`} d={`M14 -12 C${30 + i * 6} ${-6 + i * 4} ${38 + i * 6} ${6 + i * 4} ${30 + i * 6} ${14 + i * 4}`} fill="none" stroke="#d9b45a" strokeWidth="0.6" opacity={0.55 - i * 0.08} />
+                ))}
+                {/* Murugan rider */}
+                <g className="palani-rider">
+                  <circle cx="10" cy="-46" r="4.5" fill="none" stroke="#f0d98a" strokeWidth="0.9" />
+                  <path d="M6 -42 C10 -46 14 -46 16 -42 L18 -30 L6 -30 Z" fill="none" stroke="#f0d98a" strokeWidth="0.8" />
+                  <path d="M4 -32 L-2 -24 M18 -32 L24 -26" stroke="#f0d98a" strokeWidth="0.7" />
+                  <path d="M22 -48 L34 -62 M34 -62 L38 -58" stroke="#f0d98a" strokeWidth="0.8" />
+                  <circle cx="10" cy="-52" r="2.2" fill="none" stroke="#f0d98a" strokeWidth="0.6" />
+                </g>
+              </g>
+              <animateMotion dur="30s" repeatCount="indefinite"
+                path="M120 300 C340 180 560 360 760 240 C960 140 1120 260 1080 400 C1040 540 820 520 640 440 C460 360 240 460 120 380 C40 330 60 330 120 300 Z" />
+            </g>
           </g>
         )}
         {accent === "trichy" && (
@@ -289,6 +438,19 @@ export default function App() {
       return () => window.clearTimeout(t);
     }
     setChennaiSparkle(false);
+  }, [state.accent]);
+  const [palaniWords, setPalaniWords] = useState<{ word: string; left: number; top: number; delay: number }[]>([]);
+  useEffect(() => {
+    if (state.accent !== "palani") { setPalaniWords([]); return; }
+    const words = [...TAMIL_WORDS].sort(() => Math.random() - 0.5).slice(0, 7);
+    setPalaniWords(words.map((word, i) => ({
+      word,
+      left: 6 + Math.random() * 82,
+      top: 8 + Math.random() * 76,
+      delay: i * 0.16,
+    })));
+    const t = window.setTimeout(() => setPalaniWords([]), 3200);
+    return () => window.clearTimeout(t);
   }, [state.accent]);
 
   // Debounced persistence keeps typing and navigation smooth.
@@ -685,6 +847,15 @@ export default function App() {
     <div className={themeClass} style={themeStyle}>
       <LiquidBackground accent={state.accent} />
       {chennaiSparkle && <div className="chennai-sparkle" aria-hidden="true" />}
+      {palaniWords.length > 0 && (
+        <div className="palani-words" aria-hidden="true">
+          {palaniWords.map((w, i) => (
+            <span key={`${w.word}-${i}`} className="palani-word" style={{ left: `${w.left}%`, top: `${w.top}%`, animationDelay: `${w.delay}s` }}>
+              {w.word}
+            </span>
+          ))}
+        </div>
+      )}
       <div className={`splash-screen ${showSplash ? "" : "hide"}`} aria-hidden={!showSplash}>
         <div className="splash-art" aria-hidden="true">
           <span className="splash-orb splash-orb-a" />

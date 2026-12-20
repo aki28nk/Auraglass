@@ -1075,3 +1075,49 @@ select.input-glass { appearance: auto; }
 }
 @keyframes chettinadWave { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -400; } }
 @keyframes chettinadGlow { from { opacity: 0.45; } to { opacity: 0.95; } }
+
+/* ---------- Palani Murugan animated heritage art ---------- */
+.palani-art {
+  transform-origin: 50% 50%;
+  animation: palaniDrift 34s ease-in-out infinite alternate;
+}
+.palani-wave {
+  stroke-dasharray: 26 16;
+  animation: palaniWave 16s linear infinite, palaniGlow 6s ease-in-out infinite alternate;
+}
+.palani-wing {
+  transform-origin: -6px -20px;
+  animation: palaniWing 1.15s ease-in-out infinite alternate;
+  transform-box: fill-box;
+}
+.palani-vel { animation: palaniVel 5s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+.palani-peacock { animation: palaniBob 6s ease-in-out infinite alternate; }
+.palani-vahanam { filter: drop-shadow(0 0 6px rgba(217, 180, 90, 0.55)); }
+@keyframes palaniDrift {
+  from { transform: translate3d(-1%, 0.5%, 0) scale(1.02); }
+  to   { transform: translate3d(1%, -0.5%, 0) scale(1.04); }
+}
+@keyframes palaniWave { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -420; } }
+@keyframes palaniGlow { from { opacity: 0.5; } to { opacity: 1; } }
+@keyframes palaniWing { from { transform: rotate(-6deg) scaleY(0.94); } to { transform: rotate(10deg) scaleY(1.06); } }
+@keyframes palaniVel { from { opacity: 0.75; } to { opacity: 1; } }
+@keyframes palaniBob { from { transform: translateY(0); } to { transform: translateY(-6px); } }
+
+/* Tamil words burst when choosing Palani */
+.palani-words { position: fixed; inset: 0; pointer-events: none; z-index: 120; overflow: hidden; }
+.palani-word {
+  position: absolute;
+  font-weight: 700;
+  font-size: 20px;
+  color: #e8c96a;
+  text-shadow: 0 0 12px rgba(217, 180, 90, 0.7), 0 0 26px rgba(74, 138, 58, 0.55);
+  opacity: 0;
+  animation: palaniWord 2.9s ease-out forwards;
+  white-space: nowrap;
+}
+@keyframes palaniWord {
+  0%   { opacity: 0; transform: translateY(16px) scale(0.8); }
+  18%  { opacity: 0.95; }
+  70%  { opacity: 0.8; }
+  100% { opacity: 0; transform: translateY(-42px) scale(1.08); }
+}

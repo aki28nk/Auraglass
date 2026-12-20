@@ -6,6 +6,11 @@ export type ChangelogEntry = {
 /** Version history shown by the "What's new" click box. Newest first. */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.6.10.1",
+    notes:
+      "Palani green theme now has animated Murugan heritage art: Palani hill temple with steps and rope car, vel, peacock, Murugan procession, offerings, gopuram, cow, kolam border, and a flying Murugan on his peacock vahana. A burst of random Tamil words appears each time the theme is selected.",
+  },
+  {
     version: "1.6.10",
     notes:
       "Removed the big circular glow from cards and softened the background gradients. Chettinad red theme now has animated heritage art inspired by Chettinad motifs: mansion, temple horse, Athangudi tiles, weaving loom, brass lamps, peacock, kolam border and a glowing red wave.",
