@@ -1,5 +1,5 @@
 {
-  "version": "1.6.24",
-  "notes": "Glass Lab background now bleeds edge to edge behind the chrome, and the Android status/navigation bars follow the app theme colour instead of a black bar.",
+  "version": "1.6.25",
+  "notes": "Glass Lab redesigned to match the reference: pure full-screen gradient backdrops for each page (white + blue blob, full blue wash, blue/white split), frameless glass pane, minimal chrome, thin tick phase bar and lighter display type.",
   "url": "https://github.com/aki28nk/Auraglass/releases/latest/download/AkiToolkit.apk"
 }

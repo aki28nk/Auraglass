@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { haptic } from "../../lib/store";
 
 type LabTab = "refraction" | "distortion" | "resonance";
@@ -185,17 +185,19 @@ export function GlassLab({ onClose, transparency, blur, resonance, onChange, the
       </div>
 
       <div className="glasslab-tabs" role="tablist" aria-label="Glass parameters">
-        {TABS.map((item) => (
-          <button
-            key={item.key}
-            type="button"
-            role="tab"
-            aria-selected={tab === item.key}
-            className={`glasslab-tab ${tab === item.key ? "active" : ""}`}
-            onClick={() => { haptic(6); setTab(item.key); }}
-          >
-            {item.label}
-          </button>
+        {TABS.map((item, i) => (
+          <Fragment key={item.key}>
+            {i > 0 && <span className="glasslab-tab-sep" aria-hidden="true">–</span>}
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tab === item.key}
+              className={`glasslab-tab ${tab === item.key ? "active" : ""}`}
+              onClick={() => { haptic(6); setTab(item.key); }}
+            >
+              {item.label}
+            </button>
+          </Fragment>
         ))}
       </div>
 

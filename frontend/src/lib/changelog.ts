@@ -6,6 +6,11 @@ export type ChangelogEntry = {
 /** Version history shown by the "What's new" click box. Newest first. */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.6.25",
+    notes:
+      "Glass Lab redone to match the reference: pure full-bleed gradient backdrops per page (white with blue blob, full blue wash, blue/white split), frameless glass pane, minimal chrome with dash-separated tabs, thin-tick phase bar and lighter display type.",
+  },
+  {
     version: "1.6.24",
     notes:
       "Glass Lab backgrounds now bleed edge to edge behind the header, tabs and footer. The Android status and navigation bars now take the app theme colour instead of black.",
