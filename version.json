@@ -1,5 +1,5 @@
 {
-  "version": "1.6.13",
-  "notes": "Fixed star shower (full-screen overlay), logo long-press on mobile, Chennai theme glitches. Removed Secret Garden. Unlocked Filter Coffee theme with animated Tamil coffee art and a pixelated coffee pour when selected.",
+  "version": "1.6.14",
+  "notes": "Removed the moon/star button from the launch page. The star shower is now a hidden triple-tap on the splash logo.",
   "url": "https://github.com/aki28nk/Auraglass/releases/latest/download/AkiToolkit.apk"
 }

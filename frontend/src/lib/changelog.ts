@@ -6,6 +6,11 @@ export type ChangelogEntry = {
 /** Version history shown by the "What's new" click box. Newest first. */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.6.14",
+    notes:
+      "Launch page cleaned up: the moon/star button is gone. The star shower is now a hidden easter egg: tap the splash logo three times.",
+  },
+  {
     version: "1.6.13",
     notes:
       "Star shower now plays full-screen with meteor tails and haze. Long-press the logo (sidebar or topbar title) without text selection on mobile. Chennai theme animation glitches fixed. Secret Garden removed. Filter Coffee easter egg now unlocks a brown Filter Coffee theme with animated Tamil coffee art; selecting it pours pixelated coffee down the screen.",

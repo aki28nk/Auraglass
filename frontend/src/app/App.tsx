@@ -679,6 +679,7 @@ export default function App() {
     return () => window.clearTimeout(t);
   }, [state.accent]);
   useEffect(() => { firstRun.current = false; }, []);
+  const [splashTaps, setSplashTaps] = useState(0);
   const [stars, setStars] = useState<{ left: number; delay: number; dur: number; size: number; ch: string }[]>([]);
   const triggerStarShower = () => {
     haptic(8);
@@ -1106,15 +1107,18 @@ export default function App() {
           <span className="splash-ring splash-ring-a" />
           <span className="splash-ring splash-ring-b" />
         </div>
-        <button className="splash-moon" type="button" aria-label="Moon" onClick={triggerStarShower}>
-          <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
-            <path d="M28 6 C18 8 12 18 16 28 C20 36 30 38 36 32 C26 34 18 26 20 16 C21 11 24 8 28 6 Z" fill="currentColor" opacity="0.9" />
-            <circle cx="31" cy="12" r="1.6" fill="currentColor" />
-            <circle cx="35" cy="20" r="1" fill="currentColor" />
-          </svg>
-        </button>
         <div className="splash-inner">
-          <div className="splash-logo">
+          <div
+            className="splash-logo"
+            role="button"
+            tabIndex={0}
+            aria-label="AkiToolkit"
+            onClick={() => {
+              const n = splashTaps + 1;
+              setSplashTaps(n);
+              if (n >= 3) { setSplashTaps(0); triggerStarShower(); }
+            }}
+          >
             <svg width="52" height="52" viewBox="0 0 64 64" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
               <path d="M22 44 L30 20 L34 20 L42 44" fill="none" stroke="#fff" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
               <path d="M26.5 36 L37.5 36" fill="none" stroke="rgba(255,255,255,0.8)" strokeWidth="2.8" strokeLinecap="round" />
