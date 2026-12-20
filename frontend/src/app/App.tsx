@@ -129,12 +129,88 @@ function PlaceArt({ accent }: { accent: string }) {
           </g>
         )}
         {accent === "chettinad" && (
-          <g>
-            {/* Athangudi tiles + Chettinad mansion arch */}
-            {[0,1,2,3,4,5].map((i) => <rect key={i} x={720 + (i%3)*80} y={220 + Math.floor(i/3)*80} width="56" height="56" rx="4" fill="none" stroke="var(--accent)" strokeWidth="1" opacity={0.26} transform={`rotate(${i%2?12:-8} ${748 + (i%3)*80} ${248 + Math.floor(i/3)*80})`} />)}
-            <path d="M180 640 L180 420 C180 340 260 300 340 300 C420 300 500 340 500 420 L500 640" fill="none" stroke="var(--accent)" strokeWidth="1.2" opacity="0.35" />
-            <path d="M220 640 L220 440 C220 370 280 340 340 340 C400 340 460 370 460 440 L460 640" fill="url(#pa-g1)" opacity="0.5" />
-            <path d="M100 640 L560 640" {...common} opacity={0.25} />
+          <g className="chettinad-art">
+            {/* soft maroon glow */}
+            <ellipse cx="600" cy="420" rx="560" ry="260" fill="url(#pa-g1)" opacity="0.7" />
+            {/* animated red wave, like the glowing line in the reference */}
+            <path
+              className="chettinad-wave"
+              d="M-60 520 C120 440 220 620 400 540 C580 460 680 640 860 560 C1040 480 1140 620 1260 540"
+              fill="none" stroke="var(--accent)" strokeWidth="2.2" strokeLinecap="round"
+              style={{ filter: "drop-shadow(0 0 6px var(--accent))" }}
+            />
+            <path
+              className="chettinad-wave chettinad-wave-2"
+              d="M-60 545 C140 470 240 640 420 565 C600 490 700 660 880 585 C1060 510 1160 640 1260 565"
+              fill="none" stroke="var(--accent-2)" strokeWidth="1" strokeLinecap="round" opacity="0.5"
+            />
+            {/* hanging toran / garland */}
+            <path d="M180 120 C260 180 380 180 460 120" fill="none" stroke="var(--accent)" strokeWidth="1" opacity="0.3" />
+            {[0,1,2,3,4,5,6].map((i) => (
+              <path key={`t${i}`} d={`M${200 + i * 36} ${140 + Math.sin(i) * 8} L${206 + i * 36} ${168 + Math.sin(i) * 8} L${212 + i * 36} ${140 + Math.sin(i) * 8}`} fill="none" stroke="var(--accent)" strokeWidth="0.9" opacity="0.28" />
+            ))}
+            {/* Chettinad mansion with columns */}
+            <g opacity="0.4" stroke="var(--accent)" strokeWidth="1" fill="none">
+              <path d="M120 640 L120 430 L200 380 L280 430 L280 640" />
+              <path d="M140 640 L140 460 L260 460 L260 640" />
+              {[0,1,2,3].map((i) => <path key={`c${i}`} d={`M${152 + i * 32} 460 L${152 + i * 32} 640`} />)}
+              <path d="M110 430 L200 372 L290 430" />
+              <path d="M200 372 L200 340" />
+              <circle cx="200" cy="334" r="5" fill="var(--accent-2)" stroke="none" opacity="0.6" />
+              <path d="M100 640 L300 640" />
+            </g>
+            {/* temple horse */}
+            <g opacity="0.35" stroke="var(--accent-2)" strokeWidth="1" fill="none">
+              <path d="M420 520 C440 490 470 480 492 492 C500 470 516 462 524 476 L512 500 C520 520 522 536 516 552 L500 552 L496 530 L448 530 L444 552 L428 552 C420 536 414 528 420 520 Z" />
+              <path d="M492 492 C486 480 490 466 500 458" />
+              <circle cx="505" cy="470" r="2" fill="var(--accent-2)" stroke="none" />
+              <path d="M446 530 L446 548 M480 530 L480 548" />
+            </g>
+            {/* Athangudi tile stack */}
+            {[0,1,2,3].map((i) => (
+              <g key={`tile${i}`} opacity={0.3}>
+                <rect x={330 + i * 72} y={270 + (i % 2) * 26} width="54" height="54" rx="3" fill="none" stroke="var(--accent)" strokeWidth="1" transform={`rotate(${i % 2 ? 8 : -7} ${357 + i * 72} ${297 + (i % 2) * 26})`} />
+                <path d={`M${340 + i * 72} ${297 + (i % 2) * 26} L${374 + i * 72} ${297 + (i % 2) * 26} M${357 + i * 72} ${280 + (i % 2) * 26} L${357 + i * 72} ${314 + (i % 2) * 26}`} stroke="var(--accent-2)" strokeWidth="0.8" opacity="0.6" transform={`rotate(${i % 2 ? 8 : -7} ${357 + i * 72} ${297 + (i % 2) * 26})`} />
+              </g>
+            ))}
+            {/* brass lamp / kuthuvilakku */}
+            <g opacity="0.4" stroke="var(--accent-2)" strokeWidth="1" fill="none">
+              <path d="M700 560 L700 500 L690 490 L710 490 L700 500" />
+              <path d="M676 560 L724 560 L716 540 L684 540 Z" />
+              <path d="M690 490 C686 476 700 470 700 456 C700 470 714 476 710 490" />
+              <circle cx="700" cy="452" r="4" fill="var(--accent)" stroke="none" opacity="0.7" />
+            </g>
+            {/* weaving loom */}
+            <g opacity="0.32" stroke="var(--accent)" strokeWidth="1" fill="none">
+              <path d="M800 560 L800 430 L900 430 L900 560" />
+              <path d="M820 450 L880 450 M820 470 L880 470 M820 490 L880 490 M820 510 L880 510" />
+              <path d="M830 430 L850 400 L870 430" />
+            </g>
+            {/* wooden chest + pots */}
+            <g opacity="0.32" stroke="var(--accent-2)" strokeWidth="1" fill="none">
+              <rect x="960" y="510" width="80" height="50" rx="4" />
+              <path d="M960 530 L1040 530 M980 510 L980 560 M1020 510 L1020 560" />
+              <path d="M1060 560 C1052 540 1056 520 1070 510 C1084 520 1088 540 1080 560 Z" />
+            </g>
+            {/* temple gopuram silhouette */}
+            <g opacity="0.3" stroke="var(--accent)" strokeWidth="1" fill="url(#pa-g1)">
+              <path d="M1080 560 L1120 400 L1160 560 Z" />
+              <path d="M1100 560 L1120 470 L1140 560" fill="none" />
+            </g>
+            {/* peacock */}
+            <g opacity="0.3" stroke="var(--accent-2)" strokeWidth="1" fill="none">
+              <path d="M1140 600 C1120 590 1116 570 1128 556 C1136 546 1150 548 1154 558 C1158 548 1172 546 1180 556 C1192 570 1188 590 1168 600 Z" />
+              <circle cx="1148" cy="556" r="3" />
+              <path d="M1150 600 L1150 620 M1150 620 L1140 630 M1150 620 L1160 630" />
+            </g>
+            {/* kolam border */}
+            {[0,1,2,3,4,5,6,7,8,9].map((i) => (
+              <path key={`k${i}`} d={`M${60 + i * 120} 690 L${110 + i * 120} 660 L${160 + i * 120} 690 L${110 + i * 120} 720 Z`} fill="none" stroke="var(--accent)" strokeWidth="0.8" opacity="0.18" />
+            ))}
+            {/* paisley sprinkles */}
+            {[0,1,2,3,4].map((i) => (
+              <path key={`p${i}`} d={`M${520 + i * 140} ${180 + (i % 2) * 60} c 18 -22 40 -6 32 14 c -8 20 -34 24 -44 10 c -6 -8 0 -18 8 -18`} fill="none" stroke="var(--accent-2)" strokeWidth="0.8" opacity="0.22" />
+            ))}
           </g>
         )}
         {accent === "silambu" && (

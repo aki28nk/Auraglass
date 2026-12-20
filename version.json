@@ -1,5 +1,5 @@
 {
-  "version": "1.6.9",
-  "notes": "Place-themed abstract backgrounds now only for selected Tamil themes; base themes use the original 1.6.6 moving gradient. Mini menu now opens with a random smooth flowing gradient instead of circular blobs.",
+  "version": "1.6.10",
+  "notes": "Removed the large circular glow from cards. Toned down background gradients. Chettinad red theme now has animated heritage art (mansion, temple horse, Athangudi tiles, loom, lamps, peacock, kolam, glowing wave).",
   "url": "https://github.com/aki28nk/Auraglass/releases/latest/download/AkiToolkit.apk"
 }

@@ -30,14 +30,14 @@ input::placeholder, textarea::placeholder { color: color-mix(in oklab, var(--tex
   overflow-x: hidden;
   color: var(--text);
   background:
-    radial-gradient(900px 560px at 12% -8%, color-mix(in oklab, var(--accent) 14%, transparent), transparent 68%),
-    radial-gradient(700px 460px at 88% 8%, color-mix(in oklab, var(--accent-2) 12%, transparent), transparent 70%),
+    radial-gradient(900px 560px at 12% -8%, color-mix(in oklab, var(--accent) 8%, transparent), transparent 68%),
+    radial-gradient(700px 460px at 88% 8%, color-mix(in oklab, var(--accent-2) 6%, transparent), transparent 70%),
     linear-gradient(180deg, var(--bg), var(--bg-2));
 }
 .theme-root.theme-amoled-glass {
   background:
-    radial-gradient(520px 320px at 18% -4%, color-mix(in oklab, var(--accent) 10%, transparent), transparent 72%),
-    radial-gradient(420px 280px at 82% 10%, color-mix(in oklab, var(--accent-2) 8%, transparent), transparent 74%),
+    radial-gradient(520px 320px at 18% -4%, color-mix(in oklab, var(--accent) 6%, transparent), transparent 72%),
+    radial-gradient(420px 280px at 82% 10%, color-mix(in oklab, var(--accent-2) 5%, transparent), transparent 74%),
     linear-gradient(180deg, #000000, #050505 55%, #000000);
 }
 .liquid-bg {
@@ -51,7 +51,7 @@ input::placeholder, textarea::placeholder { color: color-mix(in oklab, var(--tex
 .liquid-blob {
   position: absolute;
   border-radius: 50%;
-  opacity: var(--liquid-opacity, 0.5);
+  opacity: var(--liquid-opacity, 0.3);
   will-change: transform;
   transform: translate3d(0, 0, 0);
   backface-visibility: hidden;
@@ -162,12 +162,6 @@ input::placeholder, textarea::placeholder { color: color-mix(in oklab, var(--tex
   overflow: hidden;
   box-shadow: var(--shadow-glass), 0 0 26px color-mix(in oklab, var(--accent) 7%, transparent), inset 0 1px 0 var(--glass-border-inner);
   transition: transform .22s var(--ease-bump), box-shadow .22s ease;
-}
-.glass-card::before {
-  content: "";
-  position: absolute; top: -70px; right: -50px; width: 170px; height: 170px; border-radius: 50%;
-  background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.32), color-mix(in oklab, var(--accent-2) 16%, transparent) 58%, transparent 70%);
-  pointer-events: none;
 }
 .glass-card > * { position: relative; z-index: 1; }
 
@@ -1064,3 +1058,20 @@ select.input-glass { appearance: auto; }
 
 /* make accent swatch for chennai pop */
 .accent-swatch.active .accent-dot { box-shadow: 0 0 0 2px color-mix(in oklab, var(--accent) 25%, transparent), 0 6px 14px color-mix(in oklab, var(--accent) 35%, transparent); }
+
+/* ---------- Chettinad animated heritage art ---------- */
+.chettinad-art {
+  transform-origin: 50% 50%;
+  animation: chettinadDrift 30s ease-in-out infinite alternate;
+}
+.chettinad-wave {
+  stroke-dasharray: 26 14;
+  animation: chettinadWave 14s linear infinite, chettinadGlow 6s ease-in-out infinite alternate;
+}
+.chettinad-wave-2 { animation-duration: 20s, 8s; animation-direction: reverse, alternate; }
+@keyframes chettinadDrift {
+  from { transform: translate3d(-1.2%, 0.6%, 0) scale(1.02); }
+  to   { transform: translate3d(1.2%, -0.6%, 0) scale(1.05); }
+}
+@keyframes chettinadWave { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -400; } }
+@keyframes chettinadGlow { from { opacity: 0.45; } to { opacity: 0.95; } }

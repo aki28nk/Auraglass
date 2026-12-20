@@ -6,6 +6,11 @@ export type ChangelogEntry = {
 /** Version history shown by the "What's new" click box. Newest first. */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.6.10",
+    notes:
+      "Removed the big circular glow from cards and softened the background gradients. Chettinad red theme now has animated heritage art inspired by Chettinad motifs: mansion, temple horse, Athangudi tiles, weaving loom, brass lamps, peacock, kolam border and a glowing red wave.",
+  },
+  {
     version: "1.6.9",
     notes:
       "Place abstract backgrounds now appear only for selected Tamil place themes; base themes return to the original moving gradient. The mini menu opens with a fresh random smooth flowing gradient instead of circular shapes.",
