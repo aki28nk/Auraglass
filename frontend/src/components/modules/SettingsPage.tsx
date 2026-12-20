@@ -10,6 +10,7 @@ import { checkForUpdate, getInstallPermission, isNativeApp, openInstallSettings,
 import { useUpdateInstaller } from "../../lib/useUpdateInstaller";
 import { UpdateInstallStatus } from "../ui/UpdateInstallStatus";
 import { ChangelogBox } from "../ui/ChangelogBox";
+import { ThanjavurPainting } from "../ui/ThanjavurPainting";
 
 const THEME_MODES: ThemeMode[] = ["light", "dark", "amoled", "auto"];
 const THEME_KEYS: Record<ThemeMode, TranslationKey> = {
@@ -59,6 +60,8 @@ export function SettingsPage({
   const [showChangelog, setShowChangelog] = useState(false);
   const [egg, setEgg] = useState(0);
   const [eggMsg, setEggMsg] = useState("");
+  const [thanjavurClicks, setThanjavurClicks] = useState(0);
+  const [thanjavurPaint, setThanjavurPaint] = useState(false);
   const [latest, setLatest] = useState<UpdateInfo | null>(null);
   const install = useUpdateInstaller();
   const native = isNativeApp();
@@ -101,6 +104,8 @@ export function SettingsPage({
   };
 
   return (
+    <>
+      <ThanjavurPainting active={thanjavurPaint} />
     <div className="page-stack">
       <div className="page-header">
         <div>
@@ -143,7 +148,23 @@ export function SettingsPage({
                     type="button"
                     className={`accent-swatch ${state.accent === key ? "active" : ""}`}
                     aria-pressed={state.accent === key}
-                    onClick={() => { haptic(6); onAccentChange(key); }}
+                    onClick={() => {
+                      haptic(6);
+                      onAccentChange(key);
+                      if (key === "thanjavur") {
+                        const n = thanjavurClicks + 1;
+                        if (n >= 4) {
+                          setThanjavurClicks(0);
+                          haptic(24);
+                          setThanjavurPaint(true);
+                          window.setTimeout(() => setThanjavurPaint(false), 3400);
+                        } else {
+                          setThanjavurClicks(n);
+                        }
+                      } else {
+                        setThanjavurClicks(0);
+                      }
+                    }}
                   >
                     <span
                       className="accent-dot"
@@ -407,5 +428,6 @@ export function SettingsPage({
         {showChangelog && <ChangelogBox lang={lang} onClose={() => setShowChangelog(false)} />}
       </div>
     </div>
+    </>
   );
 }

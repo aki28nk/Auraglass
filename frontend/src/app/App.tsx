@@ -11,6 +11,7 @@ import { SettingsPage } from "../components/modules/SettingsPage";
 import { OnboardingPage } from "../components/modules/OnboardingPage";
 import { ProfilePage } from "../components/modules/ProfilePage";
 import { AvatarPage } from "../components/modules/AvatarPage";
+import { ThanjavurPainting } from "../components/ui/ThanjavurPainting";
 import { AiPage } from "../components/modules/AiPage";
 import { UpdateModal } from "../components/modules/UpdateModal";
 import {
@@ -107,18 +108,142 @@ function PlaceArt({ accent }: { accent: string }) {
           </g>
         )}
         {accent === "thanjavur" && (
-          <g>
-            {/* Brihadeeswarar (Big Temple) vimana */}
-            <path d="M820 580 L900 220 L980 580 Z" fill="url(#pa-g1)" stroke="var(--accent)" strokeWidth="1.2" opacity="0.55" />
-            <path d="M845 580 L900 320 L955 580" fill="none" stroke="var(--accent-2)" strokeWidth="1" opacity="0.38" />
-            <path d="M870 580 L900 420 L930 580" fill="none" stroke="var(--accent-3)" strokeWidth="1" opacity="0.32" />
-            <path d="M885 250 L900 200 L915 250 Z" fill="none" stroke="var(--accent-2)" strokeWidth="1" opacity="0.45" />
-            <circle cx="900" cy="200" r="6" fill="var(--accent-2)" opacity="0.35" />
-            <path d="M760 580 L1040 580" {...common} />
-            <path d="M740 610 L1060 610" {...common} opacity={0.25} />
-            {/* Nandi hint */}
-            <ellipse cx="700" cy="600" rx="34" ry="16" fill="none" stroke="var(--accent)" strokeWidth="1" opacity="0.2" />
-            <path d="M672 592 L668 575 M686 588 L686 572" stroke="var(--accent)" strokeWidth="1" opacity="0.2" />
+          <g className="thanjavur-art">
+            <defs>
+              <linearGradient id="pa-tj-bg" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#1a1206" />
+                <stop offset="55%" stopColor="#2a1d08" />
+                <stop offset="100%" stopColor="#120c04" />
+              </linearGradient>
+              <linearGradient id="pa-tj-gold" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stopColor="#c9a24a" stopOpacity="0.3" />
+                <stop offset="50%" stopColor="#f0d27a" stopOpacity="0.95" />
+                <stop offset="100%" stopColor="#c9a24a" stopOpacity="0.3" />
+              </linearGradient>
+              <radialGradient id="pa-tj-mask" cx="50%" cy="48%" r="62%">
+                <stop offset="0%" stopColor="#fff" stopOpacity="1" />
+                <stop offset="72%" stopColor="#fff" stopOpacity="0.55" />
+                <stop offset="100%" stopColor="#fff" stopOpacity="0" />
+              </radialGradient>
+              <mask id="pa-tj-fade"><rect width="1200" height="800" fill="url(#pa-tj-mask)" /></mask>
+            </defs>
+            <rect width="1200" height="800" fill="url(#pa-tj-bg)" opacity="0.55" />
+            <g mask="url(#pa-tj-fade)" stroke="#e6c46a" fill="none" strokeWidth="1" opacity="0.55">
+              {/* sun + birds */}
+              <circle cx="130" cy="150" r="22" strokeWidth="0.9" />
+              {[0,1,2,3,4,5].map(i => <path key={`sr${i}`} d={`M${130 + Math.cos(i * Math.PI / 3) * 30} ${150 + Math.sin(i * Math.PI / 3) * 30} L${130 + Math.cos(i * Math.PI / 3) * 38} ${150 + Math.sin(i * Math.PI / 3) * 38}`} strokeWidth="0.6" />)}
+              <path d="M220 140 C232 130 248 130 260 140" strokeWidth="0.6" opacity="0.6" />
+              <path d="M270 168 C280 160 292 160 302 168" strokeWidth="0.5" opacity="0.5" />
+              {/* lotus pond + boat */}
+              <path d="M0 670 C120 650 240 686 360 668 C480 650 600 684 720 666" strokeWidth="0.8" opacity="0.6" />
+              <path d="M0 696 C140 678 280 706 420 690 C560 674 700 700 840 686" strokeWidth="0.6" opacity="0.4" />
+              <path d="M120 660 C132 646 152 646 164 660 C152 672 132 672 120 660 Z" strokeWidth="0.7" />
+              <path d="M150 640 L150 620" strokeWidth="0.6" />
+              <path d="M150 620 C142 610 134 612 130 618 C138 624 144 624 150 620 Z" strokeWidth="0.5" />
+              {/* palm trees */}
+              <path d="M250 668 L250 580 M250 580 C232 562 222 570 216 580 M250 580 C268 558 278 568 284 582 M250 580 C240 550 230 556 228 566 M250 580 C262 552 272 558 274 568" strokeWidth="0.7" opacity="0.8" />
+              <path d="M760 668 L760 596 M760 596 C746 582 738 588 734 596 M760 596 C774 580 782 588 786 598 M760 596 C752 574 744 578 742 586" strokeWidth="0.6" opacity="0.7" />
+              {/* Big Temple vimana */}
+              <g className="tj-bigtemple">
+                <path d="M420 660 L420 600 L460 560 L480 470 L500 360 L520 470 L540 560 L580 600 L580 660" strokeWidth="1.2" opacity="0.95" />
+                <path d="M455 600 L520 320 L585 600" strokeWidth="0.7" opacity="0.7" />
+                {[0,1,2,3,4].map(i => <path key={`bt${i}`} d={`M${462 + i * 6} ${560 - i * 40} L${578 - i * 6} ${560 - i * 40}`} strokeWidth="0.6" opacity="0.6" />)}
+                <path d="M508 340 L520 300 L532 340 Z" strokeWidth="0.8" />
+                <circle cx="520" cy="294" r="4" strokeWidth="0.7" />
+                <path d="M400 660 L600 660" strokeWidth="1" />
+                <path d="M470 660 L470 630 L570 630 L570 660" strokeWidth="0.7" opacity="0.7" />
+              </g>
+              {/* Nandi mandapam */}
+              <path d="M360 660 L360 620 L380 606 L400 620 L400 660" strokeWidth="0.8" opacity="0.8" />
+              <ellipse cx="380" cy="646" rx="12" ry="6" strokeWidth="0.6" opacity="0.7" />
+              {/* palace / Durbar Hall arches */}
+              <g className="tj-palace">
+                <path d="M640 660 L640 560 C640 520 660 500 690 500 C720 500 740 520 740 560 L740 660" strokeWidth="1" opacity="0.9" />
+                <path d="M656 660 L656 570 C656 540 668 528 690 528 C712 528 724 540 724 570 L724 660" strokeWidth="0.7" opacity="0.7" />
+                {[0,1,2,3].map(i => <path key={`pa${i}`} d={`M${600 + i * 52} 660 L${600 + i * 52} 600 L${622 + i * 52} 586 L${644 + i * 52} 600 L${644 + i * 52} 660`} strokeWidth="0.6" opacity="0.6" />)}
+              </g>
+              {/* Saraswathi Mahal / art gallery building */}
+              <g className="tj-gallery">
+                <path d="M820 660 L820 590 L840 576 L860 590 L860 660" strokeWidth="0.8" opacity="0.8" />
+                <path d="M836 660 L836 600 L844 594 L852 600 L852 660" strokeWidth="0.6" opacity="0.7" />
+                <path d="M810 576 L870 576" strokeWidth="0.7" opacity="0.7" />
+              </g>
+              {/* church */}
+              <g className="tj-church">
+                <path d="M920 660 L920 560 L940 520 L960 560 L960 660" strokeWidth="0.9" opacity="0.85" />
+                <path d="M936 560 L936 540 C936 530 944 530 944 540 L944 560" strokeWidth="0.6" opacity="0.7" />
+                <path d="M940 520 L940 500 M932 508 L948 508" strokeWidth="0.7" opacity="0.7" />
+                <path d="M900 660 L980 660" strokeWidth="0.7" opacity="0.7" />
+              </g>
+              {/* gopuram right */}
+              <g className="tj-gopuram">
+                <path d="M1040 660 L1070 500 L1100 660 Z" strokeWidth="1" opacity="0.9" />
+                <path d="M1055 660 L1070 560 L1085 660" strokeWidth="0.6" opacity="0.7" />
+                <path d="M1064 500 L1070 480 L1076 500" strokeWidth="0.7" />
+                <path d="M1020 660 L1120 660" strokeWidth="0.8" opacity="0.8" />
+              </g>
+              {/* temple car (ther) */}
+              <g className="tj-ther">
+                <path d="M290 670 L290 620 L310 600 L330 620 L330 670" strokeWidth="0.8" />
+                <path d="M300 620 L320 560 L330 600" strokeWidth="0.7" opacity="0.8" />
+                <circle cx="298" cy="676" r="6" strokeWidth="0.7" />
+                <circle cx="322" cy="676" r="6" strokeWidth="0.7" />
+              </g>
+              {/* auto rickshaw */}
+              <g className="tj-auto">
+                <path d="M500 690 L500 672 L520 672 L526 686 L540 686 L540 694 L500 694 Z" strokeWidth="0.8" />
+                <circle cx="508" cy="696" r="4" strokeWidth="0.6" />
+                <circle cx="532" cy="696" r="4" strokeWidth="0.6" />
+              </g>
+              {/* Bharatanatyam dancer */}
+              <g className="tj-dancer">
+                <circle cx="620" cy="560" r="8" strokeWidth="0.9" />
+                <path d="M620 568 L620 600 M620 578 L604 590 M620 578 L636 570 M620 600 L606 632 M620 600 L634 630" strokeWidth="0.9" />
+                <path d="M604 590 L596 604 M636 570 L648 558" strokeWidth="0.7" />
+                <path d="M606 632 C600 640 604 648 612 648 M634 630 C640 640 636 646 628 646" strokeWidth="0.7" />
+              </g>
+              {/* veena */}
+              <g className="tj-veena">
+                <path d="M700 640 C690 620 692 596 706 588 C720 596 722 620 712 640 Z" strokeWidth="0.8" />
+                <path d="M708 590 L750 540" strokeWidth="0.9" />
+                <path d="M750 540 L756 532" strokeWidth="0.7" />
+                <path d="M706 610 L748 560" strokeWidth="0.5" opacity="0.7" />
+              </g>
+              {/* mridangam + jathi */}
+              <g className="tj-drums">
+                <path d="M770 640 C762 624 764 610 776 606 C788 610 790 624 782 640 Z" strokeWidth="0.8" />
+                <path d="M762 624 L790 624" strokeWidth="0.5" opacity="0.7" />
+                <ellipse cx="806" cy="628" rx="10" ry="6" strokeWidth="0.6" opacity="0.7" />
+              </g>
+              {/* garland / toran */}
+              <path d="M560 120 C600 170 660 170 700 120" strokeWidth="0.8" opacity="0.7" />
+              {[0,1,2,3,4,5].map(i => <path key={`gr${i}`} d={`M${572 + i * 24} 130 L${578 + i * 24} 156 L${584 + i * 24} 130`} strokeWidth="0.8" opacity="0.6" />)}
+              {/* Tanjore painting arch motif */}
+              <path d="M980 300 C980 240 1010 210 1040 210 C1070 210 1100 240 1100 300" strokeWidth="0.9" opacity="0.6" />
+              <path d="M990 300 C990 250 1014 226 1040 226 C1066 226 1090 250 1090 300" strokeWidth="0.6" opacity="0.45" />
+              <circle cx="1040" cy="262" r="8" strokeWidth="0.7" opacity="0.6" />
+              {/* kolam diamond border */}
+              {[0,1,2,3,4,5,6,7,8,9].map(i => (
+                <path key={`tk${i}`} d={`M${60 + i * 120} 730 L${110 + i * 120} 700 L${160 + i * 120} 730 L${110 + i * 120} 760 Z`} strokeWidth="0.7" opacity="0.45" />
+              ))}
+              {/* paisley + flowers */}
+              {[0,1,2,3,4,5].map(i => (
+                <path key={`tp${i}`} d={`M${520 + i * 120} ${200 + (i % 2) * 50} c 16 -20 38 -6 30 12 c -8 18 -32 22 -40 8 c -6 -8 0 -16 8 -16`} strokeWidth="0.7" opacity="0.5" />
+              ))}
+              {[0,1,2,3,4,5,6,7].map(i => (
+                <g key={`tf${i}`} opacity="0.5" transform={`translate(${150 + i * 140} ${330 + (i % 3) * 30})`}>
+                  {[0,1,2,3,4,5].map(k => <ellipse key={k} cx="0" cy="-6" rx="2.2" ry="5" strokeWidth="0.5" transform={`rotate(${k * 60})`} />)}
+                  <circle cx="0" cy="0" r="1.4" strokeWidth="0.5" />
+                </g>
+              ))}
+            </g>
+            {/* glowing gold wave */}
+            <path
+              className="thanjavur-wave"
+              d="M-60 520 C120 440 220 620 400 540 C580 460 680 640 860 560 C1040 480 1140 620 1260 540"
+              fill="none" stroke="url(#pa-tj-gold)" strokeWidth="2.2" strokeLinecap="round"
+              style={{ filter: "drop-shadow(0 0 6px #e6c46a)" }}
+            />
           </g>
         )}
         {accent === "kumbakonam" && (
@@ -450,6 +575,13 @@ export default function App() {
       delay: i * 0.16,
     })));
     const t = window.setTimeout(() => setPalaniWords([]), 3200);
+    return () => window.clearTimeout(t);
+  }, [state.accent]);
+  const [thanjavurPaint, setThanjavurPaint] = useState(false);
+  useEffect(() => {
+    if (state.accent !== "thanjavur") { setThanjavurPaint(false); return; }
+    setThanjavurPaint(true);
+    const t = window.setTimeout(() => setThanjavurPaint(false), 3300);
     return () => window.clearTimeout(t);
   }, [state.accent]);
 
@@ -847,6 +979,7 @@ export default function App() {
     <div className={themeClass} style={themeStyle}>
       <LiquidBackground accent={state.accent} />
       {chennaiSparkle && <div className="chennai-sparkle" aria-hidden="true" />}
+      <ThanjavurPainting active={thanjavurPaint} />
       {palaniWords.length > 0 && (
         <div className="palani-words" aria-hidden="true">
           {palaniWords.map((w, i) => (

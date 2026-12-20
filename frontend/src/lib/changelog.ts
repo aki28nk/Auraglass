@@ -6,6 +6,11 @@ export type ChangelogEntry = {
 /** Version history shown by the "What's new" click box. Newest first. */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.6.11",
+    notes:
+      "Thanjavur theme now shows animated Tanjore-culture art: Brihadeeswarar temple, gopuram, palace arches, church, temple car, rickshaw, Bharatanatyam dancer, veena, mridangam, palm trees, lotus pond, Tanjore painting arch and kolam border. Selecting it plays a full-screen gold painting animation. Hidden easter egg: tap the Thanjavur accent four times in Settings.",
+  },
+  {
     version: "1.6.10.1",
     notes:
       "Palani green theme now has animated Murugan heritage art: Palani hill temple with steps and rope car, vel, peacock, Murugan procession, offerings, gopuram, cow, kolam border, and a flying Murugan on his peacock vahana. A burst of random Tamil words appears each time the theme is selected.",
