@@ -42,6 +42,7 @@ export function TimePage({ state, onStart, onPause, onReset }: {
   onReset: (seconds?: number, label?: string) => void;
 }) {
   const [omPulse, setOmPulse] = useState(false);
+  const [customMin, setCustomMin] = useState(30);
   const lang = state.language;
   const { running, secondsLeft, totalSeconds, label } = state.timer;
   const safeTotal = Math.max(1, totalSeconds || 25 * 60);
@@ -151,6 +152,28 @@ export function TimePage({ state, onStart, onPause, onReset }: {
                 </button>
               );
             })}
+          </div>
+          <div className="pomo-custom">
+            <span className="pomo-custom-label">{t(lang, "time.custom")}</span>
+            <div className="pomo-custom-row">
+              <input
+                type="number"
+                min={1}
+                max={180}
+                value={customMin}
+                onChange={(e) => setCustomMin(Math.max(1, Math.min(180, Number(e.target.value) || 1)))}
+                className="input-glass pomo-custom-input"
+                aria-label={t(lang, "time.custom")}
+              />
+              <span className="muted small">{t(lang, "time.minutes")}</span>
+              <button type="button" className="pill ghost" onClick={() => { haptic(6); onReset(customMin * 60, "time.session"); }}>
+                {t(lang, "time.set")}
+              </button>
+              <button type="button" className="pill primary with-icon" onClick={() => { haptic(8); onReset(customMin * 60, "time.session"); onStart(); }}>
+                <Play size={14} /> {t(lang, "time.start")}
+              </button>
+            </div>
+            <p className="muted pomo-hint">{t(lang, "time.customSub")}</p>
           </div>
           <p className="muted pomo-hint">{t(lang, "time.hint")}</p>
         </GlassCard>

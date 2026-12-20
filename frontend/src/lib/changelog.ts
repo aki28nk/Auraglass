@@ -6,6 +6,11 @@ export type ChangelogEntry = {
 /** Version history shown by the "What's new" click box. Newest first. */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.6.19",
+    notes:
+      "Glass Lab is now full screen with no floating menu, and the previous glass configuration bar lives inside it. Dragging is smoother: the preview updates locally and settings commit on release. The live preview is back in a reimagined form, and credits read NIKIL NK. Focus timer accepts any custom length (1-180 minutes). The home page shows pending-task and running-timer widgets that dissolve with a Thanos-snap dust animation when they finish.",
+  },
+  {
     version: "1.6.18",
     notes:
       "Glass Lab polish: all three reference screens are in (Artifact, Distortion, Origin Layer) as separate tab sections, the live glass preview from the old settings screen is back in a reimagined form, the phase bar drags smoothly, and titles/credits now read Glass Lab and NIKIL NK. Theme-aware throughout.",

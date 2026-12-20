@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { haptic } from "../../lib/store";
 
 type LabTab = "refraction" | "distortion" | "resonance";
+type Draft = { transparency: number; blur: number; resonance: number };
 
 const TABS: { key: LabTab; label: string; short: string; caption: string }[] = [
   { key: "refraction", label: "REFRACTION", short: "REF", caption: "Light bends through the pane. Higher values make the glass clearer." },
@@ -18,39 +19,31 @@ type Props = {
   themeLabel: string;
 };
 
-/* Vertical phase bar: pointer drag + keyboard, rAF-throttled commits. */
-function PhaseBar({ value, min, max, onChange, tabLabel }: {
+/* Vertical phase bar: pointer drag + keyboard. Local while dragging, commits on release. */
+function PhaseBar({ value, min, max, onLive, onCommit, tabLabel }: {
   value: number;
   min: number;
   max: number;
-  onChange: (v: number) => void;
+  onLive: (v: number) => void;
+  onCommit: (v: number) => void;
   tabLabel: string;
 }) {
   const trackRef = useRef<HTMLDivElement>(null);
   const dragging = useRef(false);
-  const raf = useRef<number | null>(null);
-  const pending = useRef(value);
+  const latest = useRef(value);
   const [local, setLocal] = useState(value);
 
-  useEffect(() => { setLocal(value); }, [value]);
-  useEffect(() => () => { if (raf.current != null) cancelAnimationFrame(raf.current); }, []);
+  useEffect(() => { latest.current = value; setLocal(value); }, [value]);
 
-  const commit = (v: number) => {
-    pending.current = v;
-    if (raf.current != null) return;
-    raf.current = requestAnimationFrame(() => {
-      raf.current = null;
-      onChange(pending.current);
-    });
-  };
   const update = (clientY: number) => {
     const el = trackRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
     const ratio = 1 - Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
     const v = Math.round(min + ratio * (max - min));
+    latest.current = v;
     setLocal(v);
-    commit(v);
+    onLive(v);
   };
   const pct = Math.max(0, Math.min(100, ((local - min) / (max - min)) * 100));
 
@@ -69,12 +62,14 @@ function PhaseBar({ value, min, max, onChange, tabLabel }: {
         }}
         onPointerMove={(e) => { if (dragging.current) update(e.clientY); }}
         onPointerUp={(e) => {
+          if (!dragging.current) return;
           dragging.current = false;
           e.currentTarget.releasePointerCapture?.(e.pointerId);
+          onCommit(latest.current);
           haptic(6);
         }}
         onPointerCancel={() => { dragging.current = false; }}
-        onLostPointerCapture={() => { dragging.current = false; }}
+        onLostPointerCapture={() => { if (dragging.current) { dragging.current = false; onCommit(latest.current); } }}
       >
         <span className="glasslab-vticks" aria-hidden="true" />
         <span className="glasslab-vfill" style={{ height: `${pct}%` }} aria-hidden="true" />
@@ -99,7 +94,8 @@ function PhaseBar({ value, min, max, onChange, tabLabel }: {
             else return;
             e.preventDefault();
             setLocal(v);
-            commit(v);
+            onLive(v);
+            onCommit(v);
           }}
         />
       </div>
@@ -116,19 +112,36 @@ export function GlassLab({ onClose, transparency, blur, resonance, onChange, the
   const [tab, setTab] = useState<LabTab>("refraction");
   const [scanning, setScanning] = useState(false);
   const scanTimer = useRef<number | null>(null);
+  const commitTimer = useRef<number | null>(null);
 
-  useEffect(() => () => { if (scanTimer.current) window.clearTimeout(scanTimer.current); }, []);
+  // Draft values keep the preview at 60fps without re-rendering the whole app.
+  const [draft, setDraft] = useState<Draft>({ transparency, blur, resonance });
+  useEffect(() => { setDraft({ transparency, blur, resonance }); }, [transparency, blur, resonance]);
 
-  const value = tab === "refraction" ? transparency : tab === "distortion" ? blur : resonance;
+  useEffect(() => () => {
+    if (scanTimer.current) window.clearTimeout(scanTimer.current);
+    if (commitTimer.current) window.clearTimeout(commitTimer.current);
+  }, []);
+
+  const key = tab === "refraction" ? "transparency" : tab === "distortion" ? "blur" : "resonance";
+  const value = draft[key];
   const min = tab === "resonance" ? 80 : 0;
   const max = tab === "resonance" ? 220 : 100;
   const activeTab = TABS.find((item) => item.key === tab)!;
-  const refractionIndex = (0.73 + transparency / 400).toFixed(3);
+  const refractionIndex = (0.73 + draft.transparency / 400).toFixed(3);
 
-  const setValue = (v: number) => {
-    if (tab === "refraction") onChange({ transparency: v });
-    else if (tab === "distortion") onChange({ blur: v });
-    else onChange({ resonance: v });
+  const patchDraft = (patch: Partial<Draft>) => setDraft((d) => ({ ...d, ...patch }));
+  const commitDraft = (patch: Partial<Draft>) => {
+    if (commitTimer.current) { window.clearTimeout(commitTimer.current); commitTimer.current = null; }
+    onChange(patch);
+  };
+  // Fallback: commit shortly after the last change even if pointerup is missed.
+  const scheduleCommit = (patch: Partial<Draft>) => {
+    if (commitTimer.current) window.clearTimeout(commitTimer.current);
+    commitTimer.current = window.setTimeout(() => {
+      commitTimer.current = null;
+      onChange(patch);
+    }, 450);
   };
 
   const explore = () => {
@@ -139,17 +152,23 @@ export function GlassLab({ onClose, transparency, blur, resonance, onChange, the
   };
 
   const orbStyle = {
-    backdropFilter: `blur(${(blur * 0.32).toFixed(1)}px) saturate(${resonance}%)`,
-    WebkitBackdropFilter: `blur(${(blur * 0.32).toFixed(1)}px) saturate(${resonance}%)`,
-    background: `linear-gradient(150deg, color-mix(in oklab, var(--accent) ${Math.round(resonance / 6)}%, transparent), color-mix(in oklab, var(--accent-2) ${Math.round(resonance / 10)}%, transparent) 60%, transparent)`,
-    boxShadow: `0 0 ${Math.round(20 + resonance / 5)}px color-mix(in oklab, var(--accent) 32%, transparent), inset 0 1px 0 rgba(255,255,255,0.45)`,
+    backdropFilter: `blur(${(draft.blur * 0.32).toFixed(1)}px) saturate(${draft.resonance}%)`,
+    WebkitBackdropFilter: `blur(${(draft.blur * 0.32).toFixed(1)}px) saturate(${draft.resonance}%)`,
+    background: `linear-gradient(150deg, color-mix(in oklab, var(--accent) ${Math.round(draft.resonance / 6)}%, transparent), color-mix(in oklab, var(--accent-2) ${Math.round(draft.resonance / 10)}%, transparent) 60%, transparent)`,
+    boxShadow: `0 0 ${Math.round(20 + draft.resonance / 5)}px color-mix(in oklab, var(--accent) 32%, transparent), inset 0 1px 0 rgba(255,255,255,0.45)`,
   } as React.CSSProperties;
 
   const paneStyle = {
-    background: `linear-gradient(180deg, color-mix(in oklab, var(--glass-fill-strong) ${Math.max(18, 100 - transparency * 0.66).toFixed(0)}%, transparent), color-mix(in oklab, var(--glass-fill) ${Math.max(16, 100 - transparency * 0.78).toFixed(0)}%, transparent))`,
-    backdropFilter: `blur(${(blur * 0.32).toFixed(1)}px) saturate(${resonance}%)`,
-    WebkitBackdropFilter: `blur(${(blur * 0.32).toFixed(1)}px) saturate(${resonance}%)`,
+    background: `linear-gradient(180deg, color-mix(in oklab, var(--glass-fill-strong) ${Math.max(18, 100 - draft.transparency * 0.66).toFixed(0)}%, transparent), color-mix(in oklab, var(--glass-fill) ${Math.max(16, 100 - draft.transparency * 0.78).toFixed(0)}%, transparent))`,
+    backdropFilter: `blur(${(draft.blur * 0.32).toFixed(1)}px) saturate(${draft.resonance}%)`,
+    WebkitBackdropFilter: `blur(${(draft.blur * 0.32).toFixed(1)}px) saturate(${draft.resonance}%)`,
   } as React.CSSProperties;
+
+  const configRows: { key: keyof Draft; label: string; min: number; max: number; scale: [string, string] }[] = [
+    { key: "transparency", label: "TRANSPARENCY", min: 0, max: 100, scale: ["SOLID", "CLEAR"] },
+    { key: "blur", label: "DISTORTION", min: 0, max: 100, scale: ["SHARP", "SOFT"] },
+    { key: "resonance", label: "RESONANCE", min: 80, max: 220, scale: ["LOW", "HIGH"] },
+  ];
 
   return (
     <div className="glasslab">
@@ -186,17 +205,13 @@ export function GlassLab({ onClose, transparency, blur, resonance, onChange, the
         ))}
       </div>
 
-      <div className="glasslab-body">
+      <div className={`glasslab-body ${tab === "resonance" ? "with-phase" : ""}`}>
         <div className={`glasslab-stage ${scanning ? "is-scanning" : ""}`} data-tab={tab}>
           <div className="glasslab-scene" aria-hidden="true">
             <span className="glasslab-scene-blob scene-a" />
             <span className="glasslab-scene-blob scene-b" />
             <span className="glasslab-scene-blob scene-c" />
           </div>
-          <span className="glasslab-corner tl" aria-hidden="true" />
-          <span className="glasslab-corner tr" aria-hidden="true" />
-          <span className="glasslab-corner bl" aria-hidden="true" />
-          <span className="glasslab-corner br" aria-hidden="true" />
 
           {tab === "refraction" && (
             <div className="glasslab-screen screen-artifact" key="refraction">
@@ -210,7 +225,6 @@ export function GlassLab({ onClose, transparency, blur, resonance, onChange, the
               <button type="button" className="glasslab-explore" onClick={() => { haptic(8); setTab("distortion"); }}>EXPLORE</button>
               <div className="glasslab-venn" aria-hidden="true"><span /><span /></div>
 
-              {/* Reimagined live preview from the older settings screen */}
               <div className="glasslab-live-preview" aria-hidden="true">
                 <span className="glp-orb glp-a" />
                 <span className="glp-orb glp-b" />
@@ -254,7 +268,7 @@ export function GlassLab({ onClose, transparency, blur, resonance, onChange, the
               <div className="glasslab-arc" aria-hidden="true">
                 <span className="glasslab-arc-line" />
                 <span className="glasslab-orb-mini" style={orbStyle}>
-                  <span className="glasslab-orb-core" style={{ opacity: Math.max(0.15, 1 - transparency / 130) }} />
+                  <span className="glasslab-orb-core" style={{ opacity: Math.max(0.15, 1 - draft.transparency / 130) }} />
                 </span>
               </div>
               <div className="glasslab-credit">
@@ -271,19 +285,71 @@ export function GlassLab({ onClose, transparency, blur, resonance, onChange, the
               <div className="glasslab-log">
                 <span className="glasslab-label">OBSERVATION LOG</span>
                 <p>01 — surface coherence detected</p>
-                <p>02 — transparency locked at <strong>{transparency}%</strong></p>
-                <p>03 — distortion field <strong>{blur}%</strong></p>
-                <p>04 — resonance <strong>{resonance}%</strong></p>
+                <p>02 — transparency locked at <strong>{draft.transparency}%</strong></p>
+                <p>03 — distortion field <strong>{draft.blur}%</strong></p>
+                <p>04 — resonance <strong>{draft.resonance}%</strong></p>
               </div>
               <div className="glasslab-origin-orb" style={orbStyle}>
-                <span className="glasslab-orb-core" style={{ opacity: Math.max(0.15, 1 - transparency / 130), filter: `blur(${(blur * 0.06).toFixed(1)}px)` }} />
+                <span className="glasslab-orb-core" style={{ opacity: Math.max(0.15, 1 - draft.transparency / 130), filter: `blur(${(draft.blur * 0.06).toFixed(1)}px)` }} />
               </div>
               <span className="glasslab-big-blob origin" aria-hidden="true" />
+              <span className="glasslab-phase-marker origin-marker">
+                <span>CURRENT PHASE MARKER</span>
+                <strong>12 · 08 · 21</strong>
+              </span>
             </div>
           )}
         </div>
 
-        <PhaseBar value={value} min={min} max={max} tabLabel={activeTab.label} onChange={setValue} />
+        {tab === "resonance" && (
+          <PhaseBar
+            value={draft.resonance}
+            min={80}
+            max={220}
+            tabLabel={activeTab.label}
+            onLive={(v) => patchDraft({ resonance: v })}
+            onCommit={(v) => commitDraft({ resonance: v })}
+          />
+        )}
+      </div>
+
+      {/* Previous glass configuration bar, integrated */}
+      <div className="glasslab-config">
+        <div className="glasslab-config-head">
+          <span className="glasslab-label">GLASS CONFIGURATION</span>
+          <span className="glasslab-config-theme">{themeLabel}</span>
+        </div>
+        {configRows.map((row) => (
+          <div className="glasslab-config-row" key={row.key}>
+            <div className="glasslab-config-line">
+              <span>{row.label}</span>
+              <strong className="mono">{draft[row.key]}{row.key === "resonance" ? "%" : "%"}</strong>
+            </div>
+            <input
+              type="range"
+              className="transparency-slider"
+              min={row.min}
+              max={row.max}
+              step={1}
+              value={draft[row.key]}
+              aria-label={row.label}
+              aria-valuemin={row.min}
+              aria-valuemax={row.max}
+              aria-valuenow={draft[row.key]}
+              onChange={(e) => {
+                const v = Number(e.target.value);
+                patchDraft({ [row.key]: v } as Partial<Draft>);
+                scheduleCommit({ [row.key]: v } as Partial<Draft>);
+              }}
+              onPointerUp={() => { haptic(6); commitDraft({ [row.key]: draft[row.key] } as Partial<Draft>); }}
+              onKeyUp={() => commitDraft({ [row.key]: draft[row.key] } as Partial<Draft>)}
+            />
+            <div className="transparency-scale" aria-hidden="true">
+              <span>{row.scale[0]}</span>
+              <span>{row.scale[1]}</span>
+            </div>
+          </div>
+        ))}
       </div>
 
       <footer className="glasslab-foot">

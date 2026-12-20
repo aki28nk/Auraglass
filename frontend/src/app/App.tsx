@@ -12,6 +12,7 @@ import { OnboardingPage } from "../components/modules/OnboardingPage";
 import { ProfilePage } from "../components/modules/ProfilePage";
 import { AvatarPage } from "../components/modules/AvatarPage";
 import { ThanjavurPainting } from "../components/ui/ThanjavurPainting";
+import { GlassLab } from "../components/ui/GlassLab";
 import { discoverEgg } from "../lib/eggs";
 import { AiPage } from "../components/modules/AiPage";
 import { UpdateModal } from "../components/modules/UpdateModal";
@@ -633,6 +634,7 @@ export default function App() {
   const [systemDark, setSystemDark] = useState(() => !!window.matchMedia?.("(prefers-color-scheme: dark)").matches);
   const [updateInfo, setUpdateInfo] = useState<UpdateInfo | null>(null);
   const [showSplash, setShowSplash] = useState(true);
+  const [glassLabOpen, setGlassLabOpen] = useState(false);
   const firstRun = useRef(true);
   const [chennaiSparkle, setChennaiSparkle] = useState(false);
   useEffect(() => { const t = window.setTimeout(() => setShowSplash(false), 1900); return () => window.clearTimeout(t); }, []);
@@ -1053,6 +1055,7 @@ export default function App() {
             onTransparencyChange={api.setTransparency}
             onGlassBlurChange={api.setGlassBlur}
             onGlassResonanceChange={api.setGlassResonance}
+            onOpenGlassLab={() => setGlassLabOpen(true)}
             onUpdateProfile={api.updateProfile}
             onNavigate={navigate}
           />
@@ -1093,6 +1096,26 @@ export default function App() {
     if (updateInfo) setState((s) => ({ ...s, dismissedUpdate: updateInfo.version }));
     setUpdateInfo(null);
   };
+
+  if (glassLabOpen) {
+    const themeLabel = state.themeMode === "light" ? "Light" : state.themeMode === "dark" ? "Dark" : state.themeMode === "amoled" ? "AMOLED" : "Auto";
+    return (
+      <div className={`${themeClass} glasslab-root`} style={themeStyle}>
+        <GlassLab
+          onClose={() => setGlassLabOpen(false)}
+          transparency={state.transparency}
+          blur={state.glassBlur}
+          resonance={state.glassResonance}
+          themeLabel={themeLabel}
+          onChange={(patch) => {
+            if (patch.transparency !== undefined) api.setTransparency(patch.transparency);
+            if (patch.blur !== undefined) api.setGlassBlur(patch.blur);
+            if (patch.resonance !== undefined) api.setGlassResonance(patch.resonance);
+          }}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className={themeClass} style={themeStyle}>

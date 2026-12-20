@@ -1714,3 +1714,137 @@ select.input-glass { appearance: auto; }
   .glasslab, .glasslab-screen, .glasslab-stage, .glasslab-scene-blob,
   .glasslab-big-blob, .glasslab-origin-orb, .glasslab-wash, .glasslab-corner { animation: none !important; }
 }
+
+/* ================= Glass Lab v3 (full screen) ================= */
+.glasslab-root { min-height: 100vh; }
+.glasslab {
+  min-height: 100vh;
+  border-radius: 0;
+  padding: calc(14px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom));
+}
+.glasslab-body { grid-template-columns: minmax(0, 1fr); }
+.glasslab-body.with-phase { grid-template-columns: minmax(0, 1fr) 96px; }
+.glasslab-stage {
+  border: 0;
+  padding: 8px 2px 4px;
+  min-height: 420px;
+  background: transparent;
+}
+.glasslab-stage[data-tab="distortion"] {
+  background:
+    radial-gradient(120% 72% at 50% 0%, color-mix(in oklab, var(--accent) 58%, transparent), transparent 62%),
+    linear-gradient(180deg,
+      color-mix(in oklab, var(--accent) 44%, #6f8fe8) 0%,
+      color-mix(in oklab, var(--accent-3) 32%, #dfe9ff) 46%,
+      color-mix(in oklab, var(--bg) 78%, white) 76%,
+      var(--bg) 100%);
+}
+.glasslab-stage[data-tab="resonance"] {
+  background:
+    radial-gradient(92% 76% at 6% 58%, color-mix(in oklab, var(--accent) 72%, #1c2f8a), transparent 72%),
+    linear-gradient(180deg, color-mix(in oklab, var(--accent) 18%, var(--bg)), var(--bg) 66%);
+}
+.glasslab-stage[data-tab="refraction"] {
+  background:
+    radial-gradient(80% 55% at 88% 92%, color-mix(in oklab, var(--accent) 32%, transparent), transparent 70%),
+    linear-gradient(180deg, color-mix(in oklab, var(--bg) 96%, white), var(--bg));
+}
+.glasslab-phase {
+  background: color-mix(in oklab, var(--bg) 90%, white 6%);
+  border-left: 1px solid color-mix(in oklab, var(--text) 16%, transparent);
+  border-radius: 18px 0 0 18px;
+  padding: 14px 6px;
+}
+.glasslab-stage .glasslab-big-blob { opacity: 0.95; }
+.glasslab-origin-orb { z-index: 1; box-shadow: 0 22px 50px color-mix(in oklab, var(--accent) 30%, transparent); }
+
+/* Current phase marker card inside the Origin screen (image 2) */
+.origin-marker {
+  position: relative; z-index: 1;
+  margin-top: auto; width: min(100%, 250px);
+  background: color-mix(in oklab, var(--bg) 72%, transparent);
+}
+.screen-origin .glasslab-log { margin-top: 18px; }
+.screen-origin { padding-bottom: 4px; }
+
+/* Old glass configuration bar, integrated in the lab */
+.glasslab-config {
+  display: grid; gap: 10px;
+  padding: 12px 14px 14px;
+  border-radius: 18px;
+  border: 1px solid color-mix(in oklab, var(--text) 16%, transparent);
+  background: color-mix(in oklab, var(--glass-fill-strong) 55%, transparent);
+}
+.glasslab-config-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.glasslab-config-theme { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.12em; color: var(--text-muted); text-transform: uppercase; }
+.glasslab-config-row { display: grid; gap: 4px; }
+.glasslab-config-line {
+  display: flex; align-items: center; justify-content: space-between;
+  font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.14em;
+  color: var(--text-muted); text-transform: uppercase;
+}
+.glasslab-config-line strong { color: var(--text); font-weight: 600; }
+.glasslab-config .transparency-slider { width: 100%; }
+.glasslab-config .transparency-scale { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 8px; letter-spacing: 0.12em; color: var(--text-muted); opacity: 0.7; }
+
+@media (max-width: 420px) {
+  .glasslab { padding: calc(12px + env(safe-area-inset-top)) 10px calc(14px + env(safe-area-inset-bottom)); }
+  .glasslab-body.with-phase { grid-template-columns: minmax(0, 1fr) 82px; }
+  .glasslab-stage { min-height: 360px; }
+  .glasslab-config { padding: 10px 10px 12px; gap: 8px; }
+}
+
+/* ---------- Home reminder widgets + Thanos snap ---------- */
+.reminder-widgets { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.reminder-widget {
+  position: relative; overflow: hidden;
+  display: flex; align-items: center; gap: 10px;
+  padding: 11px 13px; border-radius: 16px; text-align: left;
+  border: 1px solid color-mix(in oklab, var(--glass-border) 90%, white);
+  background:
+    linear-gradient(180deg, color-mix(in oklab, var(--accent) 10%, var(--glass-fill-strong)), color-mix(in oklab, var(--accent-2) 7%, var(--glass-fill)));
+  color: var(--text);
+  transition: transform 0.2s var(--ease-bump), box-shadow 0.2s ease;
+  min-height: 54px;
+}
+.reminder-widget:not(.snap-widget):hover { transform: translateY(-1px); box-shadow: 0 10px 22px color-mix(in oklab, var(--accent) 16%, transparent); }
+.reminder-widget:not(.snap-widget):active { transform: scale(0.985); }
+.reminder-glyph {
+  width: 34px; height: 34px; flex: 0 0 auto; display: grid; place-items: center;
+  border-radius: 11px; font-size: 16px;
+  background: linear-gradient(180deg, color-mix(in oklab, var(--accent-2) 65%, white), var(--accent));
+  color: white; box-shadow: inset 0 1px 0 rgba(255,255,255,0.45);
+}
+.reminder-copy { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.reminder-copy strong { font-size: 13px; font-weight: 650; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.reminder-copy span { font-size: 11px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.reminder-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: color-mix(in oklab, var(--text) 10%, transparent); }
+.reminder-progress span { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width 0.5s linear; }
+.timer-widget .reminder-glyph { animation: reminderPulse 2.4s ease-in-out infinite; }
+@keyframes reminderPulse { 0%, 100% { box-shadow: inset 0 1px 0 rgba(255,255,255,0.45); } 50% { box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), 0 0 16px color-mix(in oklab, var(--accent) 55%, transparent); } }
+
+.snap-widget { pointer-events: none; }
+.thanos-snap { animation: thanosFade 0.9s cubic-bezier(0.3, 0.1, 0.4, 1) forwards; }
+@keyframes thanosFade {
+  0% { opacity: 1; filter: blur(0); transform: translateY(0) scale(1); }
+  45% { opacity: 0.85; filter: blur(0.5px); transform: translateY(-2px) scale(1.01); }
+  100% { opacity: 0; filter: blur(6px); transform: translateY(-8px) scale(1.03); }
+}
+.snap-dust { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.snap-dust span {
+  position: absolute; left: 50%; top: 50%; border-radius: 2px;
+  background: linear-gradient(135deg, var(--accent-2), color-mix(in oklab, var(--accent) 70%, white));
+  opacity: 0;
+  animation: snapDust 0.9s ease-out forwards;
+}
+@keyframes snapDust {
+  0% { opacity: 0.95; transform: translate(0, 0) scale(1); }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.35) rotate(120deg); }
+}
+
+/* ---------- Custom focus duration ---------- */
+.pomo-custom { display: grid; gap: 6px; margin-top: 14px; padding-top: 12px; border-top: 1px dashed color-mix(in oklab, var(--text) 16%, transparent); }
+.pomo-custom-label { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-muted); }
+.pomo-custom-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pomo-custom-input { width: 84px; min-width: 0; text-align: center; font-family: var(--font-mono); font-weight: 600; }
+.pomo-custom .pomo-hint { margin: 2px 0 0; }

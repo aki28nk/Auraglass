@@ -1,3 +1,4 @@
+import { useEffect, useMemo, useRef, useState } from "react";
 import { GlassCard } from "../ui/GlassCard";
 import { fmtMoney, haptic, type AppState, type NavKey } from "../../lib/store";
 import { localeFor, t, type TranslationKey } from "../../lib/i18n";
@@ -55,6 +56,44 @@ export function DashboardPage({ state, onNavigate, onSelectDay }: {
 
   const coffeeMode = (state.profile?.name || "").trim().toLowerCase() === "filter coffee";
 
+  // Reminder widgets: pending task + running timer, snapped away when they end.
+  const nextTask = [...openTasks].sort((a, b) => priorityRank[a.priority] - priorityRank[b.priority])[0];
+  const timerRunning = state.timer.running;
+  const [snap, setSnap] = useState<{ key: number; kind: "task" | "timer"; title: string; sub: string } | null>(null);
+  const prevWidgets = useRef({ taskId: nextTask?.id, running: timerRunning });
+  const snapTimer = useRef<number | null>(null);
+
+  useEffect(() => {
+    const prev = prevWidgets.current;
+    let next: typeof snap = null;
+    if (prev.taskId && prev.taskId !== nextTask?.id) {
+      const old = state.tasks.find((task) => task.id === prev.taskId);
+      next = { key: Date.now(), kind: "task", title: old?.title || "Task", sub: old?.done ? "Completed" : "Cleared" };
+    } else if (prev.running && !timerRunning) {
+      next = { key: Date.now(), kind: "timer", title: "Focus timer", sub: state.timer.secondsLeft === 0 ? "Session complete" : "Paused" };
+    }
+    prevWidgets.current = { taskId: nextTask?.id, running: timerRunning };
+    if (next) {
+      setSnap(next);
+      if (snapTimer.current) window.clearTimeout(snapTimer.current);
+      snapTimer.current = window.setTimeout(() => setSnap(null), 950);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [nextTask?.id, timerRunning]);
+
+  useEffect(() => () => { if (snapTimer.current) window.clearTimeout(snapTimer.current); }, []);
+
+  const snapDust = useMemo(
+    () => Array.from({ length: 12 }, (_, i) => ({
+      id: i,
+      dx: `${(Math.random() - 0.5) * 160}px`,
+      dy: `${-20 - Math.random() * 90}px`,
+      delay: `${Math.random() * 0.18}s`,
+      size: 3 + Math.random() * 4,
+    })),
+    [snap?.key],
+  );
+
   return (
     <div className="page-stack">
       <div className="page-header hero-header">
@@ -94,6 +133,43 @@ export function DashboardPage({ state, onNavigate, onSelectDay }: {
           + {t(lang, "dash.quickAdd")}
         </button>
       </div>
+
+      {(nextTask || timerRunning || snap) && (
+        <div className="reminder-widgets">
+          {timerRunning && (
+            <button type="button" className="reminder-widget timer-widget" onClick={() => { haptic(6); onNavigate("time"); }}>
+              <span className="reminder-glyph" aria-hidden="true">◔</span>
+              <span className="reminder-copy">
+                <strong>Focus timer</strong>
+                <span className="mono">{mins}:{secs} · {t(lang, "time.session")}</span>
+              </span>
+              <span className="reminder-progress" aria-hidden="true">
+                <span style={{ width: `${state.timer.totalSeconds ? Math.max(0, Math.min(100, (state.timer.secondsLeft / state.timer.totalSeconds) * 100)) : 0}%` }} />
+              </span>
+            </button>
+          )}
+          {nextTask && (
+            <button type="button" className="reminder-widget task-widget" onClick={() => { haptic(6); onNavigate("tasks"); }}>
+              <span className="reminder-glyph" aria-hidden="true">☐</span>
+              <span className="reminder-copy">
+                <strong>{nextTask.title}</strong>
+                <span>{nextTask.priority} priority{nextTask.due ? ` · ${nextTask.due}` : ""}</span>
+              </span>
+            </button>
+          )}
+          {snap && (
+            <div key={snap.key} className={`reminder-widget snap-widget thanos-snap ${snap.kind}`} aria-hidden="true">
+              <span className="reminder-glyph">{snap.kind === "timer" ? "◔" : "☑"}</span>
+              <span className="reminder-copy"><strong>{snap.title}</strong><span>{snap.sub}</span></span>
+              <span className="snap-dust">
+                {snapDust.map((d) => (
+                  <span key={d.id} style={{ width: d.size, height: d.size, ["--dx" as string]: d.dx, ["--dy" as string]: d.dy, animationDelay: d.delay } as React.CSSProperties} />
+                ))}
+              </span>
+            </div>
+          )}
+        </div>
+      )}
 
       <div className="grid-cards">
         <GlassCard

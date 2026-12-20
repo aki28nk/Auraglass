@@ -1,5 +1,5 @@
 {
-  "version": "1.6.18",
-  "notes": "Glass Lab polished: all three reference screens (Artifact, Distortion, Origin Layer), smoother drag and animations, reimagined live preview restored, renamed to Glass Lab and credited to NIKIL NK.",
+  "version": "1.6.19",
+  "notes": "Glass Lab is now a true full-screen experience (no floating menu) with the old glass configuration bar integrated, smoother drag (local preview, commit on release), reimagined live preview, and NIKIL NK credit. Focus timer can be customized to any 1-180 minutes. Home page shows pending task and running timer widgets that snap away like Thanos dust when finished.",
   "url": "https://github.com/aki28nk/Auraglass/releases/latest/download/AkiToolkit.apk"
 }
