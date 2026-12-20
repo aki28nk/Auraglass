@@ -125,19 +125,26 @@ export function GlassLab({ onClose, transparency, blur, resonance, onChange, the
     if (commitTimer.current) window.clearTimeout(commitTimer.current);
   }, []);
 
-  // Match the native status bar to each page's top colour.
+  // Match the native status bar to each page's top colour (theme-aware).
   useEffect(() => {
-    const bars: Record<LabTab, { color: string; dark: boolean }> = {
-      refraction: { color: "#fbfbfd", dark: false },
-      distortion: { color: "#2446bb", dark: true },
-      resonance: { color: "#e8edf8", dark: false },
-    };
-    const bar = bars[tab];
+    const root = document.querySelector(".glasslab") as HTMLElement | null;
+    let color = "#fbfbfd";
+    let dark = false;
+    if (root) {
+      const probe = document.createElement("span");
+      probe.style.cssText = "position:absolute;width:0;height:0;visibility:hidden;pointer-events:none;color:var(--lab-top, var(--bg))";
+      root.appendChild(probe);
+      const cs = getComputedStyle(probe);
+      const m = cs.color.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+      if (m) color = "#" + [1, 2, 3].map((i) => Number(m[i]).toString(16).padStart(2, "0")).join("");
+      dark = cs.getPropertyValue("--lab-top-dark").trim() === "1";
+      probe.remove();
+    }
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", bar.color);
+    if (meta) meta.setAttribute("content", color);
     if (Capacitor.isNativePlatform()) {
-      StatusBar.setBackgroundColor({ color: bar.color }).catch(() => undefined);
-      StatusBar.setStyle({ style: bar.dark ? Style.Dark : Style.Light }).catch(() => undefined);
+      StatusBar.setBackgroundColor({ color }).catch(() => undefined);
+      StatusBar.setStyle({ style: dark ? Style.Dark : Style.Light }).catch(() => undefined);
     }
   }, [tab]);
 

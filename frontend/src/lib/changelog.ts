@@ -6,6 +6,11 @@ export type ChangelogEntry = {
 /** Version history shown by the "What's new" click box. Newest first. */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.6.27",
+    notes:
+      "Glass Lab accent mismatches fixed: the phase bar, phase marker and status bar now use the active accent instead of fixed blue, with smooth colour transitions. The Origin column, marker card and footer are readable in light, dark and AMOLED themes.",
+  },
+  {
     version: "1.6.26",
     notes:
       "Glass Lab artwork now follows the active accent instead of fixed blue. The native status bar matches each Glass Lab page and the app theme seamlessly, with corrected light/dark icons. Light-mode text contrast improved in the lab and reminder widgets.",

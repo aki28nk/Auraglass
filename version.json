@@ -1,5 +1,5 @@
 {
-  "version": "1.6.26",
-  "notes": "Glass Lab art is now fully accent-themed instead of fixed blue, the native status bar matches each page and the app theme seamlessly, and light-mode text contrast is improved.",
+  "version": "1.6.27",
+  "notes": "Fixed Glass Lab accent mismatches: the phase bar, marker and status bar now follow the active accent instead of fixed blue, with smooth transitions. The Origin column and marker are readable in light, dark and AMOLED themes.",
   "url": "https://github.com/aki28nk/Auraglass/releases/latest/download/AkiToolkit.apk"
 }
