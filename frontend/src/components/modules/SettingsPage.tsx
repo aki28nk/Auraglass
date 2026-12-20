@@ -11,6 +11,7 @@ import { useUpdateInstaller } from "../../lib/useUpdateInstaller";
 import { UpdateInstallStatus } from "../ui/UpdateInstallStatus";
 import { ChangelogBox } from "../ui/ChangelogBox";
 import { ThanjavurPainting } from "../ui/ThanjavurPainting";
+import { GlassLab } from "../ui/GlassLab";
 import { discoverEgg, getDiscoveredEggs } from "../../lib/eggs";
 
 const THEME_MODES: ThemeMode[] = ["light", "dark", "amoled", "auto"];
@@ -44,7 +45,7 @@ const ACCENT_NAMES: Record<AccentKey, TranslationKey> = {
 type CheckState = "idle" | "checking" | "uptodate" | "available" | "error";
 
 export function SettingsPage({
-  state, onThemeModeChange, onMenuMotionChange, onLanguageChange, onAccentChange, onTransparencyChange, onGlassBlurChange, onUpdateProfile, onNavigate,
+  state, onThemeModeChange, onMenuMotionChange, onLanguageChange, onAccentChange, onTransparencyChange, onGlassBlurChange, onGlassResonanceChange, onUpdateProfile, onNavigate,
 }: {
   state: AppState;
   onThemeModeChange: (m: ThemeMode) => void;
@@ -53,6 +54,7 @@ export function SettingsPage({
   onAccentChange: (accent: AccentKey) => void;
   onTransparencyChange: (value: number) => void;
   onGlassBlurChange: (value: number) => void;
+  onGlassResonanceChange: (value: number) => void;
   onUpdateProfile: (p: { name?: string; focus?: string; currency?: "INR" | "USD" }) => void;
   onNavigate: (k: NavKey) => void;
 }) {
@@ -65,6 +67,7 @@ export function SettingsPage({
   const [eggMsg, setEggMsg] = useState("");
   const [thanjavurClicks, setThanjavurClicks] = useState(0);
   const [thanjavurPaint, setThanjavurPaint] = useState(false);
+  const [glassLabOpen, setGlassLabOpen] = useState(false);
   const [latest, setLatest] = useState<UpdateInfo | null>(null);
   const install = useUpdateInstaller();
   const native = isNativeApp();
@@ -278,6 +281,14 @@ export function SettingsPage({
               </div>
               <p className="muted hint-text">{t(lang, "settings.languageSub")}</p>
             </div>
+
+            <div className="field">
+              <span>{t(lang, "settings.glassLab")}</span>
+              <button type="button" className="pill primary" onClick={() => { haptic(8); setGlassLabOpen(true); }}>
+                {t(lang, "glasslab.open")}
+              </button>
+              <p className="muted hint-text">{t(lang, "settings.glassLabSub")}</p>
+            </div>
           </div>
         </GlassCard>
 
@@ -429,6 +440,19 @@ export function SettingsPage({
             {t(lang, "changelog.title")}
           </button>
         </GlassCard>
+        <GlassLab
+          open={glassLabOpen}
+          onClose={() => setGlassLabOpen(false)}
+          transparency={state.transparency}
+          blur={state.glassBlur}
+          resonance={state.glassResonance}
+          themeLabel={t(lang, THEME_KEYS[state.themeMode])}
+          onChange={(patch) => {
+            if (patch.transparency !== undefined) onTransparencyChange(patch.transparency);
+            if (patch.blur !== undefined) onGlassBlurChange(patch.blur);
+            if (patch.resonance !== undefined) onGlassResonanceChange(patch.resonance);
+          }}
+        />
         {showChangelog && <ChangelogBox lang={lang} onClose={() => setShowChangelog(false)} />}
       </div>
     </div>

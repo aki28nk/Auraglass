@@ -49,6 +49,7 @@ export type AppState = {
   accent: AccentKey;
   transparency: number;
   glassBlur: number;
+  glassResonance: number;
   language: Language;
   introSeen: boolean;
   tasks: Task[];
@@ -69,7 +70,7 @@ const KEY = "akitoolkit_state_v1";
 const LEGACY_KEY = "auraglass_state_v1";
 const uid = () => Math.random().toString(36).slice(2,10);
 
-export const APP_VERSION = "1.6.15";
+export const APP_VERSION = "1.6.16";
 
 export const ACCENTS: Record<AccentKey, { accent: string; accent2: string; accent3: string }> = {
   lilac: { accent: "#83519c", accent2: "#cf7f74", accent3: "#b795cf" },
@@ -218,6 +219,7 @@ export const defaultState = (): AppState => ({
   accent: "lilac",
   transparency: 22,
   glassBlur: 50,
+  glassResonance: 150,
   language: "en",
   introSeen: false,
   tasks: [],
@@ -252,6 +254,8 @@ export function loadState(): AppState {
     const transparency = Number.isFinite(rawTransparency) ? Math.max(0, Math.min(100, rawTransparency)) : base.transparency;
     const rawBlur = Number((parsed as Partial<AppState>).glassBlur);
     const glassBlur = Number.isFinite(rawBlur) ? Math.max(0, Math.min(100, rawBlur)) : base.glassBlur;
+    const rawRes = Number((parsed as Partial<AppState>).glassResonance);
+    const glassResonance = Number.isFinite(rawRes) ? Math.max(80, Math.min(220, rawRes)) : base.glassResonance;
     const rawThemeMode = parsed.themeMode as ThemeMode;
     const themeMode: ThemeMode = ["light", "dark", "amoled", "auto"].includes(rawThemeMode) ? rawThemeMode : "auto";
     return {
@@ -269,6 +273,7 @@ export function loadState(): AppState {
       accent: (parsed.accent as AccentKey) || "lilac",
       transparency,
       glassBlur,
+      glassResonance,
       language: (parsed.language as Language) || "en",
       introSeen: parsed.profile ? (parsed.introSeen ?? true) : false,
       timer: { running: false, secondsLeft: Math.min(timerLeft, timerTotal), totalSeconds: timerTotal, label: timerLabel },

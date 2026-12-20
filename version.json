@@ -1,5 +1,5 @@
 {
-  "version": "1.6.15",
-  "notes": "Easter eggs: rickshaw ride (tap Money 5x), moon phases (tap theme icon 10x), Om pulse (double-tap the timer ring), changelog credits (scroll to the oldest entry), and a special Vanakkam reply from the assistant.",
+  "version": "1.6.16",
+  "notes": "New Glass Lab inside Settings: a Fractal Glass screen with Refraction, Distortion and Resonance controls, live glass preview, vertical phase bar, Explore scan animation and theme-aware styling.",
   "url": "https://github.com/aki28nk/Auraglass/releases/latest/download/AkiToolkit.apk"
 }

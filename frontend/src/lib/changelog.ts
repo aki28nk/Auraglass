@@ -6,6 +6,11 @@ export type ChangelogEntry = {
 /** Version history shown by the "What's new" click box. Newest first. */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.6.16",
+    notes:
+      "Glass Lab added to Settings: a Fractal Glass control screen for transparency, blur and new resonance (glass saturation). Includes Refraction / Distortion / Resonance tabs, a live reactive glass preview, a vertical phase bar with marker, Explore phase-scan animation, and theme-aware styling. Your glass settings now save and follow the active theme.",
+  },
+  {
     version: "1.6.15",
     notes:
       "More easter eggs: tap Money five times for a rickshaw ride, tap the theme icon ten times for moon phases, double-tap the timer ring for an Om pulse, scroll the changelog to the oldest entry for credits, and say Vanakkam to the assistant.",

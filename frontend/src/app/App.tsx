@@ -824,6 +824,10 @@ export default function App() {
       ...s,
       glassBlur: Math.max(0, Math.min(100, Number.isFinite(glassBlur) ? Math.round(glassBlur) : s.glassBlur)),
     })),
+    setGlassResonance: (glassResonance: number) => setState((s) => ({
+      ...s,
+      glassResonance: Math.max(80, Math.min(220, Number.isFinite(glassResonance) ? Math.round(glassResonance) : s.glassResonance)),
+    })),
     completeOnboarding: (name: string, currency: "INR" | "USD", focus: string) =>
       setState((s) => ({
         ...s,
@@ -980,7 +984,10 @@ export default function App() {
     [state.themeMode, state.theme, systemDark],
   );
   const themeClass = `theme-root theme-${resolvedTheme} accent-${state.accent} motion-${state.menuMotion || 'flow-vertical'}`;
-  const themeStyle = accentVars(state.accent, state.transparency, state.glassBlur, resolvedTheme);
+  const themeStyle = {
+    ...accentVars(state.accent, state.transparency, state.glassBlur, resolvedTheme),
+    "--glass-sat": `${state.glassResonance}%`,
+  } as React.CSSProperties;
 
   if (!state.profile) {
     return (
@@ -1045,6 +1052,7 @@ export default function App() {
             onAccentChange={api.setAccent}
             onTransparencyChange={api.setTransparency}
             onGlassBlurChange={api.setGlassBlur}
+            onGlassResonanceChange={api.setGlassResonance}
             onUpdateProfile={api.updateProfile}
             onNavigate={navigate}
           />
