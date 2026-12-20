@@ -231,6 +231,9 @@ export function handleCommand(rawInput: string, state: AppState, api: AiApi, cur
   const name = state.profile?.name || "there";
 
   // Greeting
+  if (/^vanakkam\b/i.test(clean)) {
+    return reply("ai.r.vanakkam");
+  }
   if (/^(hi|hello|hey|hai|vanakkam)(\s+\w+){0,2}$/i.test(clean)) {
     return reply("ai.r.hi", { name });
   }

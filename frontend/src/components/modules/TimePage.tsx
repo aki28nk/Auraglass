@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Pause, Play, RotateCcw, TimerReset } from "lucide-react";
 import { GlassCard } from "../ui/GlassCard";
 import type { AppState } from "../../lib/store";
@@ -40,6 +41,7 @@ export function TimePage({ state, onStart, onPause, onReset }: {
   onPause: () => void;
   onReset: (seconds?: number, label?: string) => void;
 }) {
+  const [omPulse, setOmPulse] = useState(false);
   const lang = state.language;
   const { running, secondsLeft, totalSeconds, label } = state.timer;
   const safeTotal = Math.max(1, totalSeconds || 25 * 60);
@@ -68,7 +70,13 @@ export function TimePage({ state, onStart, onPause, onReset }: {
           action={<span className={`badge ${running ? "pomo-live" : ""}`}>{t(lang, statusKey)}</span>}
         >
           <div className={`pomodoro-stage ${running ? "is-running" : ""} ${done ? "is-done" : ""}`}>
-            <div className="pomo-ring-wrap" role="img" aria-label={`${t(lang, "time.ringAria")}: ${fmtTime(secondsLeft)} — ${labelText}`}>
+            <div
+              className={`pomo-ring-wrap ${omPulse ? "om-pulse" : ""}`}
+              role="img"
+              aria-label={`${t(lang, "time.ringAria")}: ${fmtTime(secondsLeft)} — ${labelText}`}
+              onDoubleClick={() => { haptic(10); setOmPulse(true); window.setTimeout(() => setOmPulse(false), 2300); }}
+            >
+              {omPulse && <span className="om-glyph" aria-hidden="true">ஓம்</span>}
               <span className="pomo-glow" aria-hidden="true" />
               <svg className="pomo-svg" viewBox="0 0 220 220" aria-hidden="true">
                 <defs>

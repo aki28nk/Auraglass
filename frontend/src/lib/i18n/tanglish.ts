@@ -317,6 +317,7 @@ const tanglish: Record<TranslationKey, string> = {
   "ai.r.timerSet": "Focus timer {mins} nimisham set pannitu start pannitten.",
   "ai.r.summary": "Unga progress:\n• Tasks: {done} mudinthadhu, {open} pending\n• Notes: {notes}\n• To-dos: {todoDone}/{todoTotal} mudinthadhu\n• Vaanga vendiyadhu: {receivable}\n• Kodukka vendiyadhu: {payable}\n• Varumanam: {income}\n• Selavu: {expense}\n• Balance: {balance}\n• Top expense: {topCategory}\n• Next task: {topTask}\n\nNext step: highest-priority pending task-a mudinga.",
   "ai.r.hi": "Vanakkam {name} 👋 Naan inga irukken. Add, list, remember illa remove panna sollunga.",
+  "ai.r.vanakkam": "Vanakkam! 🙏 Unga naal filter coffee mathiri strong ah irukattum.",
   "ai.r.help": "Naan help panna mudiyuradhu:\n• Tasks add, remove, complete illa list\n• Notes add, remove illa list\n• To-dos add, remove illa list\n• Expenses and income log\n• Vishayangal nyabagam vaithu marakka\n• Focus timer set illa progress summary",
   "ai.r.murugan": "Murugan Palani hills la irukkaru. Avanga mayil vahanam ippo Palani theme la parakkuthu 🦚",
   "ai.r.fallback": "Naan tasks, notes, to-dos add/remove panna, expenses/income log panna, vishayangal nyabagam vaikka, timer set panna illa progress summary panna mudiyum. Examples-ku “help” nu type pannunga.",

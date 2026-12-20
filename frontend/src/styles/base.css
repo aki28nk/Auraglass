@@ -1328,3 +1328,73 @@ select.input-glass { appearance: auto; }
 .topbar-titles { cursor: pointer; }
 .topbar-titles.logo-spin .topbar-title { animation: titlePop 0.6s var(--ease-bump); }
 @keyframes titlePop { 0% { transform: scale(1); } 45% { transform: scale(1.08); } 100% { transform: scale(1); } }
+
+/* ---------- Rickshaw ride easter egg ---------- */
+.rickshaw-ride {
+  position: fixed; left: 0; right: 0; bottom: 18%; z-index: 125;
+  pointer-events: none; color: var(--accent);
+  animation: rickshawFade 4.2s ease forwards;
+}
+.rickshaw-ride svg {
+  display: block; width: 120px; height: 69px;
+  filter: drop-shadow(0 8px 16px color-mix(in oklab, var(--accent) 35%, transparent));
+  animation: rickshawDrive 4.2s cubic-bezier(0.4, 0.1, 0.5, 0.9) forwards;
+}
+@keyframes rickshawDrive {
+  from { transform: translateX(-140px) translateY(0); }
+  25% { transform: translateX(20vw) translateY(-4px); }
+  50% { transform: translateX(45vw) translateY(2px); }
+  75% { transform: translateX(70vw) translateY(-3px); }
+  to { transform: translateX(calc(100vw + 140px)) translateY(0); }
+}
+@keyframes rickshawFade { 0% { opacity: 0; } 8% { opacity: 1; } 90% { opacity: 1; } 100% { opacity: 0; } }
+
+/* ---------- Moon phases easter egg ---------- */
+.moon-phases {
+  position: fixed; inset: 0; z-index: 126; pointer-events: none;
+  display: flex; align-items: center; justify-content: center; gap: 14px;
+  animation: moonPhasesFade 3.4s ease forwards;
+}
+.moon-phases span {
+  font-size: clamp(26px, 7vw, 48px);
+  opacity: 0; transform: scale(0.6);
+  animation: moonPhaseIn 0.5s ease forwards;
+  filter: drop-shadow(0 0 14px color-mix(in oklab, var(--accent) 55%, transparent));
+}
+@keyframes moonPhaseIn { to { opacity: 1; transform: scale(1); } }
+@keyframes moonPhasesFade { 0%, 72% { opacity: 1; } 100% { opacity: 0; } }
+
+/* ---------- Pomodoro Om pulse ---------- */
+.om-glyph {
+  position: absolute; inset: 0; z-index: 2;
+  display: grid; place-items: center;
+  font-size: 34px; font-weight: 700; letter-spacing: 0.04em;
+  color: color-mix(in oklab, var(--accent) 70%, white);
+  text-shadow: 0 0 18px color-mix(in oklab, var(--accent) 65%, transparent);
+  pointer-events: none;
+  animation: omGlyph 2.3s ease forwards;
+}
+.om-pulse .pomo-glow { animation: omPulse 2.3s ease-out; }
+.om-pulse .pomo-svg { animation: omRing 2.3s ease-out; }
+@keyframes omGlyph {
+  0% { opacity: 0; transform: scale(0.7); }
+  20% { opacity: 1; transform: scale(1.06); }
+  70% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.18); }
+}
+@keyframes omPulse {
+  0% { transform: scale(1); opacity: 0.9; }
+  40% { transform: scale(1.25); opacity: 0.55; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+@keyframes omRing {
+  0% { filter: drop-shadow(0 0 0 transparent); }
+  35% { filter: drop-shadow(0 0 16px color-mix(in oklab, var(--accent) 75%, transparent)); }
+  100% { filter: drop-shadow(0 0 0 transparent); }
+}
+
+/* ---------- Changelog credits ---------- */
+.changelog-credits {
+  margin: 14px 0 0; text-align: center; font-size: 12px;
+  color: var(--text-muted); animation: moreFade 0.4s ease;
+}

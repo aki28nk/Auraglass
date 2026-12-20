@@ -6,6 +6,11 @@ export type ChangelogEntry = {
 /** Version history shown by the "What's new" click box. Newest first. */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.6.15",
+    notes:
+      "More easter eggs: tap Money five times for a rickshaw ride, tap the theme icon ten times for moon phases, double-tap the timer ring for an Om pulse, scroll the changelog to the oldest entry for credits, and say Vanakkam to the assistant.",
+  },
+  {
     version: "1.6.14",
     notes:
       "Launch page cleaned up: the moon/star button is gone. The star shower is now a hidden easter egg: tap the splash logo three times.",

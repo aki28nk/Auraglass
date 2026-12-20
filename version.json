@@ -1,5 +1,5 @@
 {
-  "version": "1.6.14",
-  "notes": "Removed the moon/star button from the launch page. The star shower is now a hidden triple-tap on the splash logo.",
+  "version": "1.6.15",
+  "notes": "Easter eggs: rickshaw ride (tap Money 5x), moon phases (tap theme icon 10x), Om pulse (double-tap the timer ring), changelog credits (scroll to the oldest entry), and a special Vanakkam reply from the assistant.",
   "url": "https://github.com/aki28nk/Auraglass/releases/latest/download/AkiToolkit.apk"
 }

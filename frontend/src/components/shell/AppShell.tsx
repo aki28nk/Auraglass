@@ -96,6 +96,10 @@ export function AppShell({
   const [logoSecret, setLogoSecret] = useState(false);
   const holdRef = useRef<number | null>(null);
   const holdFired = useRef(false);
+  const [rickshaw, setRickshaw] = useState(false);
+  const moneyTaps = useRef(0);
+  const [moonPhases, setMoonPhases] = useState(false);
+  const themeTaps = useRef(0);
   const startLogoHold = () => {
     if (holdRef.current) window.clearTimeout(holdRef.current);
     holdRef.current = window.setTimeout(() => {
@@ -121,6 +125,14 @@ export function AppShell({
   const tap = (key: NavKey) => {
     haptic(8);
     setMoreOpen(false);
+    if (key === "finance") {
+      moneyTaps.current += 1;
+      if (moneyTaps.current >= 5) {
+        moneyTaps.current = 0;
+        setRickshaw(true);
+        window.setTimeout(() => setRickshaw(false), 4200);
+      }
+    }
     onNavigate(key);
   };
   const ThemeIcon = themeMode === "light" ? Sun : themeMode === "dark" ? Moon : Monitor;
@@ -208,7 +220,15 @@ export function AppShell({
           <div className="topbar-actions">
             <button
               className="pill ghost icon-pill bump-3d theme-accent-btn"
-              onClick={onCycleThemeMode}
+              onClick={() => {
+                onCycleThemeMode();
+                themeTaps.current += 1;
+                if (themeTaps.current >= 10) {
+                  themeTaps.current = 0;
+                  setMoonPhases(true);
+                  window.setTimeout(() => setMoonPhases(false), 3400);
+                }
+              }}
               title={t(lang, "theme.cycleHint")}
               aria-label={`${t(lang, "settings.theme")}: ${t(lang, THEME_NAMES[themeMode])}. ${t(lang, "theme.cycleHint")}`}
               style={{ color: "var(--accent)" }}
@@ -312,6 +332,30 @@ export function AppShell({
               })}
             </div>
           </div>
+        </div>
+      )}
+      {rickshaw && (
+        <div className="rickshaw-ride" aria-hidden="true">
+          <svg viewBox="0 0 140 80" width="120" height="69" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M18 62 L18 40 C18 30 26 24 36 24 L86 24 C96 24 104 30 108 40 L112 50 L112 62" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round" />
+            <path d="M30 24 L36 8 L96 8 L104 24" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round" />
+            <path d="M36 8 L92 8" stroke="currentColor" strokeWidth="1.2" opacity="0.6" />
+            <rect x="26" y="36" width="26" height="18" rx="4" stroke="currentColor" strokeWidth="1.8" />
+            <rect x="58" y="36" width="26" height="18" rx="4" stroke="currentColor" strokeWidth="1.8" />
+            <circle cx="36" cy="64" r="9" stroke="currentColor" strokeWidth="2.4" />
+            <circle cx="96" cy="64" r="9" stroke="currentColor" strokeWidth="2.4" />
+            <circle cx="36" cy="64" r="3" fill="currentColor" />
+            <circle cx="96" cy="64" r="3" fill="currentColor" />
+            <path d="M112 52 L122 52 L122 60 L112 60" stroke="currentColor" strokeWidth="2" />
+            <path d="M14 30 L14 20 L24 20" stroke="var(--accent-2)" strokeWidth="2" strokeLinecap="round" />
+          </svg>
+        </div>
+      )}
+      {moonPhases && (
+        <div className="moon-phases" aria-hidden="true">
+          {["🌑","🌒","🌓","🌔","🌕","🌖","🌗","🌘"].map((m, i) => (
+            <span key={i} style={{ animationDelay: `${i * 0.18}s` }}>{m}</span>
+          ))}
         </div>
       )}
     </div>
