@@ -12,6 +12,7 @@ import { OnboardingPage } from "../components/modules/OnboardingPage";
 import { ProfilePage } from "../components/modules/ProfilePage";
 import { AvatarPage } from "../components/modules/AvatarPage";
 import { ThanjavurPainting } from "../components/ui/ThanjavurPainting";
+import { discoverEgg } from "../lib/eggs";
 import { AiPage } from "../components/modules/AiPage";
 import { UpdateModal } from "../components/modules/UpdateModal";
 import {
@@ -558,6 +559,7 @@ export default function App() {
   useEffect(() => { const t = window.setTimeout(() => setShowSplash(false), 1400); return () => window.clearTimeout(t); }, []);
   useEffect(() => {
     if (state.accent === "chennai") {
+      discoverEgg("chennai");
       setChennaiSparkle(true);
       const t = window.setTimeout(() => setChennaiSparkle(false), 1400);
       return () => window.clearTimeout(t);
@@ -567,6 +569,7 @@ export default function App() {
   const [palaniWords, setPalaniWords] = useState<{ word: string; left: number; top: number; delay: number }[]>([]);
   useEffect(() => {
     if (state.accent !== "palani") { setPalaniWords([]); return; }
+    discoverEgg("palani");
     const words = [...TAMIL_WORDS].sort(() => Math.random() - 0.5).slice(0, 7);
     setPalaniWords(words.map((word, i) => ({
       word,
@@ -580,10 +583,24 @@ export default function App() {
   const [thanjavurPaint, setThanjavurPaint] = useState(false);
   useEffect(() => {
     if (state.accent !== "thanjavur") { setThanjavurPaint(false); return; }
+    discoverEgg("thanjavur");
     setThanjavurPaint(true);
     const t = window.setTimeout(() => setThanjavurPaint(false), 3300);
     return () => window.clearTimeout(t);
   }, [state.accent]);
+  const [stars, setStars] = useState<{ left: number; delay: number; dur: number; size: number; ch: string }[]>([]);
+  const triggerStarShower = () => {
+    haptic(8);
+    discoverEgg("stars");
+    setStars(Array.from({ length: 16 }, () => ({
+      left: Math.random() * 100,
+      delay: Math.random() * 0.9,
+      dur: 1.5 + Math.random() * 1.8,
+      size: 10 + Math.random() * 16,
+      ch: Math.random() > 0.5 ? "✦" : "★",
+    })));
+    window.setTimeout(() => setStars([]), 3600);
+  };
 
   // Debounced persistence keeps typing and navigation smooth.
   useEffect(() => {
@@ -721,14 +738,16 @@ export default function App() {
         introSeen: true,
         profile: { name: name.trim() || "Friend", currency, focus: focus.trim(), role: "", bio: "", avatar: { ...DEFAULT_AVATAR } },
       })),
-    updateProfile: (patch: Partial<NonNullable<AppState["profile"]>>) =>
+    updateProfile: (patch: Partial<NonNullable<AppState["profile"]>>) => {
+      if (patch.name && patch.name.trim().toLowerCase() === "filter coffee") discoverEgg("coffee");
       setState((s) => ({
         ...s,
         profile: {
           ...(s.profile ?? { name: "Friend", currency: "INR" as const, focus: "", role: "", bio: "", avatar: { ...DEFAULT_AVATAR } }),
           ...patch,
         },
-      })),
+      }));
+    },
     addTask: (title: string, priority: Task["priority"], due: string, tag: string) =>
       setState((s) => ({ ...s, tasks: [{ id: id(), title, priority, due, tag, done: false, createdAt: new Date().toISOString() }, ...s.tasks] })),
     toggleTask: (taskId: string) => setState((s) => ({ ...s, tasks: s.tasks.map((t) => t.id === taskId ? { ...t, done: !t.done } : t) })),
@@ -996,6 +1015,22 @@ export default function App() {
           <span className="splash-ring splash-ring-a" />
           <span className="splash-ring splash-ring-b" />
         </div>
+        <button className="splash-moon" type="button" aria-label="Moon" onClick={triggerStarShower}>
+          <svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true">
+            <path d="M28 6 C18 8 12 18 16 28 C20 36 30 38 36 32 C26 34 18 26 20 16 C21 11 24 8 28 6 Z" fill="currentColor" opacity="0.9" />
+            <circle cx="31" cy="12" r="1.6" fill="currentColor" />
+            <circle cx="35" cy="20" r="1" fill="currentColor" />
+          </svg>
+        </button>
+        {stars.length > 0 && (
+          <div className="star-shower" aria-hidden="true">
+            {stars.map((s, i) => (
+              <span key={i} style={{ left: `${s.left}%`, fontSize: `${s.size}px`, animationDelay: `${s.delay}s`, animationDuration: `${s.dur}s` }}>
+                {s.ch}
+              </span>
+            ))}
+          </div>
+        )}
         <div className="splash-inner">
           <div className="splash-logo">
             <svg width="52" height="52" viewBox="0 0 64 64" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">

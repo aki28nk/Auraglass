@@ -11,6 +11,7 @@ import { useUpdateInstaller } from "../../lib/useUpdateInstaller";
 import { UpdateInstallStatus } from "../ui/UpdateInstallStatus";
 import { ChangelogBox } from "../ui/ChangelogBox";
 import { ThanjavurPainting } from "../ui/ThanjavurPainting";
+import { EGGS, discoverEgg, getDiscoveredEggs, type EggId } from "../../lib/eggs";
 
 const THEME_MODES: ThemeMode[] = ["light", "dark", "amoled", "auto"];
 const THEME_KEYS: Record<ThemeMode, TranslationKey> = {
@@ -62,10 +63,18 @@ export function SettingsPage({
   const [eggMsg, setEggMsg] = useState("");
   const [thanjavurClicks, setThanjavurClicks] = useState(0);
   const [thanjavurPaint, setThanjavurPaint] = useState(false);
+  const [foundEggs, setFoundEggs] = useState<EggId[]>(() => getDiscoveredEggs());
   const [latest, setLatest] = useState<UpdateInfo | null>(null);
   const install = useUpdateInstaller();
   const native = isNativeApp();
   const [installAllowed, setInstallAllowed] = useState(false);
+
+  // Keep the Secret Garden in sync with newly found eggs.
+  useEffect(() => {
+    const refresh = () => setFoundEggs(getDiscoveredEggs());
+    window.addEventListener("akitoolkit:egg", refresh);
+    return () => window.removeEventListener("akitoolkit:egg", refresh);
+  }, []);
 
   // Keep the "Install permission" row in sync when returning from Android settings.
   useEffect(() => {
@@ -155,6 +164,7 @@ export function SettingsPage({
                         const n = thanjavurClicks + 1;
                         if (n >= 4) {
                           setThanjavurClicks(0);
+                          discoverEgg("thanjavur");
                           haptic(24);
                           setThanjavurPaint(true);
                           window.setTimeout(() => setThanjavurPaint(false), 3400);
@@ -412,7 +422,7 @@ export function SettingsPage({
 
         <GlassCard title={t(lang, "settings.about")} subtitle={t(lang, "settings.aboutSub")} className="span-6">
           <div className="setting-row"><span>{t(lang, "settings.aboutApp")}</span><span className="mono">AkiToolkit</span></div>
-          <div className="setting-row" onClick={() => { const n=egg+1; setEgg(n); if(n>=5){ setEggMsg("Made with love in Chennai 🌊 • Nandri!"); setEgg(0);} }} style={{cursor:"pointer"}}><span>{t(lang, "settings.aboutVersion")}</span><span className="mono">v{APP_VERSION}</span></div>
+          <div className="setting-row" onClick={() => { const n=egg+1; setEgg(n); if(n>=5){ discoverEgg("version"); setEggMsg("Made with love in Chennai 🌊 • Nandri!"); setEgg(0);} }} style={{cursor:"pointer"}}><span>{t(lang, "settings.aboutVersion")}</span><span className="mono">v{APP_VERSION}</span></div>
           {eggMsg && <div className="notice" role="status"><span>{eggMsg}</span></div>}
           <div className="setting-row"><span>{t(lang, "settings.aboutHaptics")}</span><span className="mono">{t(lang, "settings.aboutHapticsOn")}</span></div>
           <div className="setting-row"><span>{t(lang, "settings.aboutData")}</span><span className="mono">{t(lang, "settings.aboutDataLocal")}</span></div>
@@ -425,6 +435,17 @@ export function SettingsPage({
             {t(lang, "changelog.title")}
           </button>
         </GlassCard>
+        {foundEggs.length >= 5 && (
+          <GlassCard title="🌿 Secret Garden" subtitle={`You found ${foundEggs.length} of ${EGGS.length} hidden eggs`} className="span-12">
+            <ul className="secret-garden-list">
+              {EGGS.map((e) => {
+                const found = foundEggs.includes(e.id);
+                return <li key={e.id} className={found ? "found" : "locked"}>{found ? e.name : "???"}</li>;
+              })}
+            </ul>
+            <p className="muted small">Keep exploring: themes, splash, logo, coffee and the assistant hold little surprises.</p>
+          </GlassCard>
+        )}
         {showChangelog && <ChangelogBox lang={lang} onClose={() => setShowChangelog(false)} />}
       </div>
     </div>

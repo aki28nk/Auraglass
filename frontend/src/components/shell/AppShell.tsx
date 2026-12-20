@@ -1,4 +1,4 @@
-import { useMemo, useState, type PropsWithChildren } from "react";
+import { useMemo, useRef, useState, type PropsWithChildren } from "react";
 import {
   LayoutDashboard, CheckSquare, Timer, NotebookPen, Table2, Wallet, Settings,
   Sparkles, UserRound, ChevronLeft, MoreHorizontal, X, Sun, Moon, Monitor, Users,
@@ -7,6 +7,7 @@ import type { HumationConfig, NavKey, ThemeMode, Language } from "../../lib/stor
 import { haptic } from "../../lib/store";
 import { t, type TranslationKey } from "../../lib/i18n";
 import { HumationAvatar } from "../ui/HumationAvatar";
+import { discoverEgg } from "../../lib/eggs";
 import "./shell.css";
 
 type NavItem = { key: NavKey; label: TranslationKey; icon: typeof LayoutDashboard };
@@ -86,11 +87,30 @@ export function AppShell({
     const n = eggCount + 1;
     setEggCount(n);
     if (n >= 5) {
+      discoverEgg("title");
       setEggMsg(eggMsg ? "" : "Vanakkam Chennai! ✨ Singara style.");
       setEggCount(0);
       haptic(10);
       window.setTimeout(() => setEggMsg(""), 2600);
     }
+  };
+  const [logoSpin, setLogoSpin] = useState(false);
+  const [logoSecret, setLogoSecret] = useState(false);
+  const holdRef = useRef<number | null>(null);
+  const startLogoHold = () => {
+    if (holdRef.current) window.clearTimeout(holdRef.current);
+    holdRef.current = window.setTimeout(() => {
+      holdRef.current = null;
+      haptic(18);
+      discoverEgg("logo");
+      setLogoSpin(true);
+      setLogoSecret(true);
+      window.setTimeout(() => setLogoSpin(false), 1300);
+      window.setTimeout(() => setLogoSecret(false), 2800);
+    }, 2000);
+  };
+  const cancelLogoHold = () => {
+    if (holdRef.current) { window.clearTimeout(holdRef.current); holdRef.current = null; }
   };
   const tap = (key: NavKey) => {
     haptic(8);
@@ -121,12 +141,24 @@ export function AppShell({
   return (
     <div className="app-shell">
       <aside className="rail glass-panel">
-        <div className="brand-mark rail-brand" aria-hidden="true">
+        <div
+          className={`brand-mark rail-brand ${logoSpin ? "logo-spin" : ""}`}
+          role="button"
+          tabIndex={0}
+          aria-label="AkiToolkit logo"
+          onPointerDown={startLogoHold}
+          onPointerUp={cancelLogoHold}
+          onPointerLeave={cancelLogoHold}
+          onPointerCancel={cancelLogoHold}
+          onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") startLogoHold(); }}
+          onKeyUp={cancelLogoHold}
+        >
           <svg width="24" height="24" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M22 44 L30 20 L34 20 L42 44" stroke="currentColor" strokeWidth="3.6" strokeLinecap="round" strokeLinejoin="round"/>
             <path d="M26.5 36 L37.5 36" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" opacity="0.85"/>
             <circle cx="32" cy="16.5" r="2.4" fill="currentColor" opacity="0.95"/>
           </svg>
+          {logoSecret && <span className="logo-secret">Made with ☕ in Chennai</span>}
         </div>
         <p className="rail-section">{t(lang, "nav.primary")}</p>
         <nav className="rail-nav" aria-label={t(lang, "nav.primary")}>

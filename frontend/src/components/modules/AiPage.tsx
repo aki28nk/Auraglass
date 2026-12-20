@@ -3,6 +3,7 @@ import { Brain, Send, Sparkles, X } from "lucide-react";
 import { GlassCard } from "../ui/GlassCard";
 import { fmtMoney, haptic, todayISO, type AppState, type Task, type Tx } from "../../lib/store";
 import { t, type TranslationKey } from "../../lib/i18n";
+import { discoverEgg } from "../../lib/eggs";
 
 type NewTx = Omit<Tx, "id" | "date"> & { date?: string };
 type NoteTag = "All" | "Specs" | "To-Do";
@@ -240,6 +241,11 @@ export function handleCommand(rawInput: string, state: AppState, api: AiApi, cur
 
   const c = stripWakeWords(clean) || clean;
   const lower = c.toLowerCase();
+  // Easter egg: whisper about Murugan.
+  if (/\b(murugan|muruga)\b/i.test(lower) && !/^(add|create|make|new|set|put|log|remind)\b/i.test(lower)) {
+    discoverEgg("murugan");
+    return reply("ai.r.murugan");
+  }
   const wantsList = /\b(list|show|view|display|see|what(?:'s|s)?|which|all|my|pending|open|remaining|incomplete|count|how many|how much|enna|engal|paar|kattu|irukka)\b/i.test(lower);
 
   // ---- Add task ----

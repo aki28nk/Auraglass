@@ -76,6 +76,8 @@ const en = {
 
   "dash.eyebrow": "Your week",
   "dash.hello": "Hello, {name}",
+  "dash.coffeeHello": "Filter coffee mode ☕",
+  "dash.coffeeSub": "Strong, hot, and ready to get things done.",
   "dash.sub": "Keep it simple and steady.",
   "dash.quickAdd": "Quick Add",
   "dash.weekTitle": "This Week",
@@ -313,6 +315,7 @@ const en = {
   "ai.r.summary": "Here's your progress:\n• Tasks: {done} done, {open} open\n• Notes: {notes}\n• To-dos: {todoDone}/{todoTotal} done\n• Receivables: {receivable}\n• Payables: {payable}\n• Income: {income}\n• Expense: {expense}\n• Balance: {balance}\n• Top expense: {topCategory}\n• Next task: {topTask}\n\nNext step: finish your highest-priority open task.",
   "ai.r.hi": "Hey {name} 👋 I'm here. Tell me what to add, list, remember or remove.",
   "ai.r.help": "I can help you:\n• Add, remove, complete or list tasks\n• Add, remove or list notes\n• Add, remove or list to-dos\n• Log expenses and income\n• Remember and forget things\n• Set a focus timer or summarize progress",
+  "ai.r.murugan": "Murugan rests at Palani Hills (and five other abodes). His peacock vahana is circling the Palani theme right now 🦚 Try the Palani green accent.",
   "ai.r.fallback": "I can add or remove tasks, notes and to-dos, log expenses and income, remember things, set a timer, or summarize progress. Type “help” to see examples.",
 
   "settings.eyebrow": "Preferences",

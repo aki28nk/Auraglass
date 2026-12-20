@@ -1191,3 +1191,56 @@ select.input-glass { appearance: auto; }
   to   { transform: rotate(3deg) translateY(-3px); }
 }
 @keyframes tjBob { from { transform: translateY(0); } to { transform: translateY(-3px); } }
+
+/* ---------- Splash moon + star shower ---------- */
+.splash-moon {
+  position: absolute; top: calc(16px + env(safe-area-inset-top)); right: 16px; z-index: 3;
+  display: grid; place-items: center; width: 48px; height: 48px;
+  border: 0; border-radius: 16px; cursor: pointer;
+  background: color-mix(in oklab, var(--glass-fill-strong) 40%, transparent);
+  color: color-mix(in oklab, var(--accent-2) 65%, white);
+  animation: moonGlow 4s ease-in-out infinite alternate;
+  -webkit-tap-highlight-color: transparent;
+}
+.splash-moon:active { transform: scale(0.92); }
+@keyframes moonGlow { from { opacity: 0.6; } to { opacity: 1; } }
+.star-shower { position: fixed; inset: 0; pointer-events: none; z-index: 210; overflow: hidden; }
+.star-shower span {
+  position: absolute; top: -8%; color: #ffe9a8;
+  text-shadow: 0 0 12px rgba(255, 220, 130, 0.8);
+  animation-name: starFall; animation-timing-function: linear; animation-fill-mode: forwards;
+  opacity: 0;
+}
+@keyframes starFall {
+  0% { opacity: 0; transform: translateY(0) rotate(0deg); }
+  10% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(118vh) rotate(220deg); }
+}
+
+/* ---------- Logo easter egg ---------- */
+.logo-spin svg { animation: logoSpin 1.2s var(--ease-bump); }
+@keyframes logoSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.logo-secret {
+  position: absolute; left: 52px; top: 50%; transform: translateY(-50%);
+  white-space: nowrap; font-size: 10px; font-weight: 600;
+  padding: 4px 8px; border-radius: 10px;
+  background: color-mix(in oklab, var(--glass-fill-strong) 94%, transparent);
+  border: 1px solid var(--glass-border); color: var(--text-muted);
+  z-index: 6; animation: moreFade .2s ease;
+  box-shadow: 0 8px 18px rgba(0,0,0,0.18);
+}
+
+/* ---------- Secret Garden ---------- */
+.secret-garden-list {
+  list-style: none; padding: 0; margin: 0;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px;
+}
+.secret-garden-list li {
+  padding: 8px 10px; border-radius: 12px; font-size: 13px;
+  border: 1px solid var(--glass-border);
+}
+.secret-garden-list li.found {
+  background: color-mix(in oklab, var(--accent) 16%, transparent);
+  color: var(--text); font-weight: 600;
+}
+.secret-garden-list li.locked { opacity: 0.45; }

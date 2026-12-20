@@ -6,6 +6,11 @@ export type ChangelogEntry = {
 /** Version history shown by the "What's new" click box. Newest first. */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.6.12",
+    notes:
+      "Easter eggs: tap the splash moon for a star shower, name yourself Filter Coffee for a special greeting, ask the assistant about Murugan, long-press the logo for a spinning credit, and open the hidden Secret Garden in About after finding five eggs.",
+  },
+  {
     version: "1.6.11",
     notes:
       "Thanjavur theme now shows animated Tanjore-culture art: Brihadeeswarar temple, gopuram, palace arches, church, temple car, rickshaw, Bharatanatyam dancer, veena, mridangam, palm trees, lotus pond, Tanjore painting arch and kolam border. Selecting it plays a full-screen gold painting animation. Hidden easter egg: tap the Thanjavur accent four times in Settings.",

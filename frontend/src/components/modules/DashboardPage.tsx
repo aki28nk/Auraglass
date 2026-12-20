@@ -53,15 +53,26 @@ export function DashboardPage({ state, onNavigate, onSelectDay }: {
   const priorityKey = (p: "Low" | "Medium" | "High"): TranslationKey =>
     p === "High" ? "common.priority.high" : p === "Medium" ? "common.priority.medium" : "common.priority.low";
 
+  const coffeeMode = (state.profile?.name || "").trim().toLowerCase() === "filter coffee";
+
   return (
     <div className="page-stack">
       <div className="page-header hero-header">
         <div>
           <p className="eyebrow">{t(lang, "dash.eyebrow")}</p>
-          <h1 className="page-title">{t(lang, "dash.hello", { name: state.profile?.name || "there" })}</h1>
-          <p className="page-sub">
-            {state.profile?.focus ? `${state.profile.focus} · ` : ""}{t(lang, "dash.sub")}
-          </p>
+          {coffeeMode ? (
+            <>
+              <h1 className="page-title">{t(lang, "dash.coffeeHello")}</h1>
+              <p className="page-sub">{t(lang, "dash.coffeeSub")}</p>
+            </>
+          ) : (
+            <>
+              <h1 className="page-title">{t(lang, "dash.hello", { name: state.profile?.name || "there" })}</h1>
+              <p className="page-sub">
+                {state.profile?.focus ? `${state.profile.focus} · ` : ""}{t(lang, "dash.sub")}
+              </p>
+            </>
+          )}
           <div className="date-strip">
             {weekDays.map((d) => {
               const active = state.selectedDay === d.getDate();
