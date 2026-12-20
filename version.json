@@ -1,5 +1,5 @@
 {
-  "version": "1.6.17",
-  "notes": "Glass Lab reworked: it is now a dedicated page (not a popup) with all three reference screens, smoother drag control, and the transparency/blur/resonance adjustments integrated inside it. Duplicate glass sliders removed from Settings.",
+  "version": "1.6.18",
+  "notes": "Glass Lab polished: all three reference screens (Artifact, Distortion, Origin Layer), smoother drag and animations, reimagined live preview restored, renamed to Glass Lab and credited to NIKIL NK.",
   "url": "https://github.com/aki28nk/Auraglass/releases/latest/download/AkiToolkit.apk"
 }

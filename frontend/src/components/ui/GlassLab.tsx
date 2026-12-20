@@ -3,10 +3,10 @@ import { haptic } from "../../lib/store";
 
 type LabTab = "refraction" | "distortion" | "resonance";
 
-const TABS: { key: LabTab; label: string; caption: string }[] = [
-  { key: "refraction", label: "REFRACTION", caption: "Light bends through the pane. Higher values make the glass clearer." },
-  { key: "distortion", label: "DISTORTION", caption: "Frost scatters the scene behind. Higher values soften every edge." },
-  { key: "resonance", label: "RESONANCE", caption: "Colour vibrates inside the glass. Higher values deepen the tint." },
+const TABS: { key: LabTab; label: string; short: string; caption: string }[] = [
+  { key: "refraction", label: "REFRACTION", short: "REF", caption: "Light bends through the pane. Higher values make the glass clearer." },
+  { key: "distortion", label: "DISTORTION", short: "DIS", caption: "Frost scatters the scene behind. Higher values soften every edge." },
+  { key: "resonance", label: "RESONANCE", short: "RES", caption: "Colour vibrates inside the glass. Higher values deepen the tint." },
 ];
 
 type Props = {
@@ -18,6 +18,7 @@ type Props = {
   themeLabel: string;
 };
 
+/* Vertical phase bar: pointer drag + keyboard, rAF-throttled commits. */
 function PhaseBar({ value, min, max, onChange, tabLabel }: {
   value: number;
   min: number;
@@ -60,6 +61,7 @@ function PhaseBar({ value, min, max, onChange, tabLabel }: {
         ref={trackRef}
         className="glasslab-vtrack"
         onPointerDown={(e) => {
+          e.preventDefault();
           e.currentTarget.setPointerCapture?.(e.pointerId);
           dragging.current = true;
           update(e.clientY);
@@ -72,6 +74,7 @@ function PhaseBar({ value, min, max, onChange, tabLabel }: {
           haptic(6);
         }}
         onPointerCancel={() => { dragging.current = false; }}
+        onLostPointerCapture={() => { dragging.current = false; }}
       >
         <span className="glasslab-vticks" aria-hidden="true" />
         <span className="glasslab-vfill" style={{ height: `${pct}%` }} aria-hidden="true" />
@@ -80,6 +83,7 @@ function PhaseBar({ value, min, max, onChange, tabLabel }: {
           className="glasslab-vhit"
           role="slider"
           tabIndex={0}
+          aria-orientation="vertical"
           aria-label={tabLabel}
           aria-valuemin={min}
           aria-valuemax={max}
@@ -88,6 +92,8 @@ function PhaseBar({ value, min, max, onChange, tabLabel }: {
             let v = local;
             if (e.key === "ArrowUp" || e.key === "ArrowRight") v = Math.min(max, local + 1);
             else if (e.key === "ArrowDown" || e.key === "ArrowLeft") v = Math.max(min, local - 1);
+            else if (e.key === "PageUp") v = Math.min(max, local + 10);
+            else if (e.key === "PageDown") v = Math.max(min, local - 10);
             else if (e.key === "Home") v = min;
             else if (e.key === "End") v = max;
             else return;
@@ -116,7 +122,8 @@ export function GlassLab({ onClose, transparency, blur, resonance, onChange, the
   const value = tab === "refraction" ? transparency : tab === "distortion" ? blur : resonance;
   const min = tab === "resonance" ? 80 : 0;
   const max = tab === "resonance" ? 220 : 100;
-  const pct = ((value - min) / (max - min)) * 100;
+  const activeTab = TABS.find((item) => item.key === tab)!;
+  const refractionIndex = (0.73 + transparency / 400).toFixed(3);
 
   const setValue = (v: number) => {
     if (tab === "refraction") onChange({ transparency: v });
@@ -138,8 +145,11 @@ export function GlassLab({ onClose, transparency, blur, resonance, onChange, the
     boxShadow: `0 0 ${Math.round(20 + resonance / 5)}px color-mix(in oklab, var(--accent) 32%, transparent), inset 0 1px 0 rgba(255,255,255,0.45)`,
   } as React.CSSProperties;
 
-  const activeTab = TABS.find((item) => item.key === tab)!;
-  const refractionIndex = (0.73 + pct / 400).toFixed(3);
+  const paneStyle = {
+    background: `linear-gradient(180deg, color-mix(in oklab, var(--glass-fill-strong) ${Math.max(18, 100 - transparency * 0.66).toFixed(0)}%, transparent), color-mix(in oklab, var(--glass-fill) ${Math.max(16, 100 - transparency * 0.78).toFixed(0)}%, transparent))`,
+    backdropFilter: `blur(${(blur * 0.32).toFixed(1)}px) saturate(${resonance}%)`,
+    WebkitBackdropFilter: `blur(${(blur * 0.32).toFixed(1)}px) saturate(${resonance}%)`,
+  } as React.CSSProperties;
 
   return (
     <div className="glasslab">
@@ -177,7 +187,7 @@ export function GlassLab({ onClose, transparency, blur, resonance, onChange, the
       </div>
 
       <div className="glasslab-body">
-        <div className={`glasslab-stage ${scanning ? "is-scanning" : ""}`} key={tab}>
+        <div className={`glasslab-stage ${scanning ? "is-scanning" : ""}`} data-tab={tab}>
           <div className="glasslab-scene" aria-hidden="true">
             <span className="glasslab-scene-blob scene-a" />
             <span className="glasslab-scene-blob scene-b" />
@@ -189,16 +199,26 @@ export function GlassLab({ onClose, transparency, blur, resonance, onChange, the
           <span className="glasslab-corner br" aria-hidden="true" />
 
           {tab === "refraction" && (
-            <div className="glasslab-screen screen-artifact">
+            <div className="glasslab-screen screen-artifact" key="refraction">
               <div className="glasslab-title-box">
                 <span className="glasslab-title-corner tl" aria-hidden="true" />
                 <span className="glasslab-title-corner tr" aria-hidden="true" />
                 <span className="glasslab-title-corner bl" aria-hidden="true" />
                 <span className="glasslab-title-corner br" aria-hidden="true" />
-                <h2 className="glasslab-title">Fractal<br />Glass</h2>
+                <h2 className="glasslab-title">Glass<br />Lab</h2>
               </div>
               <button type="button" className="glasslab-explore" onClick={() => { haptic(8); setTab("distortion"); }}>EXPLORE</button>
               <div className="glasslab-venn" aria-hidden="true"><span /><span /></div>
+
+              {/* Reimagined live preview from the older settings screen */}
+              <div className="glasslab-live-preview" aria-hidden="true">
+                <span className="glp-orb glp-a" />
+                <span className="glp-orb glp-b" />
+                <span className="glp-pane" style={paneStyle}>
+                  <span className="glp-dot" /> LIVE PREVIEW
+                </span>
+              </div>
+
               <div className="glasslab-form">
                 <span className="glasslab-label">FORM DIAMETER</span>
                 <strong>14.08 — 21</strong>
@@ -216,13 +236,13 @@ export function GlassLab({ onClose, transparency, blur, resonance, onChange, the
           )}
 
           {tab === "distortion" && (
-            <div className="glasslab-screen screen-distortion">
+            <div className="glasslab-screen screen-distortion" key="distortion">
               <div className="glasslab-pane">
                 <span className="glasslab-title-corner tl" aria-hidden="true" />
                 <span className="glasslab-title-corner tr" aria-hidden="true" />
                 <span className="glasslab-title-corner bl" aria-hidden="true" />
                 <span className="glasslab-title-corner br" aria-hidden="true" />
-                <h2 className="glasslab-pane-title">Fractal Glass</h2>
+                <h2 className="glasslab-pane-title">Glass Lab</h2>
                 <p className="glasslab-caption">
                   A digital object composed of fractured geometry, optical interference, and simulated memory.
                   It does not evolve with time, but with the observer&apos;s focus.
@@ -239,13 +259,13 @@ export function GlassLab({ onClose, transparency, blur, resonance, onChange, the
               </div>
               <div className="glasslab-credit">
                 Artwork &amp; narrative direction
-                <strong>JOHN DEAN</strong>
+                <strong>NIKIL NK</strong>
               </div>
             </div>
           )}
 
           {tab === "resonance" && (
-            <div className="glasslab-screen screen-origin">
+            <div className="glasslab-screen screen-origin" key="resonance">
               <h2 className="glasslab-origin-title">Origin<br />Layer</h2>
               <p className="glasslab-origin-sub">Visual structure derived from non-repeating curves and compressed spatial gradients.</p>
               <div className="glasslab-log">
@@ -255,7 +275,7 @@ export function GlassLab({ onClose, transparency, blur, resonance, onChange, the
                 <p>03 — distortion field <strong>{blur}%</strong></p>
                 <p>04 — resonance <strong>{resonance}%</strong></p>
               </div>
-              <div className="glasslab-orb glasslab-origin-orb" style={orbStyle}>
+              <div className="glasslab-origin-orb" style={orbStyle}>
                 <span className="glasslab-orb-core" style={{ opacity: Math.max(0.15, 1 - transparency / 130), filter: `blur(${(blur * 0.06).toFixed(1)}px)` }} />
               </div>
               <span className="glasslab-big-blob origin" aria-hidden="true" />
@@ -263,13 +283,7 @@ export function GlassLab({ onClose, transparency, blur, resonance, onChange, the
           )}
         </div>
 
-        <PhaseBar
-          value={value}
-          min={min}
-          max={max}
-          tabLabel={activeTab.label}
-          onChange={setValue}
-        />
+        <PhaseBar value={value} min={min} max={max} tabLabel={activeTab.label} onChange={setValue} />
       </div>
 
       <footer className="glasslab-foot">

@@ -6,6 +6,11 @@ export type ChangelogEntry = {
 /** Version history shown by the "What's new" click box. Newest first. */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.6.18",
+    notes:
+      "Glass Lab polish: all three reference screens are in (Artifact, Distortion, Origin Layer) as separate tab sections, the live glass preview from the old settings screen is back in a reimagined form, the phase bar drags smoothly, and titles/credits now read Glass Lab and NIKIL NK. Theme-aware throughout.",
+  },
+  {
     version: "1.6.17",
     notes:
       "Glass Lab is now a dedicated page instead of an overlay, with all three Fractal Glass screens: artifact overview (form diameter, refraction index), distortion pane, and origin layer with observation log. The phase bar is a smoother draggable control, and transparency, blur and resonance are all adjusted inside the lab. The separate glass sliders and preview in Settings were removed.",
