@@ -154,18 +154,25 @@ export function TimePage({ state, onStart, onPause, onReset }: {
             })}
           </div>
           <div className="pomo-custom">
-            <span className="pomo-custom-label">{t(lang, "time.custom")}</span>
+            <div className="pomo-custom-head">
+              <span className="pomo-custom-label">{t(lang, "time.custom")}</span>
+              <span className="pomo-custom-value mono">{customMin} {t(lang, "time.minutes")}</span>
+            </div>
+            <input
+              type="range"
+              min={1}
+              max={180}
+              step={1}
+              value={customMin}
+              onChange={(e) => setCustomMin(Math.max(1, Math.min(180, Number(e.target.value) || 1)))}
+              onPointerUp={() => haptic(5)}
+              className="transparency-slider pomo-custom-slider"
+              aria-label={t(lang, "time.custom")}
+              aria-valuemin={1}
+              aria-valuemax={180}
+              aria-valuenow={customMin}
+            />
             <div className="pomo-custom-row">
-              <input
-                type="number"
-                min={1}
-                max={180}
-                value={customMin}
-                onChange={(e) => setCustomMin(Math.max(1, Math.min(180, Number(e.target.value) || 1)))}
-                className="input-glass pomo-custom-input"
-                aria-label={t(lang, "time.custom")}
-              />
-              <span className="muted small">{t(lang, "time.minutes")}</span>
               <button type="button" className="pill ghost" onClick={() => { haptic(6); onReset(customMin * 60, "time.session"); }}>
                 {t(lang, "time.set")}
               </button>

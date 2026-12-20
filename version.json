@@ -1,5 +1,5 @@
 {
-  "version": "1.6.19",
-  "notes": "Glass Lab is now a true full-screen experience (no floating menu) with the old glass configuration bar integrated, smoother drag (local preview, commit on release), reimagined live preview, and NIKIL NK credit. Focus timer can be customized to any 1-180 minutes. Home page shows pending task and running timer widgets that snap away like Thanos dust when finished.",
+  "version": "1.6.20",
+  "notes": "Glass Lab control bar is now fully themed to the active accent, and the custom focus timer uses a compact slider bar instead of a keyboard input.",
   "url": "https://github.com/aki28nk/Auraglass/releases/latest/download/AkiToolkit.apk"
 }
