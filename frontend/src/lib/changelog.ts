@@ -6,6 +6,11 @@ export type ChangelogEntry = {
 /** Version history shown by the "What's new" click box. Newest first. */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.6.23",
+    notes:
+      "Glass Lab now fills the whole screen like the reference designs. A single phase bar drives the three pages: transparency on Refraction, distortion on Distortion, and depth on the Origin Layer. The separate slider bars are gone.",
+  },
+  {
     version: "1.6.22",
     notes:
       "The custom focus duration bar now follows the active accent colour (track, glow and thumb), matching the Glass Lab sliders.",

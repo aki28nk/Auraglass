@@ -1,7 +1,7 @@
 {
   "name": "akitoolkit",
   "private": true,
-  "version": "1.6.22",
+  "version": "1.6.23",
   "scripts": {
     "dev": "pnpm -r --parallel dev",
     "build": "pnpm -r build",

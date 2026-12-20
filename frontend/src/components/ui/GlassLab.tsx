@@ -164,12 +164,6 @@ export function GlassLab({ onClose, transparency, blur, resonance, onChange, the
     WebkitBackdropFilter: `blur(${(draft.blur * 0.32).toFixed(1)}px) saturate(${draft.resonance}%)`,
   } as React.CSSProperties;
 
-  const configRows: { key: keyof Draft; label: string; min: number; max: number; scale: [string, string] }[] = [
-    { key: "transparency", label: "TRANSPARENCY", min: 0, max: 100, scale: ["SOLID", "CLEAR"] },
-    { key: "blur", label: "DISTORTION", min: 0, max: 100, scale: ["SHARP", "SOFT"] },
-    { key: "resonance", label: "RESONANCE", min: 80, max: 220, scale: ["LOW", "HIGH"] },
-  ];
-
   return (
     <div className="glasslab">
       <div className="glasslab-wash" aria-hidden="true" />
@@ -205,7 +199,7 @@ export function GlassLab({ onClose, transparency, blur, resonance, onChange, the
         ))}
       </div>
 
-      <div className={`glasslab-body ${tab === "resonance" ? "with-phase" : ""}`}>
+      <div className="glasslab-body with-phase">
         <div className={`glasslab-stage ${scanning ? "is-scanning" : ""}`} data-tab={tab}>
           <div className="glasslab-scene" aria-hidden="true">
             <span className="glasslab-scene-blob scene-a" />
@@ -281,7 +275,7 @@ export function GlassLab({ onClose, transparency, blur, resonance, onChange, the
           {tab === "resonance" && (
             <div className="glasslab-screen screen-origin" key="resonance">
               <h2 className="glasslab-origin-title">Origin<br />Layer</h2>
-              <p className="glasslab-origin-sub">Visual structure derived from non-repeating curves and compressed spatial gradients.</p>
+              <p className="glasslab-origin-sub">Visual structure derived from non-repeating curves and compressed depth gradients.</p>
               <div className="glasslab-log">
                 <span className="glasslab-label">OBSERVATION LOG</span>
                 <p>01 — surface coherence detected</p>
@@ -301,55 +295,14 @@ export function GlassLab({ onClose, transparency, blur, resonance, onChange, the
           )}
         </div>
 
-        {tab === "resonance" && (
-          <PhaseBar
-            value={draft.resonance}
-            min={80}
-            max={220}
-            tabLabel={activeTab.label}
-            onLive={(v) => patchDraft({ resonance: v })}
-            onCommit={(v) => commitDraft({ resonance: v })}
-          />
-        )}
-      </div>
-
-      {/* Previous glass configuration bar, integrated */}
-      <div className="glasslab-config">
-        <div className="glasslab-config-head">
-          <span className="glasslab-label">GLASS CONFIGURATION</span>
-          <span className="glasslab-config-theme">{themeLabel}</span>
-        </div>
-        {configRows.map((row) => (
-          <div className="glasslab-config-row" key={row.key}>
-            <div className="glasslab-config-line">
-              <span>{row.label}</span>
-              <strong className="mono">{draft[row.key]}{row.key === "resonance" ? "%" : "%"}</strong>
-            </div>
-            <input
-              type="range"
-              className="transparency-slider"
-              min={row.min}
-              max={row.max}
-              step={1}
-              value={draft[row.key]}
-              aria-label={row.label}
-              aria-valuemin={row.min}
-              aria-valuemax={row.max}
-              aria-valuenow={draft[row.key]}
-              onChange={(e) => {
-                const v = Number(e.target.value);
-                patchDraft({ [row.key]: v } as Partial<Draft>);
-                scheduleCommit({ [row.key]: v } as Partial<Draft>);
-              }}
-              onPointerUp={() => { haptic(6); commitDraft({ [row.key]: draft[row.key] } as Partial<Draft>); }}
-              onKeyUp={() => commitDraft({ [row.key]: draft[row.key] } as Partial<Draft>)}
-            />
-            <div className="transparency-scale" aria-hidden="true">
-              <span>{row.scale[0]}</span>
-              <span>{row.scale[1]}</span>
-            </div>
-          </div>
-        ))}
+        <PhaseBar
+          value={value}
+          min={min}
+          max={max}
+          tabLabel={tab === "resonance" ? "DEPTH" : activeTab.label}
+          onLive={(v) => patchDraft({ [key]: v } as Partial<Draft>)}
+          onCommit={(v) => commitDraft({ [key]: v } as Partial<Draft>)}
+        />
       </div>
 
       <footer className="glasslab-foot">

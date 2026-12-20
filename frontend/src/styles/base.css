@@ -1991,3 +1991,49 @@ select.input-glass { appearance: auto; }
     color-mix(in oklab, var(--accent-2) 45%, white) 75%,
     color-mix(in oklab, var(--accent-3) 70%, white) 100%);
 }
+
+/* ---------- Glass Lab: true full-bleed screen ---------- */
+.glasslab {
+  height: 100vh; height: 100dvh;
+  min-height: 100vh;
+}
+.glasslab-body { flex: 1; min-height: 0; }
+.glasslab-body.with-phase { grid-template-columns: minmax(0, 1fr) 96px; }
+.glasslab-stage {
+  min-height: 0; height: 100%;
+  border: 0; padding: 2px 0 0;
+  background: transparent;
+  contain: layout paint;
+}
+.glasslab-stage[data-tab="refraction"] {
+  background:
+    radial-gradient(85% 55% at 88% 96%, color-mix(in oklab, var(--accent) 34%, transparent), transparent 70%),
+    linear-gradient(180deg, color-mix(in oklab, var(--bg) 97%, white), var(--bg));
+}
+.glasslab-stage[data-tab="distortion"] {
+  background:
+    radial-gradient(120% 72% at 50% 0%, color-mix(in oklab, var(--accent) 58%, transparent), transparent 62%),
+    linear-gradient(180deg,
+      color-mix(in oklab, var(--accent) 44%, #6f8fe8) 0%,
+      color-mix(in oklab, var(--accent-3) 32%, #dfe9ff) 46%,
+      color-mix(in oklab, var(--bg) 78%, white) 76%,
+      var(--bg) 100%);
+}
+.glasslab-stage[data-tab="resonance"] {
+  background:
+    radial-gradient(92% 80% at 4% 58%, color-mix(in oklab, var(--accent) 72%, #1c2f8a), transparent 72%),
+    linear-gradient(180deg, color-mix(in oklab, var(--accent) 18%, var(--bg)), var(--bg) 66%);
+}
+.glasslab-phase { border-radius: 0; border-left: 1px solid color-mix(in oklab, var(--text) 14%, transparent); }
+.screen-artifact, .screen-distortion, .screen-origin { height: 100%; }
+.screen-artifact { padding: 6px 2px 4px; }
+.screen-distortion { padding: 6px 4px 10px; }
+.screen-origin { padding: 6px 2px 4px; }
+.glasslab-foot { padding-top: 6px; }
+.glasslab-meta { padding: 0 2px; }
+.glasslab-tabs { padding: 2px 0 4px; }
+
+@media (max-width: 420px) {
+  .glasslab-body.with-phase { grid-template-columns: minmax(0, 1fr) 82px; }
+  .glasslab-stage { min-height: 0; }
+}
