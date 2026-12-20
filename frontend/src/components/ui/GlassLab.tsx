@@ -113,7 +113,6 @@ function PhaseBar({ value, min, max, onLive, onCommit, tabLabel }: {
 export function GlassLab({ onClose, transparency, blur, resonance, onChange, themeLabel }: Props) {
   const [tab, setTab] = useState<LabTab>("refraction");
   const [scanning, setScanning] = useState(false);
-  const [barsOverlay, setBarsOverlay] = useState(false);
   const labRef = useRef<HTMLDivElement | null>(null);
   const scanTimer = useRef<number | null>(null);
   const commitTimer = useRef<number | null>(null);
@@ -137,8 +136,15 @@ export function GlassLab({ onClose, transparency, blur, resonance, onChange, the
       probe.style.cssText = "position:absolute;width:0;height:0;visibility:hidden;pointer-events:none;color:var(--lab-top, var(--bg))";
       root.appendChild(probe);
       const cs = getComputedStyle(probe);
-      const m = cs.color.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
-      if (m) color = "#" + [1, 2, 3].map((i) => Number(m[i]).toString(16).padStart(2, "0")).join("");
+      const raw = cs.color;
+      const ctx = document.createElement("canvas").getContext("2d");
+      if (ctx) {
+        ctx.fillStyle = "#000000";
+        ctx.fillStyle = raw;
+        ctx.fillRect(0, 0, 1, 1);
+        const [r, g, b] = ctx.getImageData(0, 0, 1, 1).data;
+        color = "#" + [r, g, b].map((v) => v.toString(16).padStart(2, "0")).join("");
+      }
       dark = cs.getPropertyValue("--lab-top-dark").trim() === "1";
       probe.remove();
     }
@@ -149,20 +155,6 @@ export function GlassLab({ onClose, transparency, blur, resonance, onChange, the
       StatusBar.setStyle({ style: dark ? Style.Dark : Style.Light }).catch(() => undefined);
     }
   }, [tab]);
-
-  // Draw the lab behind the status bar so there is no visible bar at all.
-  useEffect(() => {
-    if (!Capacitor.isNativePlatform()) return;
-    let alive = true;
-    StatusBar.setOverlaysWebView({ overlay: true })
-      .then(() => { if (alive) setBarsOverlay(true); })
-      .catch(() => undefined);
-    return () => {
-      alive = false;
-      setBarsOverlay(false);
-      StatusBar.setOverlaysWebView({ overlay: false }).catch(() => undefined);
-    };
-  }, []);
 
   // Gyro / pointer parallax for the splash artwork.
   useEffect(() => {
@@ -239,7 +231,7 @@ export function GlassLab({ onClose, transparency, blur, resonance, onChange, the
   } as React.CSSProperties;
 
   return (
-    <div ref={labRef} className={`glasslab ${barsOverlay ? "bars-overlay" : ""}`} data-tab={tab}>
+    <div ref={labRef} className="glasslab" data-tab={tab}>
       <div className="glasslab-wash" aria-hidden="true" />
       <span className="glasslab-parallax" aria-hidden="true" />
 

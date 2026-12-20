@@ -1,5 +1,5 @@
 {
-  "version": "1.6.28",
-  "notes": "Glass Lab now draws seamlessly under the status bar (no white bar), its splash art gently moves, and the background reacts to phone tilt with a gyro parallax effect (pointer parallax on desktop).",
+  "version": "1.6.29",
+  "notes": "Status bar colour in Glass Lab now uses a canvas-parsed colour so it exactly matches each page (no more white/blue mismatch), with stronger contrast on the phase marker and footer.",
   "url": "https://github.com/aki28nk/Auraglass/releases/latest/download/AkiToolkit.apk"
 }

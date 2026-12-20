@@ -2267,8 +2267,8 @@ select.input-glass { appearance: auto; }
 .reminder-copy span { color: color-mix(in oklab, var(--text) 60%, var(--text-muted)); }
 
 /* ================= Glass Lab v6 · theme compatibility ================= */
-.glasslab[data-tab="refraction"] { --lab-top: var(--bg); --lab-top-dark: 0; }
-.glasslab[data-tab="distortion"] { --lab-top: color-mix(in oklab, var(--accent) 70%, #1c338f); --lab-top-dark: 1; }
+.glasslab[data-tab="refraction"] { --lab-top: color-mix(in oklab, var(--bg) 94%, white); --lab-top-dark: 0; }
+.glasslab[data-tab="distortion"] { --lab-top: color-mix(in oklab, var(--accent) 62%, #1c338f); --lab-top-dark: 1; }
 .glasslab[data-tab="resonance"] { --lab-top: var(--bg); --lab-top-dark: 0; }
 .theme-translucent-dark .glasslab[data-tab="refraction"],
 .theme-amoled-glass .glasslab[data-tab="refraction"],
@@ -2347,3 +2347,10 @@ select.input-glass { appearance: auto; }
   .glasslab-parallax, .glasslab .glasslab-wash { animation: none !important; }
   .glasslab-parallax { transform: none; transition: none; }
 }
+
+/* ---------- Glass Lab contrast polish ---------- */
+.glasslab[data-tab="resonance"] .glasslab-phase-marker { color: color-mix(in oklab, var(--text) 72%, var(--text-muted)); }
+.glasslab-credit.small-credit { color: color-mix(in oklab, var(--text) 72%, var(--text-muted)); }
+.glasslab-credit.small-credit strong { color: var(--text); }
+.glasslab[data-tab="distortion"] .glasslab-tab:not(.active) { color: rgba(255, 255, 255, 0.85); }
+.glasslab[data-tab="distortion"] .glasslab-phase { color: color-mix(in oklab, var(--text) 72%, var(--text-muted)); }
