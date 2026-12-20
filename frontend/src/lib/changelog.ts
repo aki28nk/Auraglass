@@ -6,6 +6,11 @@ export type ChangelogEntry = {
 /** Version history shown by the "What's new" click box. Newest first. */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.6.22",
+    notes:
+      "The custom focus duration bar now follows the active accent colour (track, glow and thumb), matching the Glass Lab sliders.",
+  },
+  {
     version: "1.6.21",
     notes:
       "Glass Lab sliders now fully follow the active accent (track, glow and thumb), and the custom focus duration bar shows 1 / 60 / 180 minute markers.",

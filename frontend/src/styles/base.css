@@ -1953,3 +1953,41 @@ select.input-glass { appearance: auto; }
   color: var(--text-muted); opacity: 0.75; margin-top: -1px;
 }
 .pomo-custom-row { margin-top: 8px; }
+
+/* ---------- Themed focus duration bar ---------- */
+.pomo-custom-slider {
+  background: linear-gradient(90deg,
+    color-mix(in oklab, var(--accent) 80%, black 8%) 0%,
+    color-mix(in oklab, var(--accent) 55%, white) 45%,
+    color-mix(in oklab, var(--accent-2) 45%, white) 75%,
+    color-mix(in oklab, var(--accent-3) 70%, white) 100%);
+  border: 1px solid color-mix(in oklab, var(--accent) 45%, white);
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--accent) 22%, transparent),
+    0 7px 20px color-mix(in oklab, var(--accent) 28%, transparent),
+    inset 0 2px 3px rgba(255, 255, 255, 0.4);
+}
+.pomo-custom-slider::-webkit-slider-thumb {
+  background: radial-gradient(circle at 34% 28%, #ffffff 0%, color-mix(in oklab, var(--accent-3) 65%, white) 42%, var(--accent) 100%);
+  border: 2px solid #ffffff;
+  box-shadow: 0 4px 12px color-mix(in oklab, var(--accent) 50%, transparent), 0 0 0 5px color-mix(in oklab, var(--accent) 20%, transparent);
+}
+.pomo-custom-slider:hover::-webkit-slider-thumb {
+  box-shadow: 0 5px 14px color-mix(in oklab, var(--accent) 55%, transparent), 0 0 0 7px color-mix(in oklab, var(--accent) 22%, transparent);
+}
+.pomo-custom-slider:active::-webkit-slider-thumb {
+  transform: scale(1.12);
+  box-shadow: 0 5px 14px color-mix(in oklab, var(--accent) 60%, transparent), 0 0 0 8px color-mix(in oklab, var(--accent) 26%, transparent);
+}
+.pomo-custom-slider::-moz-range-thumb {
+  background: radial-gradient(circle at 34% 28%, #ffffff 0%, color-mix(in oklab, var(--accent-3) 65%, white) 42%, var(--accent) 100%);
+  border: 2px solid #ffffff;
+  box-shadow: 0 4px 12px color-mix(in oklab, var(--accent) 50%, transparent), 0 0 0 5px color-mix(in oklab, var(--accent) 20%, transparent);
+}
+.pomo-custom-slider::-moz-range-track {
+  background: linear-gradient(90deg,
+    color-mix(in oklab, var(--accent) 80%, black 8%) 0%,
+    color-mix(in oklab, var(--accent) 55%, white) 45%,
+    color-mix(in oklab, var(--accent-2) 45%, white) 75%,
+    color-mix(in oklab, var(--accent-3) 70%, white) 100%);
+}

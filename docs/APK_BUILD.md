@@ -1,6 +1,6 @@
 # Building an APK (AkiToolkit)
 
-Current release: **v1.6.21** (`versionCode 28`, `versionName "1.6.21"`).
+Current release: **v1.6.22** (`versionCode 29`, `versionName "1.6.22"`).
 
 This environment can build the **web app**, but it does **not** have Android build tools installed (`java/gradle/android sdk` missing), so a local APK build cannot be completed here directly.
 
@@ -11,7 +11,7 @@ A workflow is included:
 Steps:
 1. Push this repo to GitHub (branch `main` or run manually via Actions).
 2. Open **Actions → Android Debug APK → Run workflow**.
-3. Download the `akitoolkit-debug-apk` artifact (`AkiToolkit-v1.6.21.apk`) or the GitHub Release asset (`AkiToolkit.apk` on release `v1.6.21`).
+3. Download the `akitoolkit-debug-apk` artifact (`AkiToolkit-v1.6.22.apk`) or the GitHub Release asset (`AkiToolkit.apk` on release `v1.6.22`).
 
 ## In-app updates
 The app checks `version.json` in the repository root on launch, when it returns to the foreground, and when it comes back online (raw GitHub, then jsDelivr fallback).
