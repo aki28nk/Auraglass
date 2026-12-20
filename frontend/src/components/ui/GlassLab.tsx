@@ -1,4 +1,6 @@
 import { Fragment, useEffect, useRef, useState } from "react";
+import { Capacitor } from "@capacitor/core";
+import { StatusBar, Style } from "@capacitor/status-bar";
 import { haptic } from "../../lib/store";
 
 type LabTab = "refraction" | "distortion" | "resonance";
@@ -122,6 +124,22 @@ export function GlassLab({ onClose, transparency, blur, resonance, onChange, the
     if (scanTimer.current) window.clearTimeout(scanTimer.current);
     if (commitTimer.current) window.clearTimeout(commitTimer.current);
   }, []);
+
+  // Match the native status bar to each page's top colour.
+  useEffect(() => {
+    const bars: Record<LabTab, { color: string; dark: boolean }> = {
+      refraction: { color: "#fbfbfd", dark: false },
+      distortion: { color: "#2446bb", dark: true },
+      resonance: { color: "#e8edf8", dark: false },
+    };
+    const bar = bars[tab];
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", bar.color);
+    if (Capacitor.isNativePlatform()) {
+      StatusBar.setBackgroundColor({ color: bar.color }).catch(() => undefined);
+      StatusBar.setStyle({ style: bar.dark ? Style.Dark : Style.Light }).catch(() => undefined);
+    }
+  }, [tab]);
 
   const key = tab === "refraction" ? "transparency" : tab === "distortion" ? "blur" : "resonance";
   const value = draft[key];

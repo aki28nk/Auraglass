@@ -1,5 +1,5 @@
 {
-  "version": "1.6.25",
-  "notes": "Glass Lab redesigned to match the reference: pure full-screen gradient backdrops for each page (white + blue blob, full blue wash, blue/white split), frameless glass pane, minimal chrome, thin tick phase bar and lighter display type.",
+  "version": "1.6.26",
+  "notes": "Glass Lab art is now fully accent-themed instead of fixed blue, the native status bar matches each page and the app theme seamlessly, and light-mode text contrast is improved.",
   "url": "https://github.com/aki28nk/Auraglass/releases/latest/download/AkiToolkit.apk"
 }

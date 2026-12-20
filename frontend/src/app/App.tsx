@@ -995,6 +995,8 @@ export default function App() {
 
   // Keep the native status/navigation bar in sync with the app theme.
   useEffect(() => {
+    // The Glass Lab manages its own system-bar colours while it is open.
+    if (glassLabOpen) return;
     const el = document.querySelector(".theme-root") as HTMLElement | null;
     const cssBg = el ? getComputedStyle(el).getPropertyValue("--bg").trim() : "";
     const color = cssBg || (resolvedTheme === "frosted-light" ? "#f6f1f4" : "#18151c");
@@ -1005,7 +1007,7 @@ export default function App() {
       StatusBar.setBackgroundColor({ color }).catch(() => undefined);
       StatusBar.setStyle({ style: isDark ? Style.Dark : Style.Light }).catch(() => undefined);
     }
-  }, [resolvedTheme, state.accent]);
+  }, [resolvedTheme, state.accent, glassLabOpen]);
 
   if (!state.profile) {
     return (
