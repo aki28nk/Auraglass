@@ -113,6 +113,8 @@ function PhaseBar({ value, min, max, onLive, onCommit, tabLabel }: {
 export function GlassLab({ onClose, transparency, blur, resonance, onChange, themeLabel }: Props) {
   const [tab, setTab] = useState<LabTab>("refraction");
   const [scanning, setScanning] = useState(false);
+  const [barsOverlay, setBarsOverlay] = useState(false);
+  const labRef = useRef<HTMLDivElement | null>(null);
   const scanTimer = useRef<number | null>(null);
   const commitTimer = useRef<number | null>(null);
 
@@ -147,6 +149,53 @@ export function GlassLab({ onClose, transparency, blur, resonance, onChange, the
       StatusBar.setStyle({ style: dark ? Style.Dark : Style.Light }).catch(() => undefined);
     }
   }, [tab]);
+
+  // Draw the lab behind the status bar so there is no visible bar at all.
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+    let alive = true;
+    StatusBar.setOverlaysWebView({ overlay: true })
+      .then(() => { if (alive) setBarsOverlay(true); })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+      setBarsOverlay(false);
+      StatusBar.setOverlaysWebView({ overlay: false }).catch(() => undefined);
+    };
+  }, []);
+
+  // Gyro / pointer parallax for the splash artwork.
+  useEffect(() => {
+    const el = labRef.current;
+    if (!el) return;
+    let raf: number | null = null;
+    let tx = 0;
+    let ty = 0;
+    const apply = () => {
+      raf = null;
+      el.style.setProperty("--tilt-x", tx.toFixed(2));
+      el.style.setProperty("--tilt-y", ty.toFixed(2));
+    };
+    const schedule = () => { if (raf == null) raf = requestAnimationFrame(apply); };
+    const onOrient = (e: DeviceOrientationEvent) => {
+      if (e.gamma == null && e.beta == null) return;
+      tx = Math.max(-16, Math.min(16, (e.gamma || 0) * 0.55));
+      ty = Math.max(-16, Math.min(16, ((e.beta || 0) - 45) * 0.3));
+      schedule();
+    };
+    const onPointer = (e: PointerEvent) => {
+      tx = (0.5 - e.clientX / window.innerWidth) * 20;
+      ty = (0.5 - e.clientY / window.innerHeight) * 20;
+      schedule();
+    };
+    window.addEventListener("deviceorientation", onOrient);
+    window.addEventListener("pointermove", onPointer);
+    return () => {
+      window.removeEventListener("deviceorientation", onOrient);
+      window.removeEventListener("pointermove", onPointer);
+      if (raf != null) cancelAnimationFrame(raf);
+    };
+  }, []);
 
   const key = tab === "refraction" ? "transparency" : tab === "distortion" ? "blur" : "resonance";
   const value = draft[key];
@@ -190,8 +239,9 @@ export function GlassLab({ onClose, transparency, blur, resonance, onChange, the
   } as React.CSSProperties;
 
   return (
-    <div className="glasslab" data-tab={tab}>
+    <div ref={labRef} className={`glasslab ${barsOverlay ? "bars-overlay" : ""}`} data-tab={tab}>
       <div className="glasslab-wash" aria-hidden="true" />
+      <span className="glasslab-parallax" aria-hidden="true" />
 
       <header className="glasslab-head">
         <span className="glasslab-brand">AKI TOOLKIT <sup>™</sup></span>

@@ -1,5 +1,5 @@
 {
-  "version": "1.6.27",
-  "notes": "Fixed Glass Lab accent mismatches: the phase bar, marker and status bar now follow the active accent instead of fixed blue, with smooth transitions. The Origin column and marker are readable in light, dark and AMOLED themes.",
+  "version": "1.6.28",
+  "notes": "Glass Lab now draws seamlessly under the status bar (no white bar), its splash art gently moves, and the background reacts to phone tilt with a gyro parallax effect (pointer parallax on desktop).",
   "url": "https://github.com/aki28nk/Auraglass/releases/latest/download/AkiToolkit.apk"
 }
