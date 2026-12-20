@@ -1,5 +1,5 @@
 {
-  "version": "1.6.20",
-  "notes": "Glass Lab control bar is now fully themed to the active accent, and the custom focus timer uses a compact slider bar instead of a keyboard input.",
+  "version": "1.6.21",
+  "notes": "Glass Lab control sliders now use the active accent colours (track and thumb) instead of the old blue, and the focus duration bar shows 1 / 60 / 180 minute markers.",
   "url": "https://github.com/aki28nk/Auraglass/releases/latest/download/AkiToolkit.apk"
 }

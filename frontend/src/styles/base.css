@@ -1898,3 +1898,58 @@ select.input-glass { appearance: auto; }
 .pomo-custom-slider { margin: 2px 0 4px; }
 .pomo-custom-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .pomo-custom .pomo-hint { margin: 2px 0 0; }
+
+/* ---------- Themed Glass Lab configuration dock ---------- */
+.glasslab-config {
+  background:
+    linear-gradient(180deg, color-mix(in oklab, white 8%, transparent), transparent 42%),
+    linear-gradient(160deg, color-mix(in oklab, var(--accent) 10%, var(--glass-fill-strong)), color-mix(in oklab, var(--accent-2) 7%, var(--glass-fill)));
+  border-color: color-mix(in oklab, var(--accent) 24%, var(--glass-border));
+  box-shadow: 0 14px 32px color-mix(in oklab, var(--accent) 10%, transparent), inset 0 1px 0 var(--glass-border-inner);
+}
+.glasslab-config-head .glasslab-label { color: color-mix(in oklab, var(--accent) 55%, var(--text-muted)); }
+.glasslab-config .transparency-slider {
+  background: linear-gradient(90deg,
+    color-mix(in oklab, var(--accent) 80%, black 8%) 0%,
+    color-mix(in oklab, var(--accent) 55%, white) 45%,
+    color-mix(in oklab, var(--accent-2) 45%, white) 75%,
+    color-mix(in oklab, var(--accent-3) 70%, white) 100%);
+  border: 1px solid color-mix(in oklab, var(--accent) 45%, white);
+  box-shadow:
+    0 0 0 1px color-mix(in oklab, var(--accent) 22%, transparent),
+    0 7px 20px color-mix(in oklab, var(--accent) 28%, transparent),
+    inset 0 2px 3px rgba(255, 255, 255, 0.4);
+}
+.glasslab-config .transparency-slider::-webkit-slider-thumb {
+  background: radial-gradient(circle at 34% 28%, #ffffff 0%, color-mix(in oklab, var(--accent-3) 65%, white) 42%, var(--accent) 100%);
+  border: 2px solid #ffffff;
+  box-shadow: 0 4px 12px color-mix(in oklab, var(--accent) 50%, transparent), 0 0 0 5px color-mix(in oklab, var(--accent) 20%, transparent);
+}
+.glasslab-config .transparency-slider:hover::-webkit-slider-thumb {
+  box-shadow: 0 5px 14px color-mix(in oklab, var(--accent) 55%, transparent), 0 0 0 7px color-mix(in oklab, var(--accent) 22%, transparent);
+}
+.glasslab-config .transparency-slider:active::-webkit-slider-thumb {
+  transform: scale(1.12);
+  box-shadow: 0 5px 14px color-mix(in oklab, var(--accent) 60%, transparent), 0 0 0 8px color-mix(in oklab, var(--accent) 26%, transparent);
+}
+.glasslab-config .transparency-slider::-moz-range-thumb {
+  background: radial-gradient(circle at 34% 28%, #ffffff 0%, color-mix(in oklab, var(--accent-3) 65%, white) 42%, var(--accent) 100%);
+  border: 2px solid #ffffff;
+  box-shadow: 0 4px 12px color-mix(in oklab, var(--accent) 50%, transparent), 0 0 0 5px color-mix(in oklab, var(--accent) 20%, transparent);
+}
+
+/* ---------- Focus timer mini bar ---------- */
+.pomo-custom-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.pomo-custom-value {
+  font-size: 10px; letter-spacing: 0.06em; color: var(--text);
+  padding: 2px 9px; border-radius: 999px;
+  background: color-mix(in oklab, var(--accent) 14%, transparent);
+  border: 1px solid color-mix(in oklab, var(--accent) 26%, transparent);
+}
+.pomo-custom-slider { margin-top: 4px; }
+.pomo-custom-scale {
+  display: flex; justify-content: space-between;
+  font-family: var(--font-mono); font-size: 8.5px; letter-spacing: 0.1em;
+  color: var(--text-muted); opacity: 0.75; margin-top: -1px;
+}
+.pomo-custom-row { margin-top: 8px; }

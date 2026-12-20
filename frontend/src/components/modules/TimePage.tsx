@@ -172,6 +172,11 @@ export function TimePage({ state, onStart, onPause, onReset }: {
               aria-valuemax={180}
               aria-valuenow={customMin}
             />
+            <div className="pomo-custom-scale" aria-hidden="true">
+              <span>1</span>
+              <span>60</span>
+              <span>180</span>
+            </div>
             <div className="pomo-custom-row">
               <button type="button" className="pill ghost" onClick={() => { haptic(6); onReset(customMin * 60, "time.session"); }}>
                 {t(lang, "time.set")}
