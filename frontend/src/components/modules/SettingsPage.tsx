@@ -109,6 +109,23 @@ export function SettingsPage({
     }
   };
 
+  if (glassLabOpen) {
+    return (
+      <GlassLab
+        onClose={() => setGlassLabOpen(false)}
+        transparency={state.transparency}
+        blur={state.glassBlur}
+        resonance={state.glassResonance}
+        themeLabel={t(lang, THEME_KEYS[state.themeMode])}
+        onChange={(patch) => {
+          if (patch.transparency !== undefined) onTransparencyChange(patch.transparency);
+          if (patch.blur !== undefined) onGlassBlurChange(patch.blur);
+          if (patch.resonance !== undefined) onGlassResonanceChange(patch.resonance);
+        }}
+      />
+    );
+  }
+
   return (
     <>
       <ThanjavurPainting active={thanjavurPaint} />
@@ -181,75 +198,6 @@ export function SettingsPage({
                   </button>
                 ))}
               </div>
-            </div>
-
-            <div className="field transparency-field">
-              <div className="transparency-head">
-                <span>{t(lang, "settings.transparency")}</span>
-                <span className="transparency-value mono">{state.transparency}%</span>
-              </div>
-              <input
-                type="range"
-                className="transparency-slider"
-                min={0}
-                max={100}
-                step={1}
-                value={state.transparency}
-                aria-label={t(lang, "settings.transparency")}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={state.transparency}
-                aria-valuetext={`${state.transparency}%`}
-                onChange={(e) => onTransparencyChange(Number(e.target.value))}
-                onPointerUp={() => haptic(6)}
-                onKeyUp={() => haptic(5)}
-              />
-              <div className="transparency-scale" aria-hidden="true">
-                <span>{t(lang, "settings.transparencySolid")}</span>
-                <span>{t(lang, "settings.transparencyClear")}</span>
-              </div>
-            </div>
-
-            <div className="field transparency-field">
-              <div className="transparency-head">
-                <span>{t(lang, "settings.blur")}</span>
-                <span className="transparency-value mono blur-value">{state.glassBlur}%</span>
-              </div>
-              <input
-                type="range"
-                className="transparency-slider blur-slider"
-                min={0}
-                max={100}
-                step={1}
-                value={state.glassBlur}
-                aria-label={t(lang, "settings.blur")}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={state.glassBlur}
-                aria-valuetext={`${state.glassBlur}%`}
-                onChange={(e) => onGlassBlurChange(Number(e.target.value))}
-                onPointerUp={() => haptic(6)}
-                onKeyUp={() => haptic(5)}
-              />
-              <div className="transparency-scale" aria-hidden="true">
-                <span>{t(lang, "settings.blurSharp")}</span>
-                <span>{t(lang, "settings.blurSoft")}</span>
-              </div>
-              <div className="transparency-preview" aria-hidden="true">
-                <span className="tp-orb tp-orb-a" />
-                <span className="tp-orb tp-orb-b" />
-                <span
-                  className="tp-pane glass-panel"
-                  style={{
-                    background: `linear-gradient(180deg, color-mix(in oklab, var(--glass-fill-strong) ${Math.max(18, 100 - state.transparency * 0.66).toFixed(0)}%, transparent), color-mix(in oklab, var(--glass-fill) ${Math.max(16, 100 - state.transparency * 0.78).toFixed(0)}%, transparent))`,
-                    backdropFilter: `blur(${(state.glassBlur * 0.32).toFixed(1)}px) saturate(${(118 + state.glassBlur * 0.34).toFixed(0)}%)`,
-                    WebkitBackdropFilter: `blur(${(state.glassBlur * 0.32).toFixed(1)}px) saturate(${(118 + state.glassBlur * 0.34).toFixed(0)}%)`,
-                  }}
-                >
-                  <Sparkles size={14} /> {t(lang, "settings.transparencyPreview")}
-                </span>
-              </div>
-              <p className="muted hint-text">{t(lang, "settings.transparencyHint")}</p>
             </div>
 
             <div className="field">
@@ -440,19 +388,6 @@ export function SettingsPage({
             {t(lang, "changelog.title")}
           </button>
         </GlassCard>
-        <GlassLab
-          open={glassLabOpen}
-          onClose={() => setGlassLabOpen(false)}
-          transparency={state.transparency}
-          blur={state.glassBlur}
-          resonance={state.glassResonance}
-          themeLabel={t(lang, THEME_KEYS[state.themeMode])}
-          onChange={(patch) => {
-            if (patch.transparency !== undefined) onTransparencyChange(patch.transparency);
-            if (patch.blur !== undefined) onGlassBlurChange(patch.blur);
-            if (patch.resonance !== undefined) onGlassResonanceChange(patch.resonance);
-          }}
-        />
         {showChangelog && <ChangelogBox lang={lang} onClose={() => setShowChangelog(false)} />}
       </div>
     </div>

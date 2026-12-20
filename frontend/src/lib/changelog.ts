@@ -6,6 +6,11 @@ export type ChangelogEntry = {
 /** Version history shown by the "What's new" click box. Newest first. */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: "1.6.17",
+    notes:
+      "Glass Lab is now a dedicated page instead of an overlay, with all three Fractal Glass screens: artifact overview (form diameter, refraction index), distortion pane, and origin layer with observation log. The phase bar is a smoother draggable control, and transparency, blur and resonance are all adjusted inside the lab. The separate glass sliders and preview in Settings were removed.",
+  },
+  {
     version: "1.6.16",
     notes:
       "Glass Lab added to Settings: a Fractal Glass control screen for transparency, blur and new resonance (glass saturation). Includes Refraction / Distortion / Resonance tabs, a live reactive glass preview, a vertical phase bar with marker, Explore phase-scan animation, and theme-aware styling. Your glass settings now save and follow the active theme.",

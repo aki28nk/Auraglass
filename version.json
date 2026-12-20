@@ -1,5 +1,5 @@
 {
-  "version": "1.6.16",
-  "notes": "New Glass Lab inside Settings: a Fractal Glass screen with Refraction, Distortion and Resonance controls, live glass preview, vertical phase bar, Explore scan animation and theme-aware styling.",
+  "version": "1.6.17",
+  "notes": "Glass Lab reworked: it is now a dedicated page (not a popup) with all three reference screens, smoother drag control, and the transparency/blur/resonance adjustments integrated inside it. Duplicate glass sliders removed from Settings.",
   "url": "https://github.com/aki28nk/Auraglass/releases/latest/download/AkiToolkit.apk"
 }
