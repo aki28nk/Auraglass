@@ -11,7 +11,7 @@ import { useUpdateInstaller } from "../../lib/useUpdateInstaller";
 import { UpdateInstallStatus } from "../ui/UpdateInstallStatus";
 import { ChangelogBox } from "../ui/ChangelogBox";
 import { ThanjavurPainting } from "../ui/ThanjavurPainting";
-import { EGGS, discoverEgg, getDiscoveredEggs, type EggId } from "../../lib/eggs";
+import { discoverEgg, getDiscoveredEggs } from "../../lib/eggs";
 
 const THEME_MODES: ThemeMode[] = ["light", "dark", "amoled", "auto"];
 const THEME_KEYS: Record<ThemeMode, TranslationKey> = {
@@ -20,7 +20,7 @@ const THEME_KEYS: Record<ThemeMode, TranslationKey> = {
   amoled: "theme.amoled",
   auto: "theme.auto",
 };
-const ACCENT_KEYS: AccentKey[] = ["lilac", "rose", "mint", "amber", "ocean", "mylapore", "maravali", "temple", "chettinad", "tamilsilk", "kumbakonam", "palani", "thanjavur", "silambu", "trichy", "chennai"];
+const BASE_ACCENT_KEYS: AccentKey[] = ["lilac", "rose", "mint", "amber", "ocean", "mylapore", "maravali", "temple", "chettinad", "tamilsilk", "kumbakonam", "palani", "thanjavur", "silambu", "trichy", "chennai"];
 const ACCENT_NAMES: Record<AccentKey, TranslationKey> = {
   lilac: "accent.lilac",
   rose: "accent.rose",
@@ -38,6 +38,7 @@ const ACCENT_NAMES: Record<AccentKey, TranslationKey> = {
   silambu: "accent.silambu",
   trichy: "accent.trichy",
   chennai: "accent.chennai",
+  coffee: "accent.coffee",
 };
 
 type CheckState = "idle" | "checking" | "uptodate" | "available" | "error";
@@ -57,24 +58,17 @@ export function SettingsPage({
 }) {
   const lang = state.language;
   const p = state.profile!;
+  const coffeeUnlocked = getDiscoveredEggs().includes("coffee");
   const [check, setCheck] = useState<CheckState>("idle");
   const [showChangelog, setShowChangelog] = useState(false);
   const [egg, setEgg] = useState(0);
   const [eggMsg, setEggMsg] = useState("");
   const [thanjavurClicks, setThanjavurClicks] = useState(0);
   const [thanjavurPaint, setThanjavurPaint] = useState(false);
-  const [foundEggs, setFoundEggs] = useState<EggId[]>(() => getDiscoveredEggs());
   const [latest, setLatest] = useState<UpdateInfo | null>(null);
   const install = useUpdateInstaller();
   const native = isNativeApp();
   const [installAllowed, setInstallAllowed] = useState(false);
-
-  // Keep the Secret Garden in sync with newly found eggs.
-  useEffect(() => {
-    const refresh = () => setFoundEggs(getDiscoveredEggs());
-    window.addEventListener("akitoolkit:egg", refresh);
-    return () => window.removeEventListener("akitoolkit:egg", refresh);
-  }, []);
 
   // Keep the "Install permission" row in sync when returning from Android settings.
   useEffect(() => {
@@ -151,7 +145,7 @@ export function SettingsPage({
             <div className="field">
               <span>{t(lang, "settings.accent")}</span>
               <div className="accent-picker" role="group" aria-label={t(lang, "settings.accent")}>
-                {ACCENT_KEYS.map((key) => (
+                {(coffeeUnlocked ? [...BASE_ACCENT_KEYS, "coffee" as AccentKey] : BASE_ACCENT_KEYS).map((key) => (
                   <button
                     key={key}
                     type="button"
@@ -435,17 +429,6 @@ export function SettingsPage({
             {t(lang, "changelog.title")}
           </button>
         </GlassCard>
-        {foundEggs.length >= 5 && (
-          <GlassCard title="🌿 Secret Garden" subtitle={`You found ${foundEggs.length} of ${EGGS.length} hidden eggs`} className="span-12">
-            <ul className="secret-garden-list">
-              {EGGS.map((e) => {
-                const found = foundEggs.includes(e.id);
-                return <li key={e.id} className={found ? "found" : "locked"}>{found ? e.name : "???"}</li>;
-              })}
-            </ul>
-            <p className="muted small">Keep exploring: themes, splash, logo, coffee and the assistant hold little surprises.</p>
-          </GlassCard>
-        )}
         {showChangelog && <ChangelogBox lang={lang} onClose={() => setShowChangelog(false)} />}
       </div>
     </div>

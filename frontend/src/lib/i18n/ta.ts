@@ -75,6 +75,7 @@ const ta: Record<TranslationKey, string> = {
   "accent.silambu": "சிலம்பு சிவப்பு",
   "accent.trichy": "திருச்சி நீலம்",
   "accent.chennai": "சிங்கார சென்னை",
+  "accent.coffee": "ஃபில்டர் காபி",
 
   "dash.eyebrow": "உங்கள் வாரம்",
   "dash.hello": "வணக்கம், {name}",

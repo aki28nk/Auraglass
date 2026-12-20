@@ -68,7 +68,6 @@ export function AppShell({
   // Random smooth gradient for the mini menu each time it opens.
   const moreSheetStyle = useMemo(() => {
     const angle = Math.floor(Math.random() * 360);
-    const hue = Math.floor(Math.random() * 40) - 20;
     return {
       background: [
         `linear-gradient(${angle}deg, color-mix(in oklab, var(--accent) 22%, var(--glass-fill-strong)), transparent 46%)`,
@@ -78,7 +77,6 @@ export function AppShell({
         `linear-gradient(180deg, var(--glass-fill-strong), var(--glass-fill))`,
       ].join(", "),
       backgroundSize: "220% 220%, 220% 220%, 220% 220%, 100% 100%, 100% 100%",
-      filter: hue === 0 ? undefined : `hue-rotate(${hue}deg)`,
     } as React.CSSProperties;
   }, [moreOpen]);
   const [eggCount, setEggCount] = useState(0);
@@ -97,20 +95,28 @@ export function AppShell({
   const [logoSpin, setLogoSpin] = useState(false);
   const [logoSecret, setLogoSecret] = useState(false);
   const holdRef = useRef<number | null>(null);
+  const holdFired = useRef(false);
   const startLogoHold = () => {
     if (holdRef.current) window.clearTimeout(holdRef.current);
     holdRef.current = window.setTimeout(() => {
       holdRef.current = null;
+      holdFired.current = true;
       haptic(18);
       discoverEgg("logo");
       setLogoSpin(true);
       setLogoSecret(true);
+      setEggMsg("Made with ☕ in Chennai");
       window.setTimeout(() => setLogoSpin(false), 1300);
       window.setTimeout(() => setLogoSecret(false), 2800);
-    }, 2000);
+      window.setTimeout(() => setEggMsg(""), 2800);
+    }, 1400);
   };
   const cancelLogoHold = () => {
     if (holdRef.current) { window.clearTimeout(holdRef.current); holdRef.current = null; }
+  };
+  const onTitleClick = () => {
+    if (holdFired.current) { holdFired.current = false; return; }
+    onTitleTap();
   };
   const tap = (key: NavKey) => {
     haptic(8);
@@ -146,10 +152,10 @@ export function AppShell({
           role="button"
           tabIndex={0}
           aria-label="AkiToolkit logo"
-          onPointerDown={startLogoHold}
+          onPointerDown={(e) => { e.currentTarget.setPointerCapture?.(e.pointerId); startLogoHold(); }}
           onPointerUp={cancelLogoHold}
-          onPointerLeave={cancelLogoHold}
           onPointerCancel={cancelLogoHold}
+          onContextMenu={(e) => e.preventDefault()}
           onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") startLogoHold(); }}
           onKeyUp={cancelLogoHold}
         >
@@ -183,9 +189,20 @@ export function AppShell({
                 <ChevronLeft size={18} />
               </button>
             )}
-            <div className="topbar-titles">
+            <div
+              className={`topbar-titles ${logoSpin ? "logo-spin" : ""}`}
+              role="button"
+              tabIndex={0}
+              onClick={onTitleClick}
+              onPointerDown={(e) => { e.currentTarget.setPointerCapture?.(e.pointerId); startLogoHold(); }}
+              onPointerUp={cancelLogoHold}
+              onPointerCancel={cancelLogoHold}
+              onContextMenu={(e) => e.preventDefault()}
+              onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") startLogoHold(); }}
+              onKeyUp={cancelLogoHold}
+            >
               <div className="topbar-title">AkiToolkit</div>
-              <div className="topbar-sub">{t(lang, "app.tagline")}</div>
+              <div className="topbar-sub">{eggMsg || t(lang, "app.tagline")}</div>
             </div>
           </div>
           <div className="topbar-actions">

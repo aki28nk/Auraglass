@@ -1,5 +1,5 @@
 {
-  "version": "1.6.12",
-  "notes": "Easter eggs batch: star shower from the splash moon, filter coffee greeting mode, Murugan whisper in the assistant, spinning logo credit on long-press, and a Secret Garden tracker that appears after finding 5 eggs.",
+  "version": "1.6.13",
+  "notes": "Fixed star shower (full-screen overlay), logo long-press on mobile, Chennai theme glitches. Removed Secret Garden. Unlocked Filter Coffee theme with animated Tamil coffee art and a pixelated coffee pour when selected.",
   "url": "https://github.com/aki28nk/Auraglass/releases/latest/download/AkiToolkit.apk"
 }

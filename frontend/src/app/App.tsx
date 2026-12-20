@@ -26,7 +26,7 @@ import { checkForUpdate, type UpdateInfo } from "../lib/update";
 type NewTx = Omit<Tx, "id" | "date"> & { date?: string };
 type NewNoteTag = Note["tag"];
 
-const PLACE_ART_ACCENTS = ["chennai","mylapore","maravali","temple","thanjavur","kumbakonam","palani","trichy","chettinad","silambu","tamilsilk"];
+const PLACE_ART_ACCENTS = ["chennai","mylapore","maravali","temple","thanjavur","kumbakonam","palani","trichy","chettinad","silambu","tamilsilk","coffee"];
 
 const TAMIL_WORDS = [
   "முருகா", "வெற்றிவேல்", "ஓம் சரவணபவ", "பழனி", "மயில் வாகனம்", "கந்த சஷ்டி",
@@ -54,9 +54,7 @@ function PlaceArt({ accent }: { accent: string }) {
             <path d="M0 690 C200 660 360 710 560 680 C760 650 920 710 1100 680 L1200 670" {...common} opacity={0.35} />
             <path d="M0 735 C220 710 380 750 600 725 C820 700 980 745 1200 720" {...common} opacity={0.2} />
             {/* Sunrise/sunset */}
-            <circle cx="860" cy="260" r="78" fill="var(--accent-2)" opacity="0.12">
-              <animate attributeName="r" values="78;86;78" dur="8s" repeatCount="indefinite" />
-            </circle>
+            <circle className="chennai-sun" cx="860" cy="260" r="78" fill="var(--accent-2)" opacity="0.12" />
             {/* Lighthouse (Marina) */}
             <path d="M840 520 L860 360 L900 360 L920 520 Z" fill="url(#pa-g1)" stroke="var(--accent)" strokeWidth="1" opacity="0.55" />
             <rect x="855" y="340" width="50" height="26" rx="4" fill="none" stroke="var(--accent-2)" strokeWidth="1" opacity="0.5" />
@@ -69,8 +67,8 @@ function PlaceArt({ accent }: { accent: string }) {
             <path d="M980 520 L980 430 L1015 400 L1050 430 L1050 390 L1095 360 L1140 390 L1140 520 Z" fill="url(#pa-g1)" stroke="var(--accent)" strokeWidth="1" opacity="0.35" />
             <circle cx="1095" cy="420" r="16" fill="none" stroke="var(--accent-2)" strokeWidth="1" opacity="0.3" />
             {/* Flying gulls */}
-            <path d="M620 260 C640 245 660 245 680 260" fill="none" stroke="var(--accent)" strokeWidth="1" opacity="0.25"><animateTransform attributeName="transform" type="translate" values="0 0; 20 -10; 0 0" dur="10s" repeatCount="indefinite"/></path>
-            <path d="M700 300 C715 290 730 290 745 300" fill="none" stroke="var(--accent)" strokeWidth="1" opacity="0.2"><animateTransform attributeName="transform" type="translate" values="0 0; -15 -8; 0 0" dur="12s" repeatCount="indefinite"/></path>
+            <path className="chennai-gull gull-a" d="M620 260 C640 245 660 245 680 260" fill="none" stroke="var(--accent)" strokeWidth="1" opacity="0.25" />
+            <path className="chennai-gull gull-b" d="M700 300 C715 290 730 290 745 300" fill="none" stroke="var(--accent)" strokeWidth="1" opacity="0.2" />
           </g>
         )}
         {accent === "mylapore" && (
@@ -530,6 +528,51 @@ function PlaceArt({ accent }: { accent: string }) {
             <path d="M0 700 C300 660 600 740 900 680 C1000 660 1100 700 1200 690" fill="url(#pa-g1)" opacity="0.8" />
           </g>
         )}
+        {accent === "coffee" && (
+          <g className="coffee-art">
+            {/* coffee plantation hills */}
+            <path d="M0 620 L160 470 L320 580 L480 430 L640 570 L800 460 L960 590 L1120 490 L1200 560 L1200 800 L0 800 Z" fill="url(#pa-g1)" opacity="0.75" />
+            <path d="M0 620 L160 470 L320 580 L480 430 L640 570 L800 460 L960 590 L1120 490 L1200 560" fill="none" stroke="var(--accent)" strokeWidth="1" opacity="0.3" />
+            {/* coffee plants with beans */}
+            {[0,1,2,3,4].map((i) => (
+              <g key={`cp${i}`} className="coffee-plant" style={{ animationDelay: `${i * 0.4}s` }} opacity="0.35" stroke="var(--accent-2)" fill="none" strokeWidth="0.8">
+                <path d={`M${120 + i * 200} 650 C${128 + i * 200} 610 ${112 + i * 200} 580 ${124 + i * 200} 545`} />
+                <path d={`M${124 + i * 200} 600 C${110 + i * 200} 588 ${106 + i * 200} 576 ${110 + i * 200} 562`} />
+                <path d={`M${122 + i * 200} 585 C${138 + i * 200} 574 ${142 + i * 200} 562 ${138 + i * 200} 548`} />
+                {[0,1,2].map((k) => <ellipse key={k} cx={116 + i * 200 + k * 10} cy={560 + k * 14} rx="4" ry="6" />)}
+              </g>
+            ))}
+            {/* brass filter with dripping decoction */}
+            <g className="coffee-filter" opacity="0.55" stroke="var(--accent)" fill="none" strokeWidth="1.1">
+              <path d="M760 300 L860 300 L850 332 L770 332 Z" />
+              <path d="M770 332 L850 332 L840 382 L780 382 Z" />
+              <path d="M780 382 L840 382 L832 430 L788 430 Z" />
+              <path d="M810 430 L810 520" className="coffee-stream" stroke="var(--accent-2)" strokeWidth="2" />
+              <ellipse cx="810" cy="300" rx="50" ry="7" strokeWidth="0.8" />
+              <path d="M800 276 L820 276" strokeWidth="0.8" opacity="0.7" />
+            </g>
+            {/* davara tumbler + saucer */}
+            <g className="coffee-tumbler" opacity="0.6" stroke="var(--accent)" fill="none" strokeWidth="1.2">
+              <ellipse cx="540" cy="620" rx="82" ry="14" strokeWidth="0.9" />
+              <path d="M476 612 L476 550 C476 538 490 532 504 532 L576 532 C590 532 604 538 604 550 L604 612" />
+              <ellipse cx="540" cy="534" rx="64" ry="9" strokeWidth="0.9" />
+              <path className="coffee-steam steam-a" d="M516 512 C506 490 524 476 514 456" stroke="var(--accent-2)" strokeWidth="1.2" />
+              <path className="coffee-steam steam-b" d="M548 508 C538 486 556 470 546 450" stroke="var(--accent-2)" strokeWidth="1" />
+              <path className="coffee-steam steam-c" d="M576 514 C568 494 584 480 576 462" stroke="var(--accent-2)" strokeWidth="0.8" />
+            </g>
+            {/* scattered coffee beans */}
+            {[0,1,2,3,4,5,6,7].map((i) => (
+              <g key={`cb${i}`} className="coffee-bean" style={{ animationDelay: `${i * 0.35}s` }} transform={`translate(${320 + i * 92} ${690 - (i % 3) * 22}) rotate(${i * 37})`} opacity="0.4">
+                <ellipse cx="0" cy="0" rx="7" ry="10" fill="none" stroke="var(--accent-2)" strokeWidth="0.9" />
+                <path d="M0 -8 C3 -4 3 4 0 8" fill="none" stroke="var(--accent-2)" strokeWidth="0.7" />
+              </g>
+            ))}
+            {/* kolam border */}
+            {[0,1,2,3,4,5,6,7,8,9].map((i) => (
+              <path key={`ck${i}`} d={`M${60 + i * 120} 730 L${110 + i * 120} 700 L${160 + i * 120} 730 L${110 + i * 120} 760 Z`} fill="none" stroke="var(--accent)" strokeWidth="0.7" opacity="0.4" />
+            ))}
+          </g>
+        )}
 
       </svg>
     </div>
@@ -548,6 +591,41 @@ function LiquidBackground({ accent }: { accent: string }) {
   );
 }
 
+const COFFEE_SHADES = ["#2e1a0e", "#4a2b17", "#6b3f22", "#8a5530", "#a86e42", "#c48d5c"];
+
+function CoffeePour() {
+  const pixels = useMemo(
+    () => Array.from({ length: 96 }, (_, i) => ({
+      left: (i % 16) * (100 / 16) + Math.random() * 2.4,
+      delay: Math.random() * 0.9,
+      dur: 1.1 + Math.random() * 1.1,
+      shade: COFFEE_SHADES[i % COFFEE_SHADES.length],
+      size: 24 + Math.random() * 24,
+    })),
+    [],
+  );
+  return (
+    <div className="coffee-pour" aria-hidden="true">
+      <div className="coffee-fill" />
+      {pixels.map((px, i) => (
+        <span
+          key={i}
+          className="coffee-pixel"
+          style={{
+            left: `${px.left}%`,
+            width: px.size,
+            height: px.size,
+            background: px.shade,
+            animationDelay: `${px.delay}s`,
+            animationDuration: `${px.dur}s`,
+          }}
+        />
+      ))}
+      <div className="coffee-foam" />
+    </div>
+  );
+}
+
 export default function App() {
   const [state, setState] = useState<AppState>(() => loadState());
   const [active, setActive] = useState<NavKey>("dashboard");
@@ -555,9 +633,11 @@ export default function App() {
   const [systemDark, setSystemDark] = useState(() => !!window.matchMedia?.("(prefers-color-scheme: dark)").matches);
   const [updateInfo, setUpdateInfo] = useState<UpdateInfo | null>(null);
   const [showSplash, setShowSplash] = useState(true);
+  const firstRun = useRef(true);
   const [chennaiSparkle, setChennaiSparkle] = useState(false);
-  useEffect(() => { const t = window.setTimeout(() => setShowSplash(false), 1400); return () => window.clearTimeout(t); }, []);
+  useEffect(() => { const t = window.setTimeout(() => setShowSplash(false), 1900); return () => window.clearTimeout(t); }, []);
   useEffect(() => {
+    if (firstRun.current) return;
     if (state.accent === "chennai") {
       discoverEgg("chennai");
       setChennaiSparkle(true);
@@ -568,6 +648,7 @@ export default function App() {
   }, [state.accent]);
   const [palaniWords, setPalaniWords] = useState<{ word: string; left: number; top: number; delay: number }[]>([]);
   useEffect(() => {
+    if (firstRun.current) return;
     if (state.accent !== "palani") { setPalaniWords([]); return; }
     discoverEgg("palani");
     const words = [...TAMIL_WORDS].sort(() => Math.random() - 0.5).slice(0, 7);
@@ -582,12 +663,22 @@ export default function App() {
   }, [state.accent]);
   const [thanjavurPaint, setThanjavurPaint] = useState(false);
   useEffect(() => {
+    if (firstRun.current) return;
     if (state.accent !== "thanjavur") { setThanjavurPaint(false); return; }
     discoverEgg("thanjavur");
     setThanjavurPaint(true);
     const t = window.setTimeout(() => setThanjavurPaint(false), 3300);
     return () => window.clearTimeout(t);
   }, [state.accent]);
+  const [coffeePour, setCoffeePour] = useState(false);
+  useEffect(() => {
+    if (firstRun.current) return;
+    if (state.accent !== "coffee") { setCoffeePour(false); return; }
+    setCoffeePour(true);
+    const t = window.setTimeout(() => setCoffeePour(false), 3200);
+    return () => window.clearTimeout(t);
+  }, [state.accent]);
+  useEffect(() => { firstRun.current = false; }, []);
   const [stars, setStars] = useState<{ left: number; delay: number; dur: number; size: number; ch: string }[]>([]);
   const triggerStarShower = () => {
     haptic(8);
@@ -1022,15 +1113,6 @@ export default function App() {
             <circle cx="35" cy="20" r="1" fill="currentColor" />
           </svg>
         </button>
-        {stars.length > 0 && (
-          <div className="star-shower" aria-hidden="true">
-            {stars.map((s, i) => (
-              <span key={i} style={{ left: `${s.left}%`, fontSize: `${s.size}px`, animationDelay: `${s.delay}s`, animationDuration: `${s.dur}s` }}>
-                {s.ch}
-              </span>
-            ))}
-          </div>
-        )}
         <div className="splash-inner">
           <div className="splash-logo">
             <svg width="52" height="52" viewBox="0 0 64 64" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
@@ -1044,6 +1126,21 @@ export default function App() {
           <div className="splash-bar"><span className="splash-bar-fill" /></div>
         </div>
       </div>
+      {stars.length > 0 && (
+        <div className="star-shower" aria-hidden="true">
+          <span className="star-shower-haze" />
+          {stars.map((s, i) => (
+            <span
+              key={i}
+              className="star-meteor"
+              style={{ left: `${s.left}%`, fontSize: `${s.size}px`, animationDelay: `${s.delay}s`, animationDuration: `${s.dur}s` }}
+            >
+              {s.ch}
+            </span>
+          ))}
+        </div>
+      )}
+      {coffeePour && <CoffeePour />}
       <AppShell
         lang={state.language}
         active={active}

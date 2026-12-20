@@ -30,6 +30,7 @@ const ACCENT_NAMES: Record<AccentKey, TranslationKey> = {
   silambu: "accent.silambu",
   trichy: "accent.trichy",
   chennai: "accent.chennai",
+  coffee: "accent.coffee",
 };
 const THEME_MODES: ThemeMode[] = ["light", "dark", "amoled", "auto"];
 const THEME_NAMES: Record<ThemeMode, TranslationKey> = {

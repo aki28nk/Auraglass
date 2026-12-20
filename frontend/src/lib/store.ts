@@ -5,7 +5,7 @@ export type { Language };
 export type NavKey = "dashboard" | "tasks" | "time" | "notes" | "sheets" | "finance" | "ledger" | "ai" | "avatar" | "profile" | "settings";
 export type ThemePreset = "frosted-light" | "translucent-dark" | "amoled-glass" | "coloros-pastel";
 export type ThemeMode = "light" | "dark" | "amoled" | "auto";
-export type AccentKey = "lilac" | "rose" | "mint" | "amber" | "ocean" | "mylapore" | "maravali" | "temple" | "chettinad" | "tamilsilk" | "kumbakonam" | "palani" | "thanjavur" | "silambu" | "trichy" | "chennai";
+export type AccentKey = "lilac" | "rose" | "mint" | "amber" | "ocean" | "mylapore" | "maravali" | "temple" | "chettinad" | "tamilsilk" | "kumbakonam" | "palani" | "thanjavur" | "silambu" | "trichy" | "chennai" | "coffee";
 export type MenuMotion = "flow-vertical" | "flow-horizontal" | "calm";
 
 export type AvatarGender = "neutral" | "feminine" | "masculine";
@@ -69,7 +69,7 @@ const KEY = "akitoolkit_state_v1";
 const LEGACY_KEY = "auraglass_state_v1";
 const uid = () => Math.random().toString(36).slice(2,10);
 
-export const APP_VERSION = "1.6.12";
+export const APP_VERSION = "1.6.13";
 
 export const ACCENTS: Record<AccentKey, { accent: string; accent2: string; accent3: string }> = {
   lilac: { accent: "#83519c", accent2: "#cf7f74", accent3: "#b795cf" },
@@ -91,6 +91,8 @@ export const ACCENTS: Record<AccentKey, { accent: string; accent2: string; accen
   trichy: { accent: "#2f6db3", accent2: "#4a90d9", accent3: "#90c4f5" },
   // Chennai (Marina / sea + sunrise) theme.
   chennai: { accent: "#0ea5a4", accent2: "#f59e42", accent3: "#7dd3fc" },
+  // Filter Coffee (unlocked easter egg).
+  coffee: { accent: "#7a4a2b", accent2: "#b07a4a", accent3: "#e0c0a0" },
 };
 
 /** Brighter accent ramp used by the pure-black AMOLED theme (violet / pink / blue). */
@@ -112,6 +114,7 @@ export const AMOLED_ACCENTS: Record<AccentKey, { accent: string; accent2: string
   silambu: { accent: "#ff8fa3", accent2: "#ef9aa5", accent3: "#ffc2cc" },
   trichy: { accent: "#64b5f6", accent2: "#90caf9", accent3: "#bbdefb" },
   chennai: { accent: "#5eead4", accent2: "#fbbf77", accent3: "#93c5fd" },
+  coffee: { accent: "#c98a5a", accent2: "#e0b080", accent3: "#f0d8c0" },
 };
 
 export const AVATAR_GENDERS: AvatarGender[] = ["neutral", "feminine", "masculine"];

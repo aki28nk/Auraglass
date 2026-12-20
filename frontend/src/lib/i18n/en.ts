@@ -73,6 +73,7 @@ const en = {
   "accent.silambu": "Silambu Red",
   "accent.trichy": "Trichy Blue",
   "accent.chennai": "Singara Chennai",
+  "accent.coffee": "Filter Coffee",
 
   "dash.eyebrow": "Your week",
   "dash.hello": "Hello, {name}",

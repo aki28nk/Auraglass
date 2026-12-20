@@ -75,6 +75,7 @@ const tanglish: Record<TranslationKey, string> = {
   "accent.silambu": "Silambu Red",
   "accent.trichy": "Trichy Blue",
   "accent.chennai": "Singara Chennai",
+  "accent.coffee": "Filter Coffee",
 
   "dash.eyebrow": "Unga vaaram",
   "dash.hello": "Vanakkam, {name}",
